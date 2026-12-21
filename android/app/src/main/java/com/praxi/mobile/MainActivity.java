@@ -1,5 +1,6 @@
 package com.praxi.mobile;
 
+import android.app.Dialog;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -11,9 +12,21 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -185,6 +198,12 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception e) {
                 return false;
             }
+        }
+
+
+        @JavascriptInterface
+        public void openInAppBrowser(final String url, final String title) {
+            runOnUiThread(() -> showInAppBrowser(url, title));
         }
 
         @JavascriptInterface
@@ -401,10 +420,130 @@ public class MainActivity extends BridgeActivity {
     // True while the in-app reader (Rhapsody / Pray-A-Thon) overlay is
     // showing, so the system Back gesture closes the reader instead of
     // leaving the app.
+
     private volatile boolean readerOpen = false;
+    private Dialog inAppBrowserDialog;
+    private WebView inAppBrowserView;
+    private TextView inAppBrowserTitle;
+
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    /** Full-site browser surface, hosted inside Praxi rather than an iframe. */
+    private void showInAppBrowser(final String url, String title) {
+        if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return;
+        try {
+            if (inAppBrowserDialog != null && inAppBrowserDialog.isShowing()) {
+                inAppBrowserView.loadUrl(url);
+                return;
+            }
+            final Dialog dialog = new Dialog(this);
+            inAppBrowserDialog = dialog;
+            LinearLayout root = new LinearLayout(this);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setBackgroundColor(Color.WHITE);
+            LinearLayout bar = new LinearLayout(this);
+            bar.setGravity(Gravity.CENTER_VERTICAL);
+            bar.setPadding(dp(8), dp(6), dp(8), dp(6));
+            bar.setBackgroundColor(Color.rgb(15, 24, 43));
+
+            Button back = new Button(this);
+            back.setText("‹");
+            back.setTextSize(28);
+            back.setTextColor(Color.WHITE);
+            bar.addView(back, new LinearLayout.LayoutParams(dp(48), dp(48)));
+
+            inAppBrowserTitle = new TextView(this);
+            inAppBrowserTitle.setText(title == null ? "Browser" : title);
+            inAppBrowserTitle.setTextColor(Color.WHITE);
+            inAppBrowserTitle.setTextSize(15);
+            inAppBrowserTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            inAppBrowserTitle.setSingleLine(true);
+            inAppBrowserTitle.setGravity(Gravity.CENTER_VERTICAL);
+            bar.addView(inAppBrowserTitle, new LinearLayout.LayoutParams(0, dp(48), 1f));
+
+            Button close = new Button(this);
+            close.setText("✕");
+            close.setTextSize(18);
+            close.setTextColor(Color.WHITE);
+            bar.addView(close, new LinearLayout.LayoutParams(dp(48), dp(48)));
+            root.addView(bar, new LinearLayout.LayoutParams(-1, dp(60)));
+
+            ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            progress.setMax(100);
+            root.addView(progress, new LinearLayout.LayoutParams(-1, dp(3)));
+
+            final WebView web = new WebView(this);
+            inAppBrowserView = web;
+            android.webkit.WebSettings settings = web.getSettings();
+            settings.setJavaScriptEnabled(true);
+            settings.setDomStorageEnabled(true);
+            settings.setDatabaseEnabled(true);
+            settings.setLoadsImagesAutomatically(true);
+            settings.setJavaScriptCanOpenWindowsAutomatically(true);
+            settings.setSupportMultipleWindows(false);
+            settings.setMediaPlaybackRequiresUserGesture(false);
+            settings.setBuiltInZoomControls(true);
+            settings.setDisplayZoomControls(false);
+            if (Build.VERSION.SDK_INT >= 21) {
+                settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+                CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+            }
+            web.setWebViewClient(new WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    String scheme = request.getUrl().getScheme();
+                    return !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme));
+                }
+                @Override public boolean shouldOverrideUrlLoading(WebView view, String target) {
+                    return target == null || !(target.startsWith("https://") || target.startsWith("http://"));
+                }
+            });
+            web.setWebChromeClient(new WebChromeClient() {
+                @Override public void onProgressChanged(WebView view, int value) {
+                    progress.setProgress(value);
+                    progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
+                }
+                @Override public void onReceivedTitle(WebView view, String pageTitle) {
+                    if (inAppBrowserTitle != null && pageTitle != null && !pageTitle.trim().isEmpty()) {
+                        inAppBrowserTitle.setText(pageTitle);
+                    }
+                }
+            });
+            root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1f));
+            dialog.setContentView(root);
+            dialog.setOnDismissListener(d -> {
+                readerOpen = false;
+                if (inAppBrowserView != null) {
+                    inAppBrowserView.stopLoading();
+                    inAppBrowserView.destroy();
+                }
+                inAppBrowserView = null;
+                inAppBrowserTitle = null;
+                inAppBrowserDialog = null;
+            });
+            back.setOnClickListener(v -> {
+                if (web.canGoBack()) web.goBack();
+                else dialog.dismiss();
+            });
+            close.setOnClickListener(v -> dialog.dismiss());
+            readerOpen = true;
+            dialog.show();
+            if (dialog.getWindow() != null) dialog.getWindow().setLayout(-1, -1);
+            web.loadUrl(url);
+        } catch (Exception ignored) {
+            readerOpen = false;
+        }
+    }
+
 
     @Override
     public void onBackPressed() {
+        if (inAppBrowserDialog != null && inAppBrowserDialog.isShowing()) {
+            if (inAppBrowserView != null && inAppBrowserView.canGoBack()) inAppBrowserView.goBack();
+            else inAppBrowserDialog.dismiss();
+            return;
+        }
         if (readerOpen) {
             try {
                 WebView webView = getBridge().getWebView();
