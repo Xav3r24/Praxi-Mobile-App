@@ -141,8 +141,13 @@ public final class PraxiUsageMonitor {
                     "We've had quite a bit of screen time today (" + formatMinutes(total) + "). Stretch, blink, and look into the distance for a moment.",
                     "A gentle nudge from me: you've spent around " + formatMinutes(total) + " on your device today. Time for a little reset?"
             );
+            int screenTimeArtwork = randomArtwork(
+                    R.drawable.praxi_evening_concerned,
+                    R.drawable.praxi_evening_reflective,
+                    R.drawable.praxi_night_curious
+            );
             if (postWithCooldown(context, state, now, 8101, "A little breathing room?",
-                    message, "screen-time", R.drawable.praxi_evening_concerned)) {
+                    message, "screen-time", screenTimeArtwork)) {
                 state.edit().putString("totalNotifiedDay", day).apply();
             }
         }
@@ -170,10 +175,15 @@ public final class PraxiUsageMonitor {
                         label + " has had quite a bit of your attention today (" + appTime + "). Fancy a quick pause?",
                         "A little time check: " + appTime + " in " + label + " so far today. Remember to make room for the things that matter offline, too."
                 );
+                int appArtwork = randomArtwork(
+                        R.drawable.praxi_afternoon_curious,
+                        R.drawable.praxi_afternoon_focused,
+                        R.drawable.praxi_afternoon_chill
+                );
                 boolean posted = postWithCooldown(context, state, now,
                         8200 + Math.abs(packageName.hashCode() % 1000),
                         "A little time check", appMessage,
-                        "app-usage", R.drawable.praxi_afternoon_curious);
+                        "app-usage", appArtwork);
                 if (!posted) break;
                 state.edit().putBoolean(key, true)
                         .putInt("appAlertsCount_" + day, ++appAlertsToday).apply();
