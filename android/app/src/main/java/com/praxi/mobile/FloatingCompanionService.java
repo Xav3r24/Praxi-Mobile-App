@@ -251,8 +251,9 @@ public class FloatingCompanionService extends Service {
                     float dy = event.getRawY() - downRawY;
                     if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) dragged = true;
                     if (dragged) {
-                        params.x = Math.max(0, startX + Math.round(dx));
-                        params.y = Math.max(0, startY + Math.round(dy));
+                        params.x = startX + Math.round(dx);
+                        params.y = startY + Math.round(dy);
+                        clampToScreen();
                         try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
                     }
                     return true;
