@@ -155,6 +155,45 @@ public final class PraxiUsageMonitor {
                         .putInt("appAlertsCount_" + day, ++appAlertsToday).apply();
             }
         }
+
+        if (config.optBoolean("dailyRecapEnabled", true)) {
+            postDailyRecapIfDue(context, state, day, now, total);
+        }
+    }
+
+    private static void postDailyRecapIfDue(Context context, SharedPreferences state,
+                                            String day, long totalUsage, long totalScreenTime) {
+        Calendar now = Calendar.getInstance();
+        if (now.get(Calendar.HOUR_OF_DAY) < 20
+                || (now.get(Calendar.HOUR_OF_DAY) == 20 && now.get(Calendar.MINUTE) < 30)
+                || day.equals(state.getString("dailyRecapDay", ""))) return;
+
+        String snapshot = context.getSharedPreferences(
+                MainActivity.WIDGET_DATA_PREFS, Context.MODE_PRIVATE)
+                .getString(MainActivity.KEY_WIDGET_DATA, "{}");
+        int done = 0;
+        int total = 0;
+        boolean rhapsodyRead = false;
+        try {
+            JSONObject data = new JSONObject(snapshot);
+            done = Math.max(0, data.optInt("goalsDone", 0));
+            total = Math.max(0, data.optInt("goalsTotal", 0));
+            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+            rhapsodyRead = data.optBoolean("rhapsodyRead", false)
+                    && today.equals(data.optString("rhapsodyDate", ""));
+        } catch (Exception ignored) {}
+
+        String devotional = rhapsodyRead
+                ? "Rhapsody: completed."
+                : "Rhapsody: not marked complete yet.";
+        String goals = total > 0
+                ? "Goals: " + done + " of " + total + " completed."
+                : "No daily goals were set today.";
+        String message = "A gentle look back at today. " + devotional + " " + goals
+                + " Device use: about " + formatMinutes(totalScreenTime)
+                + ". Rest well, and give tomorrow a fresh start. 💙";
+        post(context, 8301, "Your daily Praxi check-in", message, "daily-recap");
+        state.edit().putString("dailyRecapDay", day).apply();
     }
 
     private static boolean isQuietHours(JSONObject config) {
