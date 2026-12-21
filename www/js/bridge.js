@@ -379,6 +379,16 @@
 
   function openReader(url, title, kind) {
     if (!url) return;
+    // Android uses a native WebView for the actual site. Many sites reject
+    // iframe embedding, which caused the old reader to remain on Loading.
+    if ((kind === 'rhapsody' || kind === 'prayathon') &&
+        window.PraxiNative &&
+        typeof window.PraxiNative.openInAppBrowser === 'function') {
+      currentReaderUrl = url;
+      readerKind = kind;
+      window.PraxiNative.openInAppBrowser(url, title || 'Browser');
+      return;
+    }
     ensureReader();
     readerKind = kind || null;
     currentReaderUrl = url;
