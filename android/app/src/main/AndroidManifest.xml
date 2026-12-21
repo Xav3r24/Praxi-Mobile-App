@@ -87,6 +87,14 @@
         </receiver>
 
         <receiver
+            android:name=".DeviceUsageReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.praxi.mobile.DEVICE_USAGE_CHECK" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".ReminderReceiver"
             android:exported="false">
             <intent-filter>
