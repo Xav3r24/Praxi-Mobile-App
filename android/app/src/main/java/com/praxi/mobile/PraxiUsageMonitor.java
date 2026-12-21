@@ -388,7 +388,7 @@ public final class PraxiUsageMonitor {
         int sample = 1;
         while (largest / (sample * 2) >= 512) sample *= 2;
         options.inSampleSize = sample;
-        options.inPreferredConfig = Bitmap.Config.RGB_565;
+        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
         return BitmapFactory.decodeResource(context.getResources(), resourceId, options);
     }
 
