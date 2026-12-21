@@ -148,7 +148,8 @@
       '<div class="praxi-reader-stage">' +
         '<div class="praxi-reader-status" id="praxi-reader-status">Loading…</div>' +
         '<iframe class="praxi-reader-frame" id="praxi-reader-frame" ' +
-          'title="Praxi reader"></iframe>' +
+          'title="Praxi reader" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" ' +
+          'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
         '<div class="praxi-devo" id="praxi-devo" hidden></div>' +
       '</div>';
     document.body.appendChild(readerRoot);
