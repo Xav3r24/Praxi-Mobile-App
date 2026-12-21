@@ -90,6 +90,7 @@ public final class PraxiUsageMonitor {
         if (!hasUsageAccess(context) || !isEnabled(context)) return;
         createChannel(context);
         JSONObject config = getConfig(context);
+        if (isQuietHours(config)) return;
         long now = System.currentTimeMillis();
         Calendar start = Calendar.getInstance();
         start.set(Calendar.HOUR_OF_DAY, 0);
@@ -129,7 +130,9 @@ public final class PraxiUsageMonitor {
         if (config.optBoolean("appUsageEnabled", true)) {
             long appLimit = Math.max(10, config.optInt("appLimitMinutes", 60)) * 60L * 1000L;
             PackageManager pm = context.getPackageManager();
+            int appAlertsToday = state.getInt("appAlertsCount_" + day, 0);
             for (UsageStats item : stats) {
+                if (appAlertsToday >= 2) break;
                 if (item == null || context.getPackageName().equals(item.getPackageName())
                         || item.getTotalTimeInForeground() < appLimit) continue;
                 String packageName = item.getPackageName();
@@ -146,8 +149,32 @@ public final class PraxiUsageMonitor {
                                 + formatMinutes(item.getTotalTimeInForeground())
                                 + " in " + label + " today. Is this still where you want your time to go?",
                         "app-usage");
-                state.edit().putBoolean(key, true).apply();
+                state.edit().putBoolean(key, true)
+                        .putInt("appAlertsCount_" + day, ++appAlertsToday).apply();
             }
+        }
+    }
+
+    private static boolean isQuietHours(JSONObject config) {
+        JSONObject quiet = config.optJSONObject("quietHours");
+        if (quiet == null || !quiet.optBoolean("enabled", false)) return false;
+        String start = quiet.optString("start", "22:00");
+        String end = quiet.optString("end", "07:00");
+        Calendar now = Calendar.getInstance();
+        int current = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+        int from = parseMinutes(start, 22 * 60);
+        int to = parseMinutes(end, 7 * 60);
+        if (from == to) return false;
+        return from < to ? current >= from && current < to
+                : current >= from || current < to;
+    }
+
+    private static int parseMinutes(String value, int fallback) {
+        try {
+            String[] parts = value.split(":");
+            return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
+        } catch (Exception ignored) {
+            return fallback;
         }
     }
 
