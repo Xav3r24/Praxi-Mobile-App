@@ -218,7 +218,24 @@ public class MainActivity extends BridgeActivity {
         /** Celebrate a Rhapsody entry only after it has been saved successfully. */
         @JavascriptInterface
         public void postRhapsodyCompletion(int streak, String topic) {
+            PraxiNotifications.markRhapsodyReadToday(MainActivity.this);
             PraxiNotifications.postRhapsodyCompletion(MainActivity.this, streak, topic);
+        }
+
+        /** Show the floating character in response to an in-app completion event. */
+        @JavascriptInterface
+        public void showFloatingCompanion(String message, String route,
+                                          String artwork, boolean showRhapsodyAction) {
+            if (!getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .getBoolean("floatingCompanionEnabled", false)) return;
+            Intent summon = new Intent(MainActivity.this, FloatingCompanionService.class);
+            summon.setAction("SHOW_EVENT");
+            summon.putExtra("praxi_message", message);
+            summon.putExtra("praxi_route", route);
+            summon.putExtra("praxi_artwork", artwork);
+            summon.putExtra("praxi_show_rhapsody_action", showRhapsodyAction);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(summon);
+            else startService(summon);
         }
 
         @JavascriptInterface
