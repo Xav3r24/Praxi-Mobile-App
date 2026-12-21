@@ -376,6 +376,7 @@ public class MainActivity extends BridgeActivity {
         PraxiNotifications.ensureChannel(this);
         ensureNotificationPermission();
         ensureFloatingCompanionRunning();
+        PraxiUsageMonitor.reschedule(this);
         deliverPendingRoute();
     }
 
