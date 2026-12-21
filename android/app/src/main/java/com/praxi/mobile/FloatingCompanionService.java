@@ -57,6 +57,8 @@ public class FloatingCompanionService extends Service {
     private float horizontalPosition = 0f;
     private float verticalPosition = 100f;
     private int eyeSizeDp = 90;
+    private int activeBubbleWidth = 0;
+    private boolean activeHasRhapsodyAction = false;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -88,9 +90,13 @@ public class FloatingCompanionService extends Service {
         } else if (intent != null && "UPDATE_POSITION".equals(intent.getAction())) {
             if (companionView != null && params != null) {
                 applyDockedPosition();
-                applyActiveSizeIfNeeded();
+                if (active) {
+                    applyActiveSizeIfNeeded();
+                    restartHoverAnimation();
+                } else {
+                    updateDormantArtwork();
+                }
                 try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
-                if (!active) updateDormantArtwork();
             }
         }
         return START_STICKY;
@@ -297,11 +303,13 @@ public class FloatingCompanionService extends Service {
         activeRoute = route == null ? "home" : route;
         removeView();
 
+        activeHasRhapsodyAction = showRhapsodyAction;
         float scale = petScale * (eyeSizeDp / 90f);
         scale = Math.max(0.45f, Math.min(2.6f, scale));
         int characterWidth = Math.round(dp(190) * scale);
         int characterHeight = Math.round(dp(230) * scale);
         int bubbleWidth = Math.max(dp(150), Math.min(dp(250), Math.round(dp(190) * Math.max(0.75f, petScale))));
+        activeBubbleWidth = bubbleWidth;
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -348,11 +356,7 @@ public class FloatingCompanionService extends Service {
         bubble.setOnTouchListener(this::handleActiveTouch);
         root.setOnTouchListener(this::handleActiveTouch);
 
-        hoverAnimation = new TranslateAnimation(0, 0, 0, dp(-7));
-        hoverAnimation.setDuration(Math.max(450L, Math.round(1300f / animationSpeed)));
-        hoverAnimation.setRepeatMode(Animation.REVERSE);
-        hoverAnimation.setRepeatCount(Animation.INFINITE);
-        root.startAnimation(hoverAnimation);
+        restartHoverAnimation();
 
         try {
             windowManager.addView(companionView, params);
@@ -426,6 +430,10 @@ public class FloatingCompanionService extends Service {
         int width = Math.round(dp(190) * scale);
         int height = Math.round(dp(230) * scale);
         ViewGroupLayoutUpdate(width, height);
+        params.width = Math.max(activeBubbleWidth, width) + dp(12);
+        params.height = dp(12) + dp(24) + height
+                + (activeHasRhapsodyAction ? dp(48) : 0);
+        applyDockedPosition();
     }
 
     private void ViewGroupLayoutUpdate(int width, int height) {
@@ -434,6 +442,16 @@ public class FloatingCompanionService extends Service {
             character.getLayoutParams().height = height;
             character.requestLayout();
         }
+    }
+
+    private void restartHoverAnimation() {
+        if (!active || companionView == null) return;
+        companionView.clearAnimation();
+        hoverAnimation = new TranslateAnimation(0, 0, 0, dp(-7));
+        hoverAnimation.setDuration(Math.max(450L, Math.round(1300f / animationSpeed)));
+        hoverAnimation.setRepeatMode(Animation.REVERSE);
+        hoverAnimation.setRepeatCount(Animation.INFINITE);
+        companionView.startAnimation(hoverAnimation);
     }
 
     private void exitToEyes() {
