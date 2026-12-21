@@ -218,7 +218,9 @@
       text: pickMessage(messages, now.key),
       label: now.label,
       emoji: PERIOD_EMOJI[now.key] || '🌙',
-      image: pickFrom(PERIOD_ART[now.key] || PERIOD_ART.morning),
+      image: window.PraxiPersonality
+        ? window.PraxiPersonality.selectArtwork('greeting.time.' + now.key, now.key)
+        : pickFrom(PERIOD_ART[now.key] || PERIOD_ART.morning),
       action: null
     };
   }
