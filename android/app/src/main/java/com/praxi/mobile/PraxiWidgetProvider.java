@@ -84,103 +84,42 @@ public class PraxiWidgetProvider extends AppWidgetProvider {
 
     private static void render(Context ctx, AppWidgetManager manager, int widgetId) {
         RemoteViews views = new RemoteViews(ctx.getPackageName(), R.layout.praxi_widget);
-
         Calendar now = Calendar.getInstance();
         String key = periodKey(now.get(Calendar.HOUR_OF_DAY));
 
         String json = readAsset(ctx, "public/config/messages.json");
         JSONObject root = null;
         if (json != null) {
-            try {
-                root = new JSONObject(json);
-            } catch (Exception ignored) {
-                root = null;
-            }
+            try { root = new JSONObject(json); }
+            catch (Exception ignored) { root = null; }
         }
 
-        // Greetings is exclusively a time-of-day companion card. It
-        // never swaps into a Rhapsody or Daily Goals card.
         String message = null;
-        String actionLabel = null;
-        String actionRoute = null;
         if (root != null) {
             JSONObject timeMessages = root.optJSONObject("timeMessages");
-            if (timeMessages != null) {
-                message = pick(timeMessages.optJSONArray(key));
-            }
-            if (message == null) {
-                message = pick(root.optJSONArray("greetings"));
-            }
+            if (timeMessages != null) message = pick(timeMessages.optJSONArray(key));
+            if (message == null) message = pick(root.optJSONArray("greetings"));
         }
+        if (message == null) message = "Hello from Praxi. Have a lovely " + periodLabel(key).toLowerCase() + ".";
 
-        if (message == null) {
-                    message = pick(goals.optJSONArray("firstReminder"));
-                }
-            }
-            actionLabel = "Open Daily Goals";
-            actionRoute = "daily-goals";
-        }
-
-        if (message == null && root != null) {
-            JSONObject timeMessages = root.optJSONObject("timeMessages");
-            if (timeMessages != null) {
-                message = pick(timeMessages.optJSONArray(key));
-            }
-            if (message == null) {
-                message = pick(root.optJSONArray("greetings"));
-            }
-        }
-
-        if (message == null) {
-            message = "Small steps still count.";
-        }
-
-        // Match the in-app widget preview: a per-message textured
-        // background, the per-kind icon (Rhapsody logo, goals target,
-        // otherwise the period's Praxi art), and the period label.
         int[] backgrounds = WIDGET_BACKGROUNDS;
         int bgIndex = hashString(message) % backgrounds.length;
-
         int[] art = periodArt(key);
         int iconRes = art[hashString(message) % art.length];
 
         views.setImageViewResource(R.id.widget_pet, iconRes);
         views.setInt(R.id.widget_root, "setBackgroundResource", backgrounds[bgIndex]);
-        views.setTextViewText(
-                R.id.widget_period,
-                "PRAXI \u00b7 " + periodEmoji(key) + " " + periodLabel(key));
+        views.setTextViewText(R.id.widget_period,
+                "GREETINGS \u00b7 " + periodEmoji(key) + " " + periodLabel(key));
         views.setTextViewText(R.id.widget_message, message);
+        views.setViewVisibility(R.id.widget_action, android.view.View.GONE);
 
-        // Tapping anywhere on the card goes to the home dashboard.
         Intent open = new Intent(ctx, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         open.putExtra("praxi_route", "home");
-        PendingIntent pending = PendingIntent.getActivity(
-                ctx,
-                0,
-                open,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
+        PendingIntent pending = PendingIntent.getActivity(ctx, 0, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_root, pending);
-
-        // Some messages carry a button that deep-links into the app.
-        if (actionLabel != null && actionRoute != null) {
-            Intent actionIntent = new Intent(ctx, MainActivity.class);
-            actionIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            actionIntent.putExtra("praxi_route", actionRoute);
-            PendingIntent actionPending = PendingIntent.getActivity(
-                    ctx,
-                    actionRoute.hashCode(),
-                    actionIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-            );
-            views.setTextViewText(R.id.widget_action, actionLabel);
-            views.setViewVisibility(R.id.widget_action, android.view.View.VISIBLE);
-            views.setOnClickPendingIntent(R.id.widget_action, actionPending);
-        } else {
-            views.setViewVisibility(R.id.widget_action, android.view.View.GONE);
-        }
-
         manager.updateAppWidget(widgetId, views);
     }
 
