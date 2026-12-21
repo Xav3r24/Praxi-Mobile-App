@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -228,6 +229,29 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) {
                 // The user can enable Usage Access from Android Settings.
             }
+        }
+
+        /** Play one of Praxi's original local sound effects when sound is enabled. */
+        @JavascriptInterface
+        public void playPraxiSound(String kind) {
+            SharedPreferences soundPrefs =
+                    getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            if (!soundPrefs.getBoolean("rem_sound_enabled", true)) return;
+            int resource;
+            if ("celebration".equals(kind)) resource = R.raw.praxi_celebration_ring;
+            else if ("rhapsody".equals(kind)) resource = R.raw.praxi_rhapsody_ring;
+            else if ("sad".equals(kind)) resource = R.raw.praxi_sad_ring;
+            else resource = R.raw.praxi_default_notification;
+            try {
+                MediaPlayer player = MediaPlayer.create(MainActivity.this, resource);
+                if (player == null) return;
+                player.setOnCompletionListener(MediaPlayer::release);
+                player.setOnErrorListener((mediaPlayer, what, extra) -> {
+                    mediaPlayer.release();
+                    return true;
+                });
+                player.start();
+            } catch (Exception ignored) {}
         }
 
         /** Post an immediate sample notification. */
