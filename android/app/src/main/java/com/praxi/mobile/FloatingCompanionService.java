@@ -471,14 +471,24 @@ public class FloatingCompanionService extends Service {
         Bitmap art = artwork == null || artwork.isEmpty()
             ? loadCurrentCharacter()
             : loadAsset(artwork);
+        // Never leave a message bubble floating alone if an expression asset
+        // is missing or has a different filename/extension in the asset pack.
+        if (art == null) art = loadCurrentCharacter();
         if (art != null) character.setImageBitmap(art);
         LinearLayout.LayoutParams characterParams =
             new LinearLayout.LayoutParams(characterWidth, characterHeight);
         root.addView(character, characterParams);
 
         companionView = root;
-        params = newParams(Math.max(bubbleWidth, characterWidth) + dp(12),
-            dp(12) + dp(24) + characterHeight + (showRhapsodyAction ? dp(48) : 0));
+        // Measure the actual content after the bubble has wrapped. A fixed
+        // bubble-height estimate clipped Praxi whenever a message used 2+ lines.
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(screenWidth() - dp(12), View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(screenHeight() - dp(24), View.MeasureSpec.AT_MOST)
+        );
+        int measuredWidth = Math.max(Math.max(bubbleWidth, characterWidth), root.getMeasuredWidth());
+        int measuredHeight = Math.max(root.getMeasuredHeight(), dp(120));
+        params = newParams(measuredWidth, measuredHeight);
         applyDockedPosition();
 
         character.setOnTouchListener(this::handleActiveTouch);
@@ -565,9 +575,17 @@ public class FloatingCompanionService extends Service {
         int width = Math.round(dp(190) * scale);
         int height = Math.round(dp(230) * scale);
         ViewGroupLayoutUpdate(width, height);
-        params.width = Math.max(activeBubbleWidth, width) + dp(12);
-        params.height = dp(12) + dp(24) + height
-                + (activeHasRhapsodyAction ? dp(48) : 0);
+        if (companionView != null) {
+            companionView.measure(
+                View.MeasureSpec.makeMeasureSpec(screenWidth() - dp(12), View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(screenHeight() - dp(24), View.MeasureSpec.AT_MOST)
+            );
+            params.width = Math.max(width, companionView.getMeasuredWidth());
+            params.height = companionView.getMeasuredHeight();
+        } else {
+            params.width = Math.max(activeBubbleWidth, width) + dp(12);
+            params.height = height + dp(48);
+        }
         applyDockedPosition();
     }
 
