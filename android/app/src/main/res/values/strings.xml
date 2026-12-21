@@ -5,6 +5,6 @@
     <string name="package_name">com.praxi.mobile</string>
     <string name="custom_url_scheme">com.praxi.mobile</string>
     <string name="widget_description">Praxi Greetings shows a changing time-of-day message.</string>
-    <string name="widget_goals_description">Praxi Daily shows your next goal and today's progress.</string>
+    <string name="widget_goals_description">Praxi Daily shows your next goal and progress for today.</string>
     <string name="widget_streak_description">Praxi Streak shows your Rhapsody reading streak.</string>
 </resources>
