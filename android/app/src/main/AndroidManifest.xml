@@ -46,13 +46,25 @@
         <receiver
             android:name=".PraxiWidgetProvider"
             android:exported="false"
-            android:label="Praxi">
+            android:label="Praxi Greetings">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/praxi_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PraxiStreakWidgetProvider"
+            android:exported="false"
+            android:label="Praxi Streak">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/praxi_widget_streak_info" />
         </receiver>
 
         <receiver
