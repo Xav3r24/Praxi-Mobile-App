@@ -442,9 +442,12 @@ public final class PraxiUsageMonitor {
 
         paint.setColor(Color.rgb(226, 232, 244));
         paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        paint.setTextSize(32);
-        int y = 270, offset = 0;
-        while (offset < message.length() && y < 455) {
+        float messageSize = message.length() > 180 ? 24f
+                : message.length() > 120 ? 27f : 32f;
+        paint.setTextSize(messageSize);
+        int lineSpacing = Math.round(messageSize * 1.5f);
+        int y = 260, offset = 0;
+        while (offset < message.length() && y < 480) {
             int count = paint.breakText(message, offset, message.length(), true, 490, null);
             if (count <= 0) break;
             int end = offset + count;
@@ -455,7 +458,7 @@ public final class PraxiUsageMonitor {
             canvas.drawText(message.substring(offset, end).trim(), 58, y, paint);
             offset = end;
             while (offset < message.length() && message.charAt(offset) == ' ') offset++;
-            y += 48;
+            y += lineSpacing;
         }
         return card;
     }
