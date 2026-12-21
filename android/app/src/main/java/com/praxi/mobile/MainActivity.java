@@ -327,7 +327,23 @@ public class MainActivity extends BridgeActivity {
         enableThirdPartyCookies();
         PraxiNotifications.ensureChannel(this);
         ensureNotificationPermission();
+        ensureFloatingCompanionRunning();
         deliverPendingRoute();
+    }
+
+    /** Resume the opted-in overlay when the app returns to the foreground. */
+    private void ensureFloatingCompanionRunning() {
+        try {
+            boolean enabled = getSharedPreferences(PREFS, MODE_PRIVATE)
+                    .getBoolean("floatingCompanionEnabled", false);
+            if (!enabled) return;
+            if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) return;
+            Intent service = new Intent(this, FloatingCompanionService.class);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(service);
+            else startService(service);
+        } catch (Exception ignored) {
+            // The user can re-enable it from Praxi Settings.
+        }
     }
 
     /**
