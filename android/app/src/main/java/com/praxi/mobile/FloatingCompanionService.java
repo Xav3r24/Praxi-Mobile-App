@@ -275,6 +275,10 @@ public class FloatingCompanionService extends Service {
         if (params != null) {
             params.width = width;
             params.height = height;
+            if (companionView == eyesView && windowManager != null) {
+                try { windowManager.updateViewLayout(companionView, params); }
+                catch (Exception ignored) {}
+            }
         }
     }
 
