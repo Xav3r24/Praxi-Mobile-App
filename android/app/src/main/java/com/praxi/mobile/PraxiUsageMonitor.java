@@ -331,8 +331,9 @@ public final class PraxiUsageMonitor {
     }
 
     private static int soundResource(String route) {
-        return "screen-break".equals(route)
-                ? R.raw.praxi_sad_ring : R.raw.praxi_default_notification;
+        // Device-awareness alerts use the gentle default chime. The sad ring
+        // is reserved for Praxi's explicit "Not yet" Rhapsody response.
+        return R.raw.praxi_default_notification;
     }
 
     private static void createChannel(Context context, String route) {
