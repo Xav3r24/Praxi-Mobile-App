@@ -480,8 +480,21 @@
     // ---- real: rhapsody reading state ----
     getRhapsodyStatus: () => store.ready().then(() => store.getRhapsodyStatus()),
     markRhapsodyRead: (topic, reflection) => store.ready().then(() => {
+      const wasReadToday = !!store.getRhapsodyStatus().read;
       const result = store.markRhapsodyRead(topic, reflection);
       pushWidgetData();
+      if (!wasReadToday && result && result.read &&
+          window.PraxiNative &&
+          typeof window.PraxiNative.postRhapsodyCompletion === 'function') {
+        try {
+          window.PraxiNative.postRhapsodyCompletion(
+            Number(result.streak) || 1,
+            String(topic || '')
+          );
+        } catch (notificationError) {
+          console.warn('[bridge] Rhapsody completion notification failed', notificationError);
+        }
+      }
       return result;
     }),
 
