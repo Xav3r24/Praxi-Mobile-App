@@ -565,8 +565,9 @@ public class FloatingCompanionService extends Service {
     }
 
     private void restartHoverAnimation() {
-        if (!active || companionView == null) return;
+        if (!active || companionView == null || character == null) return;
         companionView.clearAnimation();
+        character.clearAnimation();
         // Keep the message bubble steady while Praxi herself gently floats.
         // One up/down cycle lasts about 2.6 seconds, matching desktop.
         hoverAnimation = new TranslateAnimation(0, 0, 0, dp(-5));
