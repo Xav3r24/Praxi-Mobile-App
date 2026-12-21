@@ -247,8 +247,20 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void showFloatingCompanion(String message, String route,
                                           String artwork, boolean showRhapsodyAction) {
-            if (!getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .getBoolean("floatingCompanionEnabled", false)) return;
+            SharedPreferences companionPrefs =
+                    getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            if (!companionPrefs.getBoolean("floatingCompanionEnabled", false)) return;
+            // Suppress accidental duplicate completion callbacks without
+            // blocking a different achievement or a deliberate manual summon.
+            String eventKey = String.valueOf(route) + "|" + String.valueOf(message);
+            long now = System.currentTimeMillis();
+            String previousKey = companionPrefs.getString("lastCompanionEventKey", "");
+            long previousAt = companionPrefs.getLong("lastCompanionEventAt", 0L);
+            if (eventKey.equals(previousKey) && now - previousAt < 120000L) return;
+            companionPrefs.edit()
+                    .putString("lastCompanionEventKey", eventKey)
+                    .putLong("lastCompanionEventAt", now)
+                    .apply();
             Intent summon = new Intent(MainActivity.this, FloatingCompanionService.class);
             summon.setAction("SHOW_EVENT");
             summon.putExtra("praxi_message", message);
