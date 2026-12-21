@@ -113,6 +113,16 @@ public class FloatingCompanionService extends Service {
         }
     }
 
+    private void clampToScreen() {
+        if (params == null || windowManager == null) return;
+        android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+        windowManager.getDefaultDisplay().getRealMetrics(metrics);
+        int maxX = Math.max(0, metrics.widthPixels - Math.max(0, params.width));
+        int maxY = Math.max(0, metrics.heightPixels - Math.max(0, params.height));
+        params.x = Math.max(0, Math.min(params.x, maxX));
+        params.y = Math.max(0, Math.min(params.y, maxY));
+    }
+
     private WindowManager.LayoutParams newParams(int width, int height) {
         int type = Build.VERSION.SDK_INT >= 26
             ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -149,6 +159,7 @@ public class FloatingCompanionService extends Service {
         int size = dp(Math.max(50, Math.min(180, eyeDp)));
         companionView = eyes;
         params = newParams(size, size);
+        clampToScreen();
         eyes.setOnTouchListener((view, event) -> {
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
@@ -164,8 +175,9 @@ public class FloatingCompanionService extends Service {
                     float dy = event.getRawY() - downRawY;
                     if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) dragged = true;
                     if (dragged) {
-                        params.x = Math.max(0, startX + Math.round(dx));
-                        params.y = Math.max(0, startY + Math.round(dy));
+                        params.x = startX + Math.round(dx);
+                        params.y = startY + Math.round(dy);
+                        clampToScreen();
                         try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
                     }
                     return true;
@@ -224,6 +236,7 @@ public class FloatingCompanionService extends Service {
         params = newParams(dp(210), dp(290));
         params.x = startX > 0 ? startX : params.x;
         params.y = startY > 0 ? startY : params.y;
+        clampToScreen();
         root.setOnTouchListener((view, event) -> {
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
