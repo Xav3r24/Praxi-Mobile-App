@@ -116,7 +116,6 @@ public final class PraxiNotifications {
         );
     }
 
-    /** Celebrate a newly recorded Rhapsody reading with a composed 16:9 card. */
     /** Mark today's reading as complete and silence every pending Rhapsody reminder. */
     public static void markRhapsodyReadToday(Context ctx) {
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
@@ -145,6 +144,7 @@ public final class PraxiNotifications {
         return today.equals(p.getString("rhapsody_read_date", ""));
     }
 
+    /** Celebrate a newly recorded Rhapsody reading with a composed 16:9 card. */
     public static void postRhapsodyCompletion(Context ctx, int streak, String topic) {
         ensureChannel(ctx);
         int safeStreak = Math.max(1, streak);
