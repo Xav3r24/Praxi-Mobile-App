@@ -82,6 +82,43 @@
       framing: 'face-closeup', priority: 'normal',
       route: 'rhapsody'
     },
+    'goals.reminder': {
+      category: 'goals', expression: 'focused',
+      artwork: ['assets/afternoonFocused.png', 'assets/afternoonCurious.png'],
+      framing: 'full-body', priority: 'normal',
+      route: 'daily-goals'
+    },
+    'goals.addPrompt': {
+      category: 'goals', expression: 'curious',
+      artwork: ['assets/afternoonCurious.png', 'assets/praxi-closeup.png'],
+      framing: 'face-and-hands', priority: 'normal',
+      route: 'daily-goals'
+    },
+    'device.screenBreak': {
+      category: 'device-awareness', expression: 'tired',
+      artwork: ['assets/eveningTired.png', 'assets/eveningConcerned.png'],
+      framing: 'face-closeup', priority: 'normal'
+    },
+    'device.screenTime': {
+      category: 'device-awareness', expression: 'concerned',
+      artwork: ['assets/eveningConcerned.png', 'assets/nightCalm.png'],
+      framing: 'face-closeup', priority: 'normal'
+    },
+    'device.appUsage': {
+      category: 'device-awareness', expression: 'curious',
+      artwork: ['assets/afternoonCurious.png', 'assets/afternoonFocused.png'],
+      framing: 'face-and-hands', priority: 'low'
+    },
+    'device.dailyRecap': {
+      category: 'device-awareness', expression: 'reflective',
+      artwork: ['assets/eveningReflective.png', 'assets/nightCalm.png'],
+      framing: 'full-body', priority: 'low'
+    },
+    'device.general': {
+      category: 'device-awareness', expression: 'calm',
+      artwork: ['assets/nightCalm.png'],
+      framing: 'full-body', priority: 'low'
+    },
     'companion.manualSummon': {
       category: 'companion', expression: 'curious',
       artwork: ['assets/praxi-closeup.png', 'assets/afternoonCurious.png'],

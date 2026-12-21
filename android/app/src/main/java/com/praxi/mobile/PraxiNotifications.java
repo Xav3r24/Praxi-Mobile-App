@@ -525,6 +525,70 @@ public final class PraxiNotifications {
         }
     }
 
+    /**
+     * Return the actual next-alarm state used by Android, not a UI-generated
+     * estimate. The Notifications page uses this snapshot as its source of truth.
+     */
+    public static String getScheduleSnapshot(Context ctx) {
+        SharedPreferences p = prefs(ctx);
+        JSONObject snapshot = new JSONObject();
+        JSONArray items = new JSONArray();
+        long now = System.currentTimeMillis();
+        try {
+            snapshot.put("checkedAt", now);
+            snapshot.put("rhapsodyReadToday", hasReadRhapsodyToday(p));
+            JSONObject quiet = new JSONObject();
+            quiet.put("enabled", p.getBoolean("quiet_enabled", false));
+            quiet.put("start", p.getString("quiet_start", "22:00"));
+            quiet.put("end", p.getString("quiet_end", "07:00"));
+            snapshot.put("quietHours", quiet);
+
+            for (String type : ALL_TYPES) {
+                JSONObject item = new JSONObject();
+                boolean enabled = p.getBoolean("rem_enabled_" + type, false);
+                long nextAt = enabled ? p.getLong("rem_next_" + type, 0L) : 0L;
+                item.put("type", type);
+                item.put("enabled", enabled);
+                item.put("nextAt", nextAt);
+                item.put("intervalMs", p.getLong("rem_interval_" + type, 0L));
+                item.put("title",
+                        TYPE_BREAKS.equals(type) ? "Break reminders"
+                        : TYPE_RHAPSODY.equals(type) ? "Rhapsody reminders"
+                        : TYPE_GREETINGS.equals(type) ? "Greetings"
+                        : "Work check-ins");
+                item.put("state", !enabled ? "off" : nextAt > now ? "scheduled" : "awaiting");
+                items.put(item);
+            }
+            snapshot.put("items", items);
+            snapshot.put("history", new JSONArray(p.getString("notification_history", "[]")));
+        } catch (Exception ignored) {
+            // Return the most useful partial snapshot available.
+        }
+        return snapshot.toString();
+    }
+
+    /** Persist a compact record only after a notification has been posted. */
+    public static void recordDelivery(Context ctx, String type, String title, String message) {
+        SharedPreferences p = prefs(ctx);
+        try {
+            JSONArray previous = new JSONArray(p.getString("notification_history", "[]"));
+            JSONArray history = new JSONArray();
+            int first = Math.max(0, previous.length() - 29);
+            for (int i = first; i < previous.length(); i++) {
+                history.put(previous.get(i));
+            }
+            JSONObject entry = new JSONObject();
+            entry.put("type", type == null ? "general" : type);
+            entry.put("title", title == null ? "Praxi" : title);
+            entry.put("message", message == null ? "" : message);
+            entry.put("timestamp", System.currentTimeMillis());
+            history.put(entry);
+            p.edit().putString("notification_history", history.toString()).apply();
+        } catch (Exception ignored) {
+            // History is helpful but must never interrupt notification delivery.
+        }
+    }
+
     // ---------------------------------------------------------------
     // Posting
     // ---------------------------------------------------------------
@@ -707,6 +771,7 @@ public final class PraxiNotifications {
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
             nm.notify(requestCode(type), builder.build());
+            recordDelivery(ctx, type, title, text);
         }
     }
 

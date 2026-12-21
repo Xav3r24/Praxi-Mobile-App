@@ -35,6 +35,7 @@ public class MainActivity extends BridgeActivity {
     /** Page to open when launched from a widget button (consumed by the web layer). */
     private String pendingRoute = null;
     private String pendingEventId = null;
+    private String pendingAction = null;
 
     @Override
     protected void onNewIntent(Intent intent) {
@@ -52,8 +53,10 @@ public class MainActivity extends BridgeActivity {
         }
         String route = intent.getStringExtra("praxi_route");
         String eventId = intent.getStringExtra("praxi_event_id");
+        String action = intent.getStringExtra("praxi_action");
         if (route != null && !route.isEmpty()) pendingRoute = route;
         if (eventId != null && !eventId.isEmpty()) pendingEventId = eventId;
+        if (action != null && !action.isEmpty()) pendingAction = action;
     }
 
     /**
@@ -208,6 +211,12 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void scheduleReminders(String payload) {
             PraxiNotifications.apply(MainActivity.this, payload);
+        }
+
+        /** Actual Android alarm times and recently delivered notifications. */
+        @JavascriptInterface
+        public String getNotificationSchedule() {
+            return PraxiNotifications.getScheduleSnapshot(MainActivity.this);
         }
 
         /** Save device-awareness preferences and start/stop local usage checks. */
@@ -366,6 +375,13 @@ public class MainActivity extends BridgeActivity {
             String eventId = pendingEventId;
             pendingEventId = null;
             return eventId;
+        }
+
+        @JavascriptInterface
+        public String getLaunchAction() {
+            String action = pendingAction;
+            pendingAction = null;
+            return action;
         }
     }
 

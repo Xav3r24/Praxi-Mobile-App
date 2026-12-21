@@ -532,6 +532,7 @@ public final class PraxiUsageMonitor {
                              String route, int artworkResource) {
         Intent open = new Intent(context, MainActivity.class);
         open.putExtra("praxi_route", "home");
+        open.putExtra("praxi_event_id", eventIdForRoute(route));
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent tap = PendingIntent.getActivity(context, id, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -555,7 +556,18 @@ public final class PraxiUsageMonitor {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
         NotificationManager manager =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (manager != null) manager.notify(id, builder.build());
+        if (manager != null) {
+            manager.notify(id, builder.build());
+            PraxiNotifications.recordDelivery(context, route, title, message);
+        }
+    }
+
+    private static String eventIdForRoute(String route) {
+        if ("screen-break".equals(route)) return "device.screenBreak";
+        if ("screen-time".equals(route)) return "device.screenTime";
+        if ("app-usage".equals(route)) return "device.appUsage";
+        if ("daily-recap".equals(route)) return "device.dailyRecap";
+        return "device.general";
     }
 
     public static void reschedule(Context context) {

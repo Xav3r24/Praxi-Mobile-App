@@ -389,12 +389,21 @@
         typeof window.PraxiNative.getLaunchEventId === 'function'
           ? window.PraxiNative.getLaunchEventId()
           : null;
+      var action =
+        typeof window.PraxiNative.getLaunchAction === 'function'
+          ? window.PraxiNative.getLaunchAction()
+          : null;
 
-      if (!route && !eventId) return;
+      if (!route && !eventId && !action) return;
 
       window.PraxiStore.ready().then(function () {
         if (route && typeof window.PraxiNav === 'function') {
           window.PraxiNav(route);
+        }
+
+        if (action === 'add-goal' && window.praxiAPI &&
+            typeof window.praxiAPI.openDailyGoalsAdd === 'function') {
+          window.praxiAPI.openDailyGoalsAdd();
         }
 
         if (eventId) {

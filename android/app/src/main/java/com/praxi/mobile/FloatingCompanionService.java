@@ -435,12 +435,14 @@ public class FloatingCompanionService extends Service {
             message = prompts[random.nextInt(prompts.length)];
         }
 
-        String[] art = {
-            "morningAwake.png", "morningAwake2.png", "afternoonCurious.png",
-            "eveningReflective.png", "eveningConcerned.png", "nightCurious.png",
-            "praxi-happy.png"
-        };
-        artwork = art[random.nextInt(art.length)];
+        if ("rhapsody".equals(route)) {
+            artwork = "morningAwake2.png";
+        } else if ("daily-goals".equals(route)) {
+            artwork = goalsTotal == 0 ? "afternoonCurious.png"
+                : goalsDone < goalsTotal ? "afternoonFocused.png" : "praxi-happy.png";
+        } else {
+            artwork = "nightCalm.png";
+        }
         showActiveCompanion(message, route, artwork, showRhapsodyAction);
     }
 
@@ -493,6 +495,39 @@ public class FloatingCompanionService extends Service {
             notYetParams.setMargins(dp(2), 0, dp(2), 0);
             actionRow.addView(readButton, readParams);
             actionRow.addView(notYetButton, notYetParams);
+            LinearLayout.LayoutParams actionParams =
+                new LinearLayout.LayoutParams(bubbleWidth, dp(46));
+            actionParams.topMargin = dp(4);
+            root.addView(actionRow, actionParams);
+            rhapsodyActions = actionRow;
+        }
+
+        if (!showRhapsodyAction && "daily-goals".equals(activeRoute)) {
+            LinearLayout actionRow = new LinearLayout(this);
+            actionRow.setOrientation(LinearLayout.HORIZONTAL);
+            actionRow.setGravity(Gravity.CENTER);
+
+            Button viewGoalsButton = new Button(this);
+            viewGoalsButton.setText("View goals");
+            viewGoalsButton.setTextSize(11);
+            viewGoalsButton.setAllCaps(false);
+            viewGoalsButton.setOnClickListener(v -> openRoute("daily-goals"));
+
+            Button addGoalButton = new Button(this);
+            addGoalButton.setText("Add a goal");
+            addGoalButton.setTextSize(11);
+            addGoalButton.setAllCaps(false);
+            addGoalButton.setOnClickListener(v -> openRoute("daily-goals", "add-goal"));
+
+            LinearLayout.LayoutParams firstParams =
+                new LinearLayout.LayoutParams(0, dp(42), 1f);
+            firstParams.setMargins(dp(2), 0, dp(2), 0);
+            LinearLayout.LayoutParams secondParams =
+                new LinearLayout.LayoutParams(0, dp(42), 1f);
+            secondParams.setMargins(dp(2), 0, dp(2), 0);
+            actionRow.addView(viewGoalsButton, firstParams);
+            actionRow.addView(addGoalButton, secondParams);
+
             LinearLayout.LayoutParams actionParams =
                 new LinearLayout.LayoutParams(bubbleWidth, dp(46));
             actionParams.topMargin = dp(4);
@@ -610,6 +645,10 @@ public class FloatingCompanionService extends Service {
     }
 
     private void openRoute(String route) {
+        openRoute(route, null);
+    }
+
+    private void openRoute(String route, String action) {
         exitToEyes();
         try {
             Intent open = new Intent(this, MainActivity.class);
@@ -617,6 +656,9 @@ public class FloatingCompanionService extends Service {
                 | Intent.FLAG_ACTIVITY_SINGLE_TOP
                 | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             open.putExtra("praxi_route", route);
+            if (action != null && !action.isEmpty()) {
+                open.putExtra("praxi_action", action);
+            }
             startActivity(open);
         } catch (Exception ignored) {}
     }
