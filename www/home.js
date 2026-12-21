@@ -5785,8 +5785,8 @@ try {
     if (enabled && !started) overlayNeedsPermission = true;
     if (typeof window.PraxiNative.setFloatingCompanionPosition === 'function') {
       window.PraxiNative.setFloatingCompanionPosition(
-        Number(settings.horizontalPosition ?? 80),
-        Number(settings.verticalPosition ?? 80),
+        Number(settings.horizontalPosition ?? 0),
+        Number(settings.verticalPosition ?? 100),
         Number(settings.dormantEyeSize ?? 90),
         Number(settings.petSize ?? 1),
         Number(settings.animationSpeed ?? 1)
