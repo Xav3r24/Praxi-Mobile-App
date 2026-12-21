@@ -2719,24 +2719,6 @@
 
       <div>
         <label>
-          Dormant eye rotation
-          <span
-            id="settings-dormantEyeRotationValue"
-            class="settings-range-value"
-          ></span>
-        </label>
-
-        <input
-          id="settings-dormantEyeRotation"
-          type="range"
-          min="0"
-          max="360"
-          step="1"
-        >
-      </div>
-
-      <div>
-        <label>
           User name
           <span
             id="settings-userNameValue"
@@ -2762,10 +2744,9 @@
     <h2>Praxi position</h2>
 
     <p class="settings-muted">
-      The default is the bottom-left corner. These controls
-      move both the dormant eyes and active Praxi. Dormant eye
-      rotation affects both open and blink eye artwork only,
-      never the full Praxi character.
+      Praxi docks to the left or right edge. Choose the side with the horizontal
+      control and adjust its height with the vertical control. The dormant eyes
+      automatically turn sideways to face inward; the full character stays upright.
     </p>
 
     <div class="settings-grid">
@@ -2809,7 +2790,7 @@
     </div>
 
     <div class="settings-tip">
-      0% horizontal = left edge · 100% = right edge.
+      Left half = left edge · right half = right edge.
       0% vertical = top · 100% = bottom.
     </div>
 
