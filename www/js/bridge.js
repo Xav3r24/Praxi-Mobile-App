@@ -370,15 +370,10 @@
   }
 
   function openDevotional() {
-    ensureReader();
-    readerKind = 'rhapsody';
-    currentReaderUrl = RHAPSODY_SITE;
-    if (readerTitleEl) readerTitleEl.textContent = 'Rhapsody of Realities';
-    setReaderMode('devo');
-    readerRoot.classList.add('open');
-    document.body.classList.add('reader-open');
-    setNativeReaderOpen(true);
-    loadDevotional(devoLang);
+    // Open the official Rhapsody reading site in Praxi's own reader.
+    // This keeps the full website experience (including its own controls)
+    // inside the app instead of rendering a partial API-based copy.
+    openReader(RHAPSODY_URL, 'Rhapsody of Realities', 'rhapsody');
   }
 
   function openReader(url, title, kind) {
@@ -538,6 +533,10 @@
             console.warn('[bridge] Rhapsody completion notification failed', notificationError);
           }
         }
+
+        // Match the Daily Goals completion feedback: play the local
+        // celebration sound as soon as the reading is saved.
+        if (window.PraxiSound) window.PraxiSound.play('celebration');
 
         // The floating companion celebrates the first completion only.
         // Editing a reflection later must not replay the celebration.
