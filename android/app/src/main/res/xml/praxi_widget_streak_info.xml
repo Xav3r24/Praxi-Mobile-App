@@ -9,4 +9,4 @@
     android:previewLayout="@layout/praxi_widget_streak"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:description="@string/widget_description" />
+    android:description="@string/widget_streak_description" />
