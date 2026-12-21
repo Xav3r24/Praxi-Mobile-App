@@ -259,7 +259,23 @@ public class FloatingCompanionService extends Service {
 
     private void updateDormantArtwork() {
         if (eyesView == null) return;
-        eyesView.setImageBitmap(prepareDormantArtwork("praxi-eyes-open.png"));
+        setDormantArtwork("praxi-eyes-open.png");
+    }
+
+    private void setDormantArtwork(String assetName) {
+        Bitmap bitmap = prepareDormantArtwork(assetName);
+        if (bitmap == null) return;
+        eyesView.setImageBitmap(bitmap);
+        // Keep the artwork's natural proportions. eyeSizeDp is the longest
+        // dimension, so the visible artwork fills the edge without stretching.
+        float aspect = bitmap.getWidth() / (float) bitmap.getHeight();
+        int maxSide = dp(eyeSizeDp);
+        int width = aspect >= 1f ? maxSide : Math.max(1, Math.round(maxSide * aspect));
+        int height = aspect >= 1f ? Math.max(1, Math.round(maxSide / aspect)) : maxSide;
+        if (params != null) {
+            params.width = width;
+            params.height = height;
+        }
     }
 
     private void showDormantEyes() {
@@ -272,10 +288,9 @@ public class FloatingCompanionService extends Service {
         eyes.setPadding(0, 0, 0, 0);
         eyes.setAdjustViewBounds(false);
         int size = dp(eyeSizeDp);
-        Bitmap rotated = prepareDormantArtwork("praxi-eyes-open.png");
-        if (rotated != null) eyes.setImageBitmap(rotated);
         companionView = eyes;
         params = newParams(size, size);
+        setDormantArtwork("praxi-eyes-open.png");
         applyDockedPosition();
         eyes.setOnTouchListener((view, event) -> {
             switch (event.getAction()) {
