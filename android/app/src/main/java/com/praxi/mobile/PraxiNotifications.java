@@ -149,6 +149,19 @@ public final class PraxiNotifications {
         if (manager != null) manager.notify(2601, builder.build());
     }
 
+    /** Draw artwork inside a fixed region without changing its aspect ratio. */
+    private static void drawBitmapContained(Canvas canvas, Bitmap bitmap, Rect area, Paint paint) {
+        float scale = Math.min(area.width() / (float) bitmap.getWidth(),
+                area.height() / (float) bitmap.getHeight());
+        int drawWidth = Math.max(1, Math.round(bitmap.getWidth() * scale));
+        int drawHeight = Math.max(1, Math.round(bitmap.getHeight() * scale));
+        int left = area.left + (area.width() - drawWidth) / 2;
+        int top = area.top + (area.height() - drawHeight) / 2;
+        Rect destination = new Rect(left, top, left + drawWidth, top + drawHeight);
+        canvas.drawBitmap(bitmap, new Rect(0, 0, bitmap.getWidth(), bitmap.getHeight()),
+                destination, paint);
+    }
+
     private static Bitmap createNotificationCard(Bitmap artwork, String title, String body) {
         final int width = 960;
         final int height = 540;
@@ -160,18 +173,29 @@ public final class PraxiNotifications {
         paint.setColor(Color.rgb(82, 115, 232));
         canvas.drawRoundRect(new RectF(0, 0, 16, height), 8, 8, paint);
 
+        // Subtle decorative geometry gives the card depth without competing
+        // with the message or the character.
+        paint.setColor(Color.argb(22, 130, 158, 255));
+        canvas.drawCircle(790, 265, 215, paint);
+        paint.setColor(Color.argb(18, 157, 184, 255));
+        canvas.drawCircle(835, 270, 155, paint);
+        paint.setColor(Color.argb(34, 157, 184, 255));
+        for (int x = 690; x <= 930; x += 40) {
+            for (int y = 55; y <= 485; y += 40) {
+                canvas.drawCircle(x, y, 2.2f, paint);
+            }
+        }
+
         if (artwork != null) {
-            Rect src = new Rect(0, 0, artwork.getWidth(), artwork.getHeight());
-            Rect dst = new Rect(610, 0, width, height);
-            canvas.save();
-            canvas.clipRect(dst);
-            canvas.drawBitmap(artwork, src, dst, paint);
-            canvas.restore();
+            // Contain the full source image in a fixed character area. Never
+            // stretch it to the card's aspect ratio.
+            Rect area = new Rect(625, 38, 930, 502);
+            drawBitmapContained(canvas, artwork, area, paint);
             paint.setShader(new android.graphics.LinearGradient(
-                    560, 0, 710, 0,
+                    565, 0, 700, 0,
                     new int[] { Color.rgb(17, 24, 39), Color.TRANSPARENT },
                     null, android.graphics.Shader.TileMode.CLAMP));
-            canvas.drawRect(560, 0, 720, height, paint);
+            canvas.drawRect(565, 0, 705, height, paint);
             paint.setShader(null);
         }
 
@@ -226,18 +250,18 @@ public final class PraxiNotifications {
         paint.setColor(Color.rgb(82, 115, 232));
         canvas.drawRoundRect(new RectF(0, 0, 18, height), 9, 9, paint);
 
+        paint.setColor(Color.argb(22, 130, 158, 255));
+        canvas.drawCircle(790, 265, 215, paint);
+        paint.setColor(Color.argb(18, 157, 184, 255));
+        canvas.drawCircle(835, 270, 155, paint);
         if (artwork != null) {
-            Rect src = new Rect(0, 0, artwork.getWidth(), artwork.getHeight());
-            Rect dst = new Rect(600, 0, width, height);
-            canvas.save();
-            canvas.clipRect(dst);
-            canvas.drawBitmap(artwork, src, dst, paint);
-            canvas.restore();
+            Rect area = new Rect(625, 38, 930, 502);
+            drawBitmapContained(canvas, artwork, area, paint);
             paint.setShader(new android.graphics.LinearGradient(
-                    560, 0, 690, 0,
+                    565, 0, 700, 0,
                     new int[] { Color.rgb(17, 24, 39), Color.TRANSPARENT },
                     null, android.graphics.Shader.TileMode.CLAMP));
-            canvas.drawRect(560, 0, 700, height, paint);
+            canvas.drawRect(565, 0, 705, height, paint);
             paint.setShader(null);
         }
 
