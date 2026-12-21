@@ -29,38 +29,22 @@
     });
   }
 
-  // Event-specific Praxi sounds. Audio stays local to the installed app,
-  // and the user's existing soundEnabled setting is the single mute switch.
-  const soundFiles = {
-    default: 'assets/praxi_default_notification.mp3',
-    rhapsody: 'assets/praxi_rhapsody_ring.mp3',
-    sad: 'assets/praxi_sad_ring.mp3',
-    celebration: 'assets/praxi_celebration_ring.mp3'
-  };
-  let activePraxiAudio = null;
+  // Event-specific playback uses the original Android resources. The native
+  // bridge applies the saved soundEnabled preference before playing anything.
   window.PraxiSound = {
     play: function (kind) {
       try {
         const settings = store.getSettings ? store.getSettings() : {};
         if (settings && settings.soundEnabled === false) return false;
-        const file = soundFiles[kind] || soundFiles.default;
-        if (activePraxiAudio) {
-          activePraxiAudio.pause();
-          activePraxiAudio.currentTime = 0;
+        if (window.PraxiNative &&
+            typeof window.PraxiNative.playPraxiSound === 'function') {
+          window.PraxiNative.playPraxiSound(kind || 'default');
+          return true;
         }
-        activePraxiAudio = new Audio(file);
-        activePraxiAudio.volume = 0.82;
-        const playback = activePraxiAudio.play();
-        if (playback && typeof playback.catch === 'function') {
-          playback.catch(function (error) {
-            console.warn('[PraxiSound] Playback unavailable:', error);
-          });
-        }
-        return true;
       } catch (error) {
         console.warn('[PraxiSound] Could not play sound:', error);
-        return false;
       }
+      return false;
     }
   };
 
@@ -535,7 +519,6 @@
       const result = store.markRhapsodyRead(topic, reflection);
       pushWidgetData();
       if (!wasReadToday && result && result.read) {
-        if (window.PraxiSound) window.PraxiSound.play('celebration');
         if (window.PraxiNative &&
             typeof window.PraxiNative.postRhapsodyCompletion === 'function') {
           try {
