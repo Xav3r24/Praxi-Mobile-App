@@ -5358,15 +5358,19 @@ function fillPraxiSettings(
   const deviceAwareness = settings.deviceAwareness || {};
   const awarenessEnabled = getSettingsElement('deviceAwarenessEnabled');
   const screenTimeEnabled = getSettingsElement('screenTimeEnabled');
+  const sessionBreakEnabled = getSettingsElement('sessionBreakEnabled');
   const appUsageEnabled = getSettingsElement('appUsageEnabled');
   const dailyRecapEnabled = getSettingsElement('dailyRecapEnabled');
   const dailyLimit = getSettingsElement('dailyLimitMinutes');
+  const sessionLimit = getSettingsElement('sessionLimitMinutes');
   const appLimit = getSettingsElement('appLimitMinutes');
   if (awarenessEnabled) awarenessEnabled.checked = !!deviceAwareness.enabled;
   if (screenTimeEnabled) screenTimeEnabled.checked = deviceAwareness.screenTimeEnabled !== false;
+  if (sessionBreakEnabled) sessionBreakEnabled.checked = deviceAwareness.sessionBreakEnabled !== false;
   if (appUsageEnabled) appUsageEnabled.checked = deviceAwareness.appUsageEnabled !== false;
   if (dailyRecapEnabled) dailyRecapEnabled.checked = deviceAwareness.dailyRecapEnabled !== false;
   if (dailyLimit) dailyLimit.value = deviceAwareness.dailyLimitMinutes ?? 240;
+  if (sessionLimit) sessionLimit.value = deviceAwareness.sessionLimitMinutes ?? 90;
   if (appLimit) appLimit.value = deviceAwareness.appLimitMinutes ?? 60;
   refreshUsageAccessStatus();
 
@@ -5591,10 +5595,13 @@ settings.theme =
   settings.deviceAwareness = {
     enabled: getSettingsElement('deviceAwarenessEnabled')?.checked ?? false,
     screenTimeEnabled: getSettingsElement('screenTimeEnabled')?.checked ?? true,
+    sessionBreakEnabled: getSettingsElement('sessionBreakEnabled')?.checked ?? true,
     appUsageEnabled: getSettingsElement('appUsageEnabled')?.checked ?? true,
     dailyRecapEnabled: getSettingsElement('dailyRecapEnabled')?.checked ?? true,
     dailyLimitMinutes: Math.max(30, Math.min(1440,
       Number(getSettingsElement('dailyLimitMinutes')?.value) || 240)),
+    sessionLimitMinutes: Math.max(20, Math.min(360,
+      Number(getSettingsElement('sessionLimitMinutes')?.value) || 90)),
     appLimitMinutes: Math.max(10, Math.min(720,
       Number(getSettingsElement('appLimitMinutes')?.value) || 60)),
     quietHours: settings.quietHours || { enabled: false, start: '22:00', end: '07:00' }
