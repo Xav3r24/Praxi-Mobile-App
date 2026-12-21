@@ -5546,6 +5546,8 @@ async function savePraxiSettings() {
   const settings =
     praxiSettings;
 
+  delete settings.dormantEyeRotation;
+
 settings.theme =
   getSettingsElement(
     'theme'
