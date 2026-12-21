@@ -149,6 +149,71 @@ public final class PraxiNotifications {
         if (manager != null) manager.notify(2601, builder.build());
     }
 
+    private static Bitmap createNotificationCard(Bitmap artwork, String title, String body) {
+        final int width = 960;
+        final int height = 540;
+        Bitmap card = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(card);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.rgb(17, 24, 39));
+        canvas.drawRoundRect(new RectF(0, 0, width, height), 34, 34, paint);
+        paint.setColor(Color.rgb(82, 115, 232));
+        canvas.drawRoundRect(new RectF(0, 0, 16, height), 8, 8, paint);
+
+        if (artwork != null) {
+            Rect src = new Rect(0, 0, artwork.getWidth(), artwork.getHeight());
+            Rect dst = new Rect(610, 0, width, height);
+            canvas.save();
+            canvas.clipRect(dst);
+            canvas.drawBitmap(artwork, src, dst, paint);
+            canvas.restore();
+            paint.setShader(new android.graphics.LinearGradient(
+                    560, 0, 710, 0,
+                    new int[] { Color.rgb(17, 24, 39), Color.TRANSPARENT },
+                    null, android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawRect(560, 0, 720, height, paint);
+            paint.setShader(null);
+        }
+
+        paint.setColor(Color.rgb(157, 184, 255));
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        paint.setTextSize(28);
+        canvas.drawText("PRAXI  /  A LITTLE CHECK-IN", 58, 92, paint);
+
+        paint.setColor(Color.WHITE);
+        paint.setTextSize(48);
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        String heading = title == null ? "Praxi" : title;
+        if (paint.measureText(heading) > 500) {
+            while (heading.length() > 8 && paint.measureText(heading + "...") > 500) {
+                heading = heading.substring(0, heading.length() - 1);
+            }
+            heading += "...";
+        }
+        canvas.drawText(heading, 58, 190, paint);
+
+        paint.setColor(Color.rgb(226, 232, 244));
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        paint.setTextSize(34);
+        String message = body == null ? "" : body;
+        int y = 265;
+        int offset = 0;
+        while (offset < message.length() && y < 455) {
+            int count = paint.breakText(message, offset, message.length(), true, 480, null);
+            if (count <= 0) break;
+            int end = offset + count;
+            if (end < message.length()) {
+                int space = message.lastIndexOf(' ', end);
+                if (space > offset) end = space;
+            }
+            canvas.drawText(message.substring(offset, end).trim(), 58, y, paint);
+            offset = end;
+            while (offset < message.length() && message.charAt(offset) == ' ') offset++;
+            y += 48;
+        }
+        return card;
+    }
+
     private static Bitmap createCompletionCard(Bitmap artwork, int streak, String topic) {
         final int width = 960;
         final int height = 540;
@@ -387,7 +452,10 @@ public final class PraxiNotifications {
 
         if (TYPE_RHAPSODY.equals(type)) {
             title = "\uD83D\uDCD6 Rhapsody of Realities";
-            text = pick(messages.optJSONArray("rhapsody"), "Have you read today's Rhapsody?");
+            int streak = currentRhapsodyStreak(ctx);
+            text = streak > 0
+                    ? "Your " + streak + "-day reading streak is waiting. Have you read today's Rhapsody?"
+                    : pick(messages.optJSONArray("rhapsody"), "Have you read today's Rhapsody?");
             route = "rhapsody";
         } else if (TYPE_BREAKS.equals(type)) {
             title = "\u2615 Time for a break";
@@ -402,6 +470,16 @@ public final class PraxiNotifications {
 
         show(ctx, type, title, text, route);
         summonFloatingCompanion(ctx, text, route, type);
+    }
+
+    private static int currentRhapsodyStreak(Context ctx) {
+        try {
+            String json = PraxiGoalsWidgetProvider.getMirroredData(ctx);
+            if (json == null) return 0;
+            return Math.max(0, new JSONObject(json).optInt("rhapsodyStreak", 0));
+        } catch (Exception ignored) {
+            return 0;
+        }
     }
 
     /**
@@ -518,6 +596,7 @@ public final class PraxiNotifications {
 
         Bitmap artwork = decodeNotificationArtwork(
                 ctx, notificationArtwork(type));
+        Bitmap card = createNotificationCard(artwork, title, text);
 
         NotificationCompat.Builder builder =
                 new NotificationCompat.Builder(ctx, CHANNEL_ID)
@@ -525,8 +604,8 @@ public final class PraxiNotifications {
                         .setLargeIcon(artwork)
                         .setContentTitle(title)
                         .setContentText(text)
-                        .setStyle(new NotificationCompat.BigPictureStyle()
-                                .bigPicture(artwork)
+                         .setStyle(new NotificationCompat.BigPictureStyle()
+                                .bigPicture(card)
                                 .bigLargeIcon((Bitmap) null)
                                 .setSummaryText(text))
                         .setAutoCancel(true)
