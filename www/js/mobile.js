@@ -125,11 +125,17 @@
     return 'Small steps still count.';
   }
 
+  var homeMessageRendered = false;
+
   function refreshDynamic() {
     if (!window.PraxiStore || !window.PraxiStore.ready) return;
     window.PraxiStore.ready().then(function () {
       renderNotifications();
       renderMoments();
+      if (!homeMessageRendered) {
+        renderPraxiMessage(window.PraxiStore.getMessages(), currentPeriod());
+        homeMessageRendered = true;
+      }
     });
   }
 
@@ -232,6 +238,26 @@
     };
   }
 
+  function renderPraxiMessage(messages, now) {
+    var cardEl = document.getElementById('praxiHomeMessage');
+    var imageEl = document.getElementById('praxi-message-art');
+    var labelEl = document.getElementById('praxi-message-label');
+    var textEl = document.getElementById('praxi-message-text');
+    if (!cardEl || !textEl) return;
+
+    var firstOpen = false;
+    try { firstOpen = localStorage.getItem('praxiHomeMessageShown') !== '1'; } catch (e) {}
+    var card = firstOpen ? {
+      text: "Small steps still count. Let's make today worthwhile.",
+      label: 'Praxi', emoji: '✨', image: 'assets/praxi-closeup.png'
+    } : widgetCardFor(messages || {}, now || currentPeriod());
+    if (labelEl) labelEl.textContent = (card.emoji || '✨') + '  ' + (card.label || 'Praxi');
+    textEl.textContent = card.text || "Small steps still count. Let's make today worthwhile.";
+    if (imageEl) imageEl.src = card.image || 'assets/praxi-closeup.png';
+    cardEl.style.background = WIDGET_STYLES[hashString(card.text) % WIDGET_STYLES.length];
+    try { localStorage.setItem('praxiHomeMessageShown', '1'); } catch (e) {}
+  }
+
   function renderWidgetPreview(messages, now) {
     var preview = document.getElementById('widgetPreview');
     if (!preview) return;
@@ -329,40 +355,66 @@
     return '';
   }
 
+  function activityLabel(type) {
+    var t = String(type || '').toLowerCase();
+    if (t.indexOf('goal') >= 0) return { title: 'Goal completed', icon: '🎯' };
+    if (t.indexOf('rhapsody') >= 0) return { title: 'Rhapsody completed', icon: '📖' };
+    if (t.indexOf('break') >= 0 || t.indexOf('screen') >= 0 || t.indexOf('usage') >= 0) return { title: 'Device awareness', icon: '📱' };
+    if (t.indexOf('prayer') >= 0 || t.indexOf('pray') >= 0) return { title: 'Prayer activity', icon: '🙏' };
+    if (t.indexOf('greeting') >= 0) return { title: 'Praxi check-in', icon: '☀️' };
+    return { title: String(type || 'Praxi activity').replace(/[-_.]/g, ' '), icon: momentIcon(type) };
+  }
+
   function renderMoments() {
     var list = document.getElementById('moments-list');
     if (!list) return;
+    var entries = (window.PraxiStore.getMoments() || []).map(function (m) {
+      var label = activityLabel(m.type);
+      var data = m.data || {};
+      var detail = typeof data === 'string' ? data :
+        (data.title || data.topic || data.text || (data.goalId ? 'A daily goal was completed.' : ''));
+      if (String(m.type || '').toLowerCase().indexOf('rhapsody') >= 0 && data.streak) {
+        detail = (detail ? detail + ' · ' : '') + data.streak + '-day streak';
+      }
+      return { title: label.title, icon: label.icon, detail: detail || 'A new moment in your Praxi journey.', timestamp: new Date(m.timestamp).getTime() || 0 };
+    });
 
-    var moments = window.PraxiStore.getMoments();
-    if (!moments.length) {
-      list.innerHTML = '' +
-        '<div class="activity-item">' +
-          '<span class="activity-icon">🧠</span>' +
-          '<div class="activity-content">' +
-            '<strong>Nothing yet</strong>' +
-            '<span>Moments will appear here as you use Praxi.</span>' +
-          '</div>' +
-        '</div>';
+    // Include notifications that Android actually delivered, not reminders merely scheduled.
+    try {
+      if (window.PraxiNative && typeof window.PraxiNative.getNotificationSchedule === 'function') {
+        var snapshot = JSON.parse(window.PraxiNative.getNotificationSchedule() || '{}');
+        (snapshot.history || []).forEach(function (item) {
+          var label = activityLabel(item.type);
+          entries.push({ title: item.title || label.title, icon: label.icon,
+            detail: item.message || 'Praxi sent a reminder.', timestamp: Number(item.timestamp) || 0 });
+        });
+      }
+    } catch (e) { /* native notification history is optional */ }
+
+    // Screen-time is a live daily snapshot, shown only when Android Usage Access is available.
+    try {
+      if (window.PraxiNative && typeof window.PraxiNative.getDeviceUsageSummary === 'function') {
+        var usage = JSON.parse(window.PraxiNative.getDeviceUsageSummary() || '{}');
+        if (usage.available && Number(usage.totalMinutes) > 0) {
+          var minutes = Number(usage.totalMinutes);
+          var duration = minutes >= 60 ? Math.floor(minutes / 60) + 'h ' + (minutes % 60) + 'm' : minutes + ' min';
+          entries.push({ title: 'Screen time today', icon: '📱',
+            detail: duration + ' of device use so far today.', timestamp: Number(usage.timestamp) || Date.now() });
+        }
+      }
+    } catch (e) { /* usage access is optional */ }
+
+    entries.sort(function (a, b) { return b.timestamp - a.timestamp; });
+    var recent = entries.slice(0, 7);
+    if (!recent.length) {
+      list.innerHTML = '<div class="activity-item"><span class="activity-icon">🧠</span><div class="activity-content"><strong>Your activity will appear here</strong><span>Complete a goal, read Rhapsody or use Praxi to build your activity timeline.</span></div></div>';
       return;
     }
-
-    var recent = moments.slice(-40).reverse();
-    list.innerHTML = recent.map(function (m) {
-      var when = '';
-      try {
-        when = new Date(m.timestamp).toLocaleString([], {
-          month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
-        });
-      } catch (e) { when = ''; }
-      return '' +
-        '<div class="activity-item">' +
-          '<span class="activity-icon">' + momentIcon(m.type) + '</span>' +
-          '<div class="activity-content">' +
-            '<strong>' + escapeHtml(String(m.type || 'moment').replace(/[-_]/g, ' ')) + '</strong>' +
-            '<span>' + escapeHtml(momentSummary(m)) + '</span>' +
-          '</div>' +
-          '<time>' + escapeHtml(when) + '</time>' +
-        '</div>';
+    list.innerHTML = recent.map(function (item) {
+      var when = item.timestamp ? new Date(item.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+      return '<div class="activity-item"><span class="activity-icon">' + item.icon + '</span>' +
+        '<div class="activity-content"><strong>' + escapeHtml(item.title) + '</strong><span>' + escapeHtml(item.detail) + '</span></div>' +
+        '<time>' + escapeHtml(when) + '</time></div>';
     }).join('');
   }
 
