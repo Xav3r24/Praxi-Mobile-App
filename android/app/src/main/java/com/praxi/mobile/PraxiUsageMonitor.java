@@ -98,7 +98,7 @@ public final class PraxiUsageMonitor {
 
     public static void check(Context context) {
         if (!hasUsageAccess(context) || !isEnabled(context)) return;
-        createChannel(context);
+        createChannel(context, "screen-time");
         JSONObject config = getConfig(context);
         if (isQuietHours(config)) return;
         long now = System.currentTimeMillis();
@@ -325,14 +325,41 @@ public final class PraxiUsageMonitor {
         return hours > 0 ? hours + "h " + remainder + "m" : minutes + " minutes";
     }
 
-    private static void createChannel(Context context) {
+    private static String channelId(Context context, String route) {
+        boolean sound = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
+                .getBoolean("rem_sound_enabled", true);
+        return CHANNEL + "_v2_" + route + (sound ? "_sound" : "_silent");
+    }
+
+    private static int soundResource(String route) {
+        return "screen-break".equals(route)
+                ? R.raw.praxi_sad_ring : R.raw.praxi_default_notification;
+    }
+
+    private static void createChannel(Context context, String route) {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = context.getSystemService(NotificationManager.class);
             if (manager != null) {
+                String id = channelId(context, route);
+                if (manager.getNotificationChannel(id) != null) return;
+                boolean sound = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
+                        .getBoolean("rem_sound_enabled", true);
                 NotificationChannel channel = new NotificationChannel(
-                        CHANNEL, "Praxi device awareness", NotificationManager.IMPORTANCE_DEFAULT);
-                channel.setDescription("Personal, visual check-ins based on your device usage.");
+                        id, "Praxi " + ("screen-break".equals(route) ? "screen breaks" : "device check-ins"),
+                        NotificationManager.IMPORTANCE_DEFAULT);
+                channel.setDescription("Expressive check-ins based on your device usage.");
                 channel.enableVibration(true);
+                if (sound) {
+                    android.net.Uri uri = android.net.Uri.parse("android.resource://"
+                            + context.getPackageName() + "/" + soundResource(route));
+                    android.media.AudioAttributes attributes = new android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build();
+                    channel.setSound(uri, attributes);
+                } else {
+                    channel.setSound(null, null);
+                }
                 manager.createNotificationChannel(channel);
             }
         }
@@ -443,7 +470,8 @@ public final class PraxiUsageMonitor {
 
         Bitmap artwork = decodeArtwork(context, artworkResource);
         Bitmap card = createAwarenessCard(artwork, title, message);
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL)
+        createChannel(context, route);
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId(context, route))
                 .setSmallIcon(R.drawable.ic_praxi_notify)
                 .setLargeIcon(artwork)
                 .setContentTitle(title)
