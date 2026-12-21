@@ -28,8 +28,8 @@
     theme: 'dark',
     animationSpeed: 1,
     petSize: 100,
-    horizontalPosition: 80,
-    verticalPosition: 80,
+    horizontalPosition: 0,
+    verticalPosition: 100,
     breakIntervalMinutes: 20,
     rhapsodyStartTime: '07:00',
     rhapsodyIntervalHours: 1,
@@ -44,6 +44,7 @@
       work: { enabled: false }
     },
     quietHours: { enabled: false, start: '22:00', end: '07:00' },
+    dormantEyeSize: 90,
     pauseUntil: 0,
     summonButtonPosition: 'top-right',
     messageLibrary: {},
