@@ -109,7 +109,13 @@ public final class PraxiNotifications {
 
     /** Re-post a reminder from its one-off snooze alarm. */
     public static void postSnoozed(Context ctx, String type) {
-        post(ctx, type);
+        SharedPreferences p = prefs(ctx);
+        if (type == null || !p.getBoolean("rem_enabled_" + type, false)) {
+            return;
+        }
+        if (!isQuietNow(p)) {
+            post(ctx, type);
+        }
     }
 
     /** Schedule a one-off snooze without changing the recurring reminder. */
@@ -272,6 +278,7 @@ public final class PraxiNotifications {
         if (am == null) return;
         for (String type : ALL_TYPES) {
             am.cancel(alarmIntent(ctx, type));
+            am.cancel(snoozeIntent(ctx, type));
         }
     }
 
@@ -341,8 +348,12 @@ public final class PraxiNotifications {
         BitmapFactory.decodeResource(ctx.getResources(), resourceId, bounds);
 
         BitmapFactory.Options options = new BitmapFactory.Options();
-        options.inSampleSize = Math.max(1,
-                Math.max(bounds.outWidth, bounds.outHeight) / 512);
+        int largest = Math.max(bounds.outWidth, bounds.outHeight);
+        int sample = 1;
+        while (largest / (sample * 2) >= 512) {
+            sample *= 2;
+        }
+        options.inSampleSize = sample;
         options.inPreferredConfig = Bitmap.Config.RGB_565;
         return BitmapFactory.decodeResource(ctx.getResources(), resourceId, options);
     }
