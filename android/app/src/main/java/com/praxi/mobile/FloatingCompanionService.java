@@ -306,8 +306,7 @@ public class FloatingCompanionService extends Service {
         removeView();
 
         activeHasRhapsodyAction = showRhapsodyAction;
-        float scale = petScale * (eyeSizeDp / 90f);
-        scale = Math.max(0.45f, Math.min(2.6f, scale));
+        float scale = activeScale();
         int characterWidth = Math.round(dp(190) * scale);
         int characterHeight = Math.round(dp(230) * scale);
         int bubbleWidth = Math.max(dp(150), Math.min(dp(250), Math.round(dp(190) * Math.max(0.75f, petScale))));
@@ -426,9 +425,16 @@ public class FloatingCompanionService extends Service {
         return loadAsset(asset);
     }
 
+    private float activeScale() {
+        float scale = Math.max(0.45f, Math.min(2.6f, petScale * (eyeSizeDp / 90f)));
+        float widthLimit = Math.max(0.45f, (screenWidth() - dp(24)) / (float) dp(190));
+        float heightLimit = Math.max(0.45f, (screenHeight() - dp(150)) / (float) dp(230));
+        return Math.min(scale, Math.min(widthLimit, heightLimit));
+    }
+
     private void applyActiveSizeIfNeeded() {
         if (!active || character == null || params == null) return;
-        float scale = Math.max(0.45f, Math.min(2.6f, petScale * (eyeSizeDp / 90f)));
+        float scale = activeScale();
         int width = Math.round(dp(190) * scale);
         int height = Math.round(dp(230) * scale);
         ViewGroupLayoutUpdate(width, height);
