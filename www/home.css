@@ -7225,3 +7225,7 @@ border: 1px solid var(--accent-soft);
   .notification-card-top { flex-direction: column; gap: 5px; }
   .notification-state { text-align: left; }
 }
+
+.praxi-message-actions { margin-top: 10px; }
+.praxi-message-actions:empty { display: none; }
+.praxi-message-actions .widget-preview-action { padding: 7px 12px; border-radius: 8px; font-size: 11px; }
