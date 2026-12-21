@@ -20,7 +20,7 @@ import java.util.Calendar;
 import java.util.Random;
 
 /**
- * Praxi home-screen widget.
+ * Praxi Greetings home-screen widget.
  *
  * A widescreen, thumbnail-sized card showing Praxi's icon plus the
  * message for the current time-of-day period. The message pool is
@@ -98,29 +98,22 @@ public class PraxiWidgetProvider extends AppWidgetProvider {
             }
         }
 
-        // Which kind of message this slot shows. Mornings carry the
-        // Rhapsody reminder, afternoons the goals nudge, otherwise a
-        // gentle time-of-day line.
-        String kind = "time";
-        if ("morning".equals(key)) {
-            kind = "rhapsody";
-        } else if ("afternoon".equals(key)) {
-            kind = "goals";
-        }
-
+        // Greetings is exclusively a time-of-day companion card. It
+        // never swaps into a Rhapsody or Daily Goals card.
         String message = null;
         String actionLabel = null;
         String actionRoute = null;
+        if (root != null) {
+            JSONObject timeMessages = root.optJSONObject("timeMessages");
+            if (timeMessages != null) {
+                message = pick(timeMessages.optJSONArray(key));
+            }
+            if (message == null) {
+                message = pick(root.optJSONArray("greetings"));
+            }
+        }
 
-        if ("rhapsody".equals(kind) && root != null) {
-            message = pick(root.optJSONArray("rhapsody"));
-            actionLabel = "Read Rhapsody";
-            actionRoute = "rhapsody";
-        } else if ("goals".equals(kind) && root != null) {
-            JSONObject goals = root.optJSONObject("dailyGoals");
-            if (goals != null) {
-                message = pick(goals.optJSONArray("noGoals"));
-                if (message == null) {
+        if (message == null) {
                     message = pick(goals.optJSONArray("firstReminder"));
                 }
             }
@@ -148,15 +141,8 @@ public class PraxiWidgetProvider extends AppWidgetProvider {
         int[] backgrounds = WIDGET_BACKGROUNDS;
         int bgIndex = hashString(message) % backgrounds.length;
 
-        int iconRes;
-        if ("rhapsody".equals(kind)) {
-            iconRes = R.drawable.praxi_ror_logo;
-        } else if ("goals".equals(kind)) {
-            iconRes = R.drawable.praxi_target;
-        } else {
-            int[] art = periodArt(key);
-            iconRes = art[hashString(message) % art.length];
-        }
+        int[] art = periodArt(key);
+        int iconRes = art[hashString(message) % art.length];
 
         views.setImageViewResource(R.id.widget_pet, iconRes);
         views.setInt(R.id.widget_root, "setBackgroundResource", backgrounds[bgIndex]);
