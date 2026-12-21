@@ -386,12 +386,18 @@ public class FloatingCompanionService extends Service {
             message = prompts[random.nextInt(prompts.length)];
             route = "daily-goals";
         } else if (goalsDone < goalsTotal) {
-            String[] prompts = {
-                "Your Rhapsody is done. How about that next goal: " + nextGoal + "? 🎯",
-                "A little progress check: " + nextGoal + " is still waiting for you.",
-                "You've completed " + goalsDone + " of " + goalsTotal
-                    + " goals. One more step is within reach."
-            };
+            String[] prompts = nextGoal.isEmpty()
+                ? new String[] {
+                    "You've completed " + goalsDone + " of " + goalsTotal
+                        + " goals. One more step is within reach. 🎯",
+                    "Your Rhapsody is done. There's still room for another small win today."
+                }
+                : new String[] {
+                    "Your Rhapsody is done. How about that next goal: " + nextGoal + "? 🎯",
+                    "A little progress check: " + nextGoal + " is still waiting for you.",
+                    "You've completed " + goalsDone + " of " + goalsTotal
+                        + " goals. One more step is within reach."
+                };
             message = prompts[random.nextInt(prompts.length)];
             route = "daily-goals";
         } else {
