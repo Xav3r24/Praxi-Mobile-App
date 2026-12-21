@@ -209,6 +209,27 @@ public class MainActivity extends BridgeActivity {
             PraxiNotifications.apply(MainActivity.this, payload);
         }
 
+        /** Save device-awareness preferences and start/stop local usage checks. */
+        @JavascriptInterface
+        public void setDeviceAwarenessSettings(String payload) {
+            PraxiUsageMonitor.saveSettings(MainActivity.this, payload);
+        }
+
+        @JavascriptInterface
+        public boolean hasUsageAccess() {
+            return PraxiUsageMonitor.hasUsageAccess(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void requestUsageAccess() {
+            try {
+                Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+                startActivity(intent);
+            } catch (Exception ignored) {
+                // The user can enable Usage Access from Android Settings.
+            }
+        }
+
         /** Post an immediate sample notification. */
         @JavascriptInterface
         public void postTestNotification(String payload) {
