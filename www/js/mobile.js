@@ -369,20 +369,41 @@
     } catch (e) { /* native bridge optional */ }
   }
 
-  // If the app was opened from a widget button, jump to that page.
+  // Consume both navigation and stable event identity from native launches.
   function consumeLaunchRoute() {
     try {
-      if (
-        !window.PraxiNative ||
-        typeof window.PraxiNative.getLaunchRoute !== 'function'
-      ) {
-        return;
-      }
-      var route = window.PraxiNative.getLaunchRoute();
-      if (!route) return;
+      if (!window.PraxiNative) return;
+
+      var route =
+        typeof window.PraxiNative.getLaunchRoute === 'function'
+          ? window.PraxiNative.getLaunchRoute()
+          : null;
+      var eventId =
+        typeof window.PraxiNative.getLaunchEventId === 'function'
+          ? window.PraxiNative.getLaunchEventId()
+          : null;
+
+      if (!route && !eventId) return;
+
       window.PraxiStore.ready().then(function () {
-        if (typeof window.PraxiNav === 'function') {
+        if (route && typeof window.PraxiNav === 'function') {
           window.PraxiNav(route);
+        }
+
+        if (eventId) {
+          var event = window.PraxiPersonality &&
+              typeof window.PraxiPersonality.resolve === 'function'
+            ? window.PraxiPersonality.resolve(eventId)
+            : { id: eventId, category: 'native', expression: 'normal' };
+
+          window.PraxiLastLaunchEvent = event;
+          try {
+            document.dispatchEvent(new CustomEvent('praxi:event', {
+              detail: event
+            }));
+          } catch (dispatchError) {
+            /* Event consumers are optional. */
+          }
         }
       });
     } catch (e) {
