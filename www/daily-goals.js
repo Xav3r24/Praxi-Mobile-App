@@ -416,6 +416,22 @@ function renderTodayGoals() {
     }
   );
 
+  // Record the achievement and post a rich Android notification to the tray.
+  // The notification is separate from the floating companion celebration.
+  if (window.PraxiNative &&
+      typeof window.PraxiNative.postDailyGoalCompletion === 'function') {
+    try {
+      window.PraxiNative.postDailyGoalCompletion(
+        String(goal.title || 'Daily goal'),
+        completed,
+        total,
+        completed === total && total > 0
+      );
+    } catch (notificationError) {
+      console.warn('[daily goals] Completion notification failed', notificationError);
+    }
+  }
+
   // A completed goal gets the same local celebration sound as a Rhapsody milestone.
   if (window.PraxiSound) window.PraxiSound.play('celebration');
 
