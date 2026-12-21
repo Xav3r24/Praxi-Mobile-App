@@ -243,19 +243,54 @@
     var imageEl = document.getElementById('praxi-message-art');
     var labelEl = document.getElementById('praxi-message-label');
     var textEl = document.getElementById('praxi-message-text');
+    var actionsEl = document.getElementById('praxi-message-actions');
     if (!cardEl || !textEl) return;
 
     var firstOpen = false;
-    try { firstOpen = localStorage.getItem('praxiHomeMessageShown') !== '1'; } catch (e) {}
+    var previousText = '';
+    try {
+      firstOpen = localStorage.getItem('praxiHomeMessageShown') !== '1';
+      previousText = localStorage.getItem('praxiHomeMessageText') || '';
+    } catch (e) {}
     var card = firstOpen ? {
       text: "Small steps still count. Let's make today worthwhile.",
-      label: 'Praxi', emoji: '✨', image: 'assets/praxi-closeup.png'
+      label: 'Praxi', emoji: '✨', image: 'assets/praxi-closeup.png', action: null
     } : widgetCardFor(messages || {}, now || currentPeriod());
+    if (!firstOpen && card.text === previousText) {
+      for (var attempt = 0; attempt < 5 && card.text === previousText; attempt++) {
+        card = widgetCardFor(messages || {}, now || currentPeriod());
+      }
+      if (card.text === previousText) {
+        card = {
+          text: pickMessage(messages || {}, (now || currentPeriod()).key),
+          label: (now || currentPeriod()).label,
+          emoji: PERIOD_EMOJI[(now || currentPeriod()).key] || '🌤️',
+          image: pickFrom(PERIOD_ART[(now || currentPeriod()).key] || PERIOD_ART.morning),
+          action: null
+        };
+      }
+    }
     if (labelEl) labelEl.textContent = (card.emoji || '✨') + '  ' + (card.label || 'Praxi');
     textEl.textContent = card.text || "Small steps still count. Let's make today worthwhile.";
     if (imageEl) imageEl.src = card.image || 'assets/praxi-closeup.png';
     cardEl.style.background = WIDGET_STYLES[hashString(card.text) % WIDGET_STYLES.length];
-    try { localStorage.setItem('praxiHomeMessageShown', '1'); } catch (e) {}
+    if (actionsEl) {
+      actionsEl.innerHTML = '';
+      if (card.action) {
+        var action = document.createElement('button');
+        action.type = 'button';
+        action.className = 'widget-preview-action';
+        action.textContent = card.action.label;
+        action.addEventListener('click', function () {
+          if (typeof window.PraxiNav === 'function') window.PraxiNav(card.action.page);
+        });
+        actionsEl.appendChild(action);
+      }
+    }
+    try {
+      localStorage.setItem('praxiHomeMessageShown', '1');
+      localStorage.setItem('praxiHomeMessageText', card.text || '');
+    } catch (e) {}
   }
 
   function renderWidgetPreview(messages, now) {
