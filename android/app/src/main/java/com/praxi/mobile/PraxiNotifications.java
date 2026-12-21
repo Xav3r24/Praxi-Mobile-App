@@ -22,7 +22,10 @@ import androidx.core.app.NotificationCompat;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 import java.util.Random;
 
 /**
@@ -114,6 +117,34 @@ public final class PraxiNotifications {
     }
 
     /** Celebrate a newly recorded Rhapsody reading with a composed 16:9 card. */
+    /** Mark today's reading as complete and silence every pending Rhapsody reminder. */
+    public static void markRhapsodyReadToday(Context ctx) {
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        SharedPreferences p = prefs(ctx);
+        p.edit().putString("rhapsody_read_date", today).apply();
+
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) {
+            am.cancel(alarmIntent(ctx, TYPE_RHAPSODY));
+            am.cancel(snoozeIntent(ctx, TYPE_RHAPSODY));
+        }
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(requestCode(TYPE_RHAPSODY));
+
+        // Keep the schedule alive, but the next Rhapsody reminder is tomorrow.
+        if (p.getBoolean("rem_enabled_" + TYPE_RHAPSODY, false)) {
+            long next = nextRhapsodyStart(System.currentTimeMillis(),
+                    p.getString("rem_rhapsody_start", "07:00"));
+            p.edit().putLong("rem_next_" + TYPE_RHAPSODY, next).apply();
+            setAlarm(ctx, TYPE_RHAPSODY, next);
+        }
+    }
+
+    private static boolean hasReadRhapsodyToday(SharedPreferences p) {
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        return today.equals(p.getString("rhapsody_read_date", ""));
+    }
+
     public static void postRhapsodyCompletion(Context ctx, int streak, String topic) {
         ensureChannel(ctx);
         int safeStreak = Math.max(1, streak);
@@ -406,7 +437,9 @@ public final class PraxiNotifications {
 
             long next;
             if (TYPE_RHAPSODY.equals(type)) {
-                next = nextRhapsodyStart(now, rhapsStart);
+                next = hasReadRhapsodyToday(p)
+                        ? nextRhapsodyStart(now, rhapsStart)
+                        : nextRhapsodyStart(now, rhapsStart);
             } else if (TYPE_GREETINGS.equals(type)) {
                 next = nextGreeting(now);
             } else if (TYPE_WORK.equals(type)) {
@@ -431,7 +464,8 @@ public final class PraxiNotifications {
 
         long now = System.currentTimeMillis();
 
-        if (!isQuietNow(p)) {
+        boolean rhapsodyAlreadyRead = TYPE_RHAPSODY.equals(type) && hasReadRhapsodyToday(p);
+        if (!rhapsodyAlreadyRead && !isQuietNow(p)) {
             post(ctx, type);
         }
 
@@ -439,9 +473,13 @@ public final class PraxiNotifications {
         if (TYPE_GREETINGS.equals(type)) {
             next = nextGreeting(now);
         } else if (TYPE_RHAPSODY.equals(type)) {
-            long interval = p.getLong("rem_interval_" + type, 3_600_000L);
-            if (interval <= 0) interval = 3_600_000L;
-            next = now + interval;
+            if (rhapsodyAlreadyRead) {
+                next = nextRhapsodyStart(now, p.getString("rem_rhapsody_start", "07:00"));
+            } else {
+                long interval = p.getLong("rem_interval_" + type, 3_600_000L);
+                if (interval <= 0) interval = 3_600_000L;
+                next = now + interval;
+            }
             // Stop nagging overnight: wrap back to tomorrow's start.
             Calendar c = Calendar.getInstance();
             if (c.get(Calendar.HOUR_OF_DAY) >= RHAPSODY_DAY_END_HOUR) {
