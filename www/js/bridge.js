@@ -433,6 +433,18 @@
             : [];
         const goalsDone = goalList.filter((g) => g && g.completed).length;
         const nextGoal = goalList.find((g) => g && !g.completed);
+        const completedDates = new Set((rhapsody && Array.isArray(rhapsody.history)
+          ? rhapsody.history : []).map((entry) => entry && entry.date).filter(Boolean));
+        const today = new Date();
+        const mondayOffset = today.getDay() === 0 ? -6 : 1 - today.getDay();
+        const monday = new Date(today);
+        monday.setHours(0, 0, 0, 0);
+        monday.setDate(today.getDate() + mondayOffset);
+        const rhapsodyWeek = Array.from({ length: 7 }, (_, index) => {
+          const day = new Date(monday);
+          day.setDate(monday.getDate() + index);
+          return completedDates.has(day.toLocaleDateString('en-CA'));
+        });
         window.PraxiNative.mirrorWidgetData(JSON.stringify({
           goalsToday: goals && goals.today ? goals.today.date : null,
           goalsDone: goalsDone,
@@ -440,6 +452,7 @@
           nextGoalTitle: nextGoal ? String(nextGoal.title || '') : '',
           rhapsodyRead: !!(rhapsody && rhapsody.read),
           rhapsodyStreak: (rhapsody && rhapsody.streak) || 0,
+          rhapsodyWeek: rhapsodyWeek,
           updatedAt: Date.now()
         }));
       });
