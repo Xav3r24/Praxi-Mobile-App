@@ -2655,6 +2655,10 @@
         Screen-time reminders
       </label>
       <label class="settings-toggle">
+        <input id="settings-sessionBreakEnabled" type="checkbox" checked>
+        Long-session break reminders
+      </label>
+      <label class="settings-toggle">
         <input id="settings-appUsageEnabled" type="checkbox" checked>
         App-usage reminders
       </label>
@@ -2665,6 +2669,10 @@
       <div>
         <label for="settings-dailyLimitMinutes">Daily screen-time limit (minutes)</label>
         <input id="settings-dailyLimitMinutes" class="settings-input" type="number" min="30" max="1440" step="15" value="240">
+      </div>
+      <div>
+        <label for="settings-sessionLimitMinutes">Continuous screen session limit (minutes)</label>
+        <input id="settings-sessionLimitMinutes" class="settings-input" type="number" min="20" max="360" step="10" value="90">
       </div>
       <div>
         <label for="settings-appLimitMinutes">Per-app reminder threshold (minutes)</label>
