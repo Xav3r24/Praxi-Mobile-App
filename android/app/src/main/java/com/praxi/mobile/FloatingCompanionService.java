@@ -74,7 +74,7 @@ public class FloatingCompanionService extends Service {
         PendingIntent pending = PendingIntent.getActivity(this, 7305, open,
             PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
         return new NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_icon_config_sample)
+            .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("Praxi is nearby")
             .setContentText("Tap to open Praxi settings.")
             .setContentIntent(pending)
