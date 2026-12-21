@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
+import android.app.usage.UsageEvents;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -119,6 +120,9 @@ public final class PraxiUsageMonitor {
 
         String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now));
         SharedPreferences state = prefs(context);
+        if (config.optBoolean("sessionBreakEnabled", true)) {
+            postSessionBreakIfDue(context, manager, state, config, now);
+        }
         long totalLimit = Math.max(30, config.optInt("dailyLimitMinutes", 240)) * 60L * 1000L;
         if (config.optBoolean("screenTimeEnabled", true)
                 && total >= totalLimit
@@ -160,6 +164,39 @@ public final class PraxiUsageMonitor {
         if (config.optBoolean("dailyRecapEnabled", true)) {
             postDailyRecapIfDue(context, state, day, now, total);
         }
+    }
+
+    private static void postSessionBreakIfDue(Context context, UsageStatsManager manager,
+                                              SharedPreferences state, JSONObject config,
+                                              long nowMillis) {
+        if (Build.VERSION.SDK_INT < 28) return;
+        long sessionStart = 0L;
+        long lastScreenOff = 0L;
+        try {
+            UsageEvents events = manager.queryEvents(nowMillis - 24L * 60L * 60L * 1000L, nowMillis);
+            UsageEvents.Event event = new UsageEvents.Event();
+            while (events != null && events.hasNextEvent()) {
+                events.getNextEvent(event);
+                if (event.getEventType() == UsageEvents.Event.SCREEN_INTERACTIVE) {
+                    sessionStart = event.getTimeStamp();
+                } else if (event.getEventType() == UsageEvents.Event.SCREEN_NON_INTERACTIVE) {
+                    lastScreenOff = event.getTimeStamp();
+                }
+            }
+        } catch (Exception ignored) {
+            return;
+        }
+        if (sessionStart <= lastScreenOff || sessionStart <= 0L) return;
+        long limit = Math.max(20, config.optInt("sessionLimitMinutes", 90)) * 60L * 1000L;
+        long elapsed = nowMillis - sessionStart;
+        if (elapsed < limit) return;
+        String key = "sessionNotifiedStart";
+        if (state.getLong(key, 0L) == sessionStart) return;
+        post(context, 8102, "Time for a screen break?",
+                "You've been using your screen for about " + formatMinutes(elapsed)
+                        + ". Give your eyes and mind a short reset, then come back refreshed.",
+                "screen-break");
+        state.edit().putLong(key, sessionStart).apply();
     }
 
     private static void postDailyRecapIfDue(Context context, SharedPreferences state,
