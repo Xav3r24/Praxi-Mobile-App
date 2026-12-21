@@ -432,10 +432,12 @@
             ? goals.today.goals
             : [];
         const goalsDone = goalList.filter((g) => g && g.completed).length;
+        const nextGoal = goalList.find((g) => g && !g.completed);
         window.PraxiNative.mirrorWidgetData(JSON.stringify({
           goalsToday: goals && goals.today ? goals.today.date : null,
           goalsDone: goalsDone,
           goalsTotal: goalList.length,
+          nextGoalTitle: nextGoal ? String(nextGoal.title || '') : '',
           rhapsodyRead: !!(rhapsody && rhapsody.read),
           rhapsodyStreak: (rhapsody && rhapsody.streak) || 0,
           updatedAt: Date.now()
