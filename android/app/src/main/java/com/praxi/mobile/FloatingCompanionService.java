@@ -95,7 +95,10 @@ public class FloatingCompanionService extends Service {
                     applyActiveSizeIfNeeded();
                     restartHoverAnimation();
                 } else {
+                    params.width = dp(eyeSizeDp);
+                    params.height = dp(eyeSizeDp);
                     updateDormantArtwork();
+                    applyDockedPosition();
                 }
                 try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
             }
