@@ -60,13 +60,13 @@
     },
     'goals.completed': {
       category: 'goals', expression: 'happy',
-      artwork: ['assets/praxi-happy.png', 'assets/afternoonChill.png'],
+      artwork: ['assets/afternoonChill.png', 'assets/morningAwake2.png'],
       framing: 'face-closeup', priority: 'high',
       route: 'daily-goals'
     },
     'goals.allCompleted': {
       category: 'goals', expression: 'excited',
-      artwork: ['assets/praxi-excited.jpg', 'assets/praxi-excited 2.png'],
+      artwork: ['assets/afternoonChill.png', 'assets/morningAwake2.png'],
       framing: 'face-and-hands', priority: 'high',
       route: 'daily-goals'
     },
@@ -78,7 +78,7 @@
     },
     'rhapsody.missed': {
       category: 'rhapsody', expression: 'concerned',
-      artwork: ['assets/praxi-sad.png', 'assets/eveningConcerned.png'],
+      artwork: ['assets/eveningConcerned.png', 'assets/eveningTired.png'],
       framing: 'face-closeup', priority: 'normal',
       route: 'rhapsody'
     },
