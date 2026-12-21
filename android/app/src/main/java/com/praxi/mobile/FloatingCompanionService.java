@@ -8,6 +8,7 @@ import android.app.Service;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.media.MediaPlayer;
 import android.graphics.Matrix;
 import android.graphics.PixelFormat;
 import android.os.Build;
@@ -59,6 +60,7 @@ public class FloatingCompanionService extends Service {
     private int eyeSizeDp = 90;
     private int activeBubbleWidth = 0;
     private boolean activeHasRhapsodyAction = false;
+    private View rhapsodyActions;
     private int manualPromptIndex = -1;
 
     @Override public void onCreate() {
@@ -259,6 +261,7 @@ public class FloatingCompanionService extends Service {
         bubble = null;
         eyesView = null;
         hoverAnimation = null;
+        rhapsodyActions = null;
     }
 
     private void updateDormantArtwork() {
@@ -455,15 +458,29 @@ public class FloatingCompanionService extends Service {
         root.addView(bubble, new LinearLayout.LayoutParams(bubbleWidth, -2));
 
         if (showRhapsodyAction) {
+            LinearLayout actionRow = new LinearLayout(this);
+            actionRow.setOrientation(LinearLayout.HORIZONTAL);
+            actionRow.setGravity(Gravity.CENTER);
             Button readButton = new Button(this);
             readButton.setText("Read Rhapsody");
             readButton.setTextSize(11);
             readButton.setAllCaps(false);
             readButton.setOnClickListener(v -> openRoute("rhapsody"));
+            Button notYetButton = new Button(this);
+            notYetButton.setText("Not yet");
+            notYetButton.setTextSize(11);
+            notYetButton.setAllCaps(false);
+            notYetButton.setOnClickListener(v -> showNotYetResponse());
+            LinearLayout.LayoutParams buttonParams =
+                new LinearLayout.LayoutParams(0, dp(42), 1f);
+            buttonParams.setMargins(dp(2), 0, dp(2), 0);
+            actionRow.addView(readButton, buttonParams);
+            actionRow.addView(notYetButton, buttonParams);
             LinearLayout.LayoutParams actionParams =
-                new LinearLayout.LayoutParams(-2, dp(42));
+                new LinearLayout.LayoutParams(bubbleWidth, dp(46));
             actionParams.topMargin = dp(4);
-            root.addView(readButton, actionParams);
+            root.addView(actionRow, actionParams);
+            rhapsodyActions = actionRow;
         }
 
         character = new ImageView(this);
@@ -501,6 +518,34 @@ public class FloatingCompanionService extends Service {
             handler.removeCallbacks(returnToDormant);
             handler.postDelayed(returnToDormant, ACTIVE_TIMEOUT_MS);
         } catch (Exception ignored) { stopSelf(); }
+    }
+
+    private void showNotYetResponse() {
+        if (bubble == null || character == null) return;
+        String[] responses = {
+            "That's alright. Today's message is still waiting for you. Let's find a little time for it. 💙",
+            "No worries. When you're ready, let's make a quiet moment for the Word. 📖",
+            "It's okay. One small step at a time. I'll be cheering you on when you get to it. ☁️"
+        };
+        bubble.setText(responses[new Random().nextInt(responses.length)]);
+        Bitmap sad = loadAsset("praxi-sad.png");
+        if (sad != null) character.setImageBitmap(sad);
+        if (rhapsodyActions != null) rhapsodyActions.setVisibility(View.GONE);
+
+        android.content.SharedPreferences soundPrefs =
+            getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
+        if (soundPrefs.getBoolean("rem_sound_enabled", true)) {
+            try {
+                MediaPlayer player = MediaPlayer.create(this, R.raw.praxi_sad_ring);
+                if (player != null) {
+                    player.setOnCompletionListener(MediaPlayer::release);
+                    player.start();
+                }
+            } catch (Exception ignored) {}
+        }
+
+        handler.removeCallbacks(returnToDormant);
+        handler.postDelayed(returnToDormant, 6500L);
     }
 
     private boolean handleActiveTouch(View view, MotionEvent event) {
