@@ -485,7 +485,7 @@ public final class PraxiUsageMonitor {
                         .setSummaryText(message))
                 .setContentIntent(tap)
                 .setAutoCancel(true)
-                .setOnlyAlertOnce(true)
+                .setOnlyAlertOnce(false)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
         NotificationManager manager =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
