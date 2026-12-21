@@ -508,6 +508,7 @@ public class FloatingCompanionService extends Service {
         // Never leave a message bubble floating alone if an expression asset
         // is missing or has a different filename/extension in the asset pack.
         if (art == null) art = loadCurrentCharacter();
+        if (art == null) art = loadAsset("praxi.png");
         if (art != null) character.setImageBitmap(art);
         LinearLayout.LayoutParams characterParams =
             new LinearLayout.LayoutParams(characterWidth, characterHeight);
