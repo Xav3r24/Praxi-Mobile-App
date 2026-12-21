@@ -4,6 +4,7 @@ import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.AlarmManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -33,6 +34,8 @@ public final class PraxiNotifications {
 
     public static final String CHANNEL_ID = "praxi_reminders";
     public static final String EXTRA_TYPE = "praxi_reminder_type";
+    public static final String EXTRA_SNOOZE = "praxi_reminder_snooze";
+    private static final long SNOOZE_DELAY_MS = 10 * 60 * 1000L;
 
     public static final String TYPE_BREAKS = "breaks";
     public static final String TYPE_RHAPSODY = "rhapsody";
@@ -100,6 +103,43 @@ public final class PraxiNotifications {
                         + "notification will look like.",
                 "home"
         );
+    }
+
+    /** Re-post a reminder from its one-off snooze alarm. */
+    public static void postSnoozed(Context ctx, String type) {
+        post(ctx, type);
+    }
+
+    /** Schedule a one-off snooze without changing the recurring reminder. */
+    private static PendingIntent snoozeIntent(Context ctx, String type) {
+        Intent intent = new Intent(ctx, ReminderReceiver.class);
+        intent.setAction("com.praxi.mobile.REMINDER_SNOOZE");
+        intent.putExtra(EXTRA_TYPE, type);
+        intent.putExtra(EXTRA_SNOOZE, true);
+        return PendingIntent.getBroadcast(
+                ctx,
+                requestCode(type) + 500,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+    }
+
+    private static void scheduleSnooze(Context ctx, String type) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        long triggerAt = System.currentTimeMillis() + SNOOZE_DELAY_MS;
+        PendingIntent pending = snoozeIntent(ctx, type);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                    || am.canScheduleExactAlarms())) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending);
+                return;
+            }
+        } catch (SecurityException ignored) {
+            // Fall back to an inexact alarm if exact alarms are unavailable.
+        }
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending);
     }
 
     // ---------------------------------------------------------------
@@ -261,7 +301,12 @@ public final class PraxiNotifications {
                         .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
                         .setAutoCancel(true)
                         .setContentIntent(content)
-                        .setPriority(NotificationCompat.PRIORITY_DEFAULT);
+                        .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                        .addAction(new NotificationCompat.Action.Builder(
+                                R.drawable.ic_praxi_notify,
+                                "Snooze 10 min",
+                                snoozeIntent(ctx, type)
+                        ).build());
 
         NotificationManager nm =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
