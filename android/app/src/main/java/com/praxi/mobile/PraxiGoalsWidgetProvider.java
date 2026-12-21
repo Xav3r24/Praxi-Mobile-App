@@ -61,8 +61,7 @@ public class PraxiGoalsWidgetProvider extends AppWidgetProvider {
         int done = 0;
         int total = 0;
         String date = null;
-        boolean rhapsodyRead = false;
-        int streak = 0;
+        String nextGoalTitle = null;
 
         String json = getMirroredData(ctx);
         if (json != null) {
@@ -71,8 +70,7 @@ public class PraxiGoalsWidgetProvider extends AppWidgetProvider {
                 done = o.optInt("goalsDone", 0);
                 total = o.optInt("goalsTotal", 0);
                 date = o.optString("goalsToday", null);
-                rhapsodyRead = o.optBoolean("rhapsodyRead", false);
-                streak = o.optInt("rhapsodyStreak", 0);
+                nextGoalTitle = o.optString("nextGoalTitle", null);
             } catch (Exception ignored) {
                 // Fall back to the empty defaults below.
             }
@@ -80,18 +78,13 @@ public class PraxiGoalsWidgetProvider extends AppWidgetProvider {
 
         if (done < 0) done = 0;
         if (total < 0) total = 0;
-        if (streak < 0) streak = 0;
-
         views.setTextViewText(R.id.widget_goals_count,
-                "Daily goals \u00b7 " + done + " / " + total + " done");
-
-        String rhapsodyText = rhapsodyRead
-                ? "Rhapsody \u00b7 Read \u2713"
-                : "Rhapsody \u00b7 Not read yet";
-        if (streak > 0) {
-            rhapsodyText += " \u00b7 " + streak + "-day streak";
-        }
-        views.setTextViewText(R.id.widget_goals_rhapsody, rhapsodyText);
+                total == 0 ? "No daily goal yet" :
+                (done >= total ? "All goals completed" : done + " of " + total + " completed"));
+        views.setTextViewText(R.id.widget_goals_next,
+                total == 0 ? "Add a goal to get started" :
+                (nextGoalTitle == null || nextGoalTitle.trim().isEmpty()
+                    ? "You're all caught up." : nextGoalTitle));
 
         if (date != null && !date.isEmpty()) {
             views.setTextViewText(R.id.widget_goals_date, formatDate(date));
