@@ -175,9 +175,11 @@ public final class PraxiUsageMonitor {
         boolean rhapsodyRead = false;
         try {
             JSONObject data = new JSONObject(snapshot);
-            done = Math.max(0, data.optInt("goalsDone", 0));
-            total = Math.max(0, data.optInt("goalsTotal", 0));
             String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(nowMillis));
+            if (today.equals(data.optString("goalsToday", ""))) {
+                done = Math.max(0, data.optInt("goalsDone", 0));
+                total = Math.max(0, data.optInt("goalsTotal", 0));
+            }
             rhapsodyRead = data.optBoolean("rhapsodyRead", false)
                     && today.equals(data.optString("rhapsodyDate", ""));
         } catch (Exception ignored) {}
