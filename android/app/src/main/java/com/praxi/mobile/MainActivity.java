@@ -105,6 +105,7 @@ public class MainActivity extends BridgeActivity {
             // Re-render any widgets already placed on the home screen.
             PraxiWidgetProvider.refreshAll(MainActivity.this);
             PraxiGoalsWidgetProvider.refreshAll(MainActivity.this);
+            PraxiStreakWidgetProvider.refreshAll(MainActivity.this);
         }
 
         @JavascriptInterface
@@ -117,7 +118,7 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void setWidgetType(String widgetType) {
             String type = (widgetType == null || widgetType.trim().isEmpty())
-                    ? "companion"
+                    ? "greetings"
                     : widgetType.trim();
             getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                     .edit()
@@ -130,7 +131,7 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public String getWidgetType() {
             return getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .getString(KEY_WIDGET_TYPE, "companion");
+                    .getString(KEY_WIDGET_TYPE, "greetings");
         }
 
         /**
@@ -147,6 +148,7 @@ public class MainActivity extends BridgeActivity {
                     .putString(KEY_WIDGET_DATA, payload)
                     .apply();
             PraxiGoalsWidgetProvider.refreshAll(MainActivity.this);
+            PraxiStreakWidgetProvider.refreshAll(MainActivity.this);
         }
 
         /**
@@ -164,10 +166,14 @@ public class MainActivity extends BridgeActivity {
                 if (manager == null || !manager.isRequestPinAppWidgetSupported()) {
                     return false;
                 }
-                boolean isDaily = widgetType != null && "daily".equals(widgetType);
-                Class<?> providerClass = isDaily
-                        ? PraxiGoalsWidgetProvider.class
-                        : PraxiWidgetProvider.class;
+                Class<?> providerClass;
+                if ("daily".equals(widgetType)) {
+                    providerClass = PraxiGoalsWidgetProvider.class;
+                } else if ("streak".equals(widgetType)) {
+                    providerClass = PraxiStreakWidgetProvider.class;
+                } else {
+                    providerClass = PraxiWidgetProvider.class;
+                }
                 ComponentName name = new ComponentName(
                         MainActivity.this, providerClass);
                 return manager.requestPinAppWidget(name, null, null);
