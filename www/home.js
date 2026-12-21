@@ -5593,7 +5593,8 @@ settings.theme =
     dailyLimitMinutes: Math.max(30, Math.min(1440,
       Number(getSettingsElement('dailyLimitMinutes')?.value) || 240)),
     appLimitMinutes: Math.max(10, Math.min(720,
-      Number(getSettingsElement('appLimitMinutes')?.value) || 60))
+      Number(getSettingsElement('appLimitMinutes')?.value) || 60)),
+    quietHours: settings.quietHours || { enabled: false, start: '22:00', end: '07:00' }
   };
 
 
