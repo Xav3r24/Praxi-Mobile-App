@@ -181,7 +181,14 @@
     // Rotate through the kinds of messages so the preview can show the
     // different widget states — and the buttons that come with some.
     var kinds = ['time'];
-    if (messages && Array.isArray(messages.rhapsody) && messages.rhapsody.length) {
+    var rhapsodyRead = false;
+    try {
+      rhapsodyRead = !!(window.PraxiStore &&
+        window.PraxiStore.getRhapsodyStatus &&
+        window.PraxiStore.getRhapsodyStatus().read);
+    } catch (e) { /* use the safe unread fallback */ }
+    if (!rhapsodyRead && messages &&
+        Array.isArray(messages.rhapsody) && messages.rhapsody.length) {
       kinds.push('rhapsody');
     }
     var goals = messages && messages.dailyGoals ? messages.dailyGoals : null;
