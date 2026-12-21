@@ -64,6 +64,7 @@
             <intent-filter>
                 <action android:name="com.praxi.mobile.REMINDER" />
                 <action android:name="com.praxi.mobile.REMINDER_SNOOZE" />
+                <action android:name="com.praxi.mobile.REMINDER_SNOOZE_REQUEST" />
             </intent-filter>
         </receiver>
 
