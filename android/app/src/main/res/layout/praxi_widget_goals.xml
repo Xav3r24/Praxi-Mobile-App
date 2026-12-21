@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center_vertical"
-    android:padding="14dp"
+    android:padding="16dp"
     android:background="@drawable/widget_bg_3">
 
     <LinearLayout
@@ -19,13 +19,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="PRAXI · DAILY"
+            android:text="DAILY GOALS"
             android:textColor="#9db8ff"
-            android:textSize="10sp"
+            android:textSize="11sp"
             android:textStyle="bold"
-            android:letterSpacing="0.10"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:letterSpacing="0.10" />
 
         <TextView
             android:id="@+id/widget_goals_date"
@@ -33,33 +31,29 @@
             android:layout_height="wrap_content"
             android:text="Today"
             android:textColor="#9db8ff"
-            android:textSize="10sp"
-            android:maxLines="1"
-            android:ellipsize="end" />
-
+            android:textSize="11sp" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_goals_next"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Add a goal to get started"
+        android:textColor="#ffffff"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:maxLines="2"
+        android:ellipsize="end" />
 
     <TextView
         android:id="@+id/widget_goals_count"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="7dp"
-        android:text="Daily goals · 0 / 0 done"
-        android:textColor="#eef1f8"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:maxLines="1"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/widget_goals_rhapsody"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Rhapsody · Not read yet"
+        android:text="No daily goal yet"
         android:textColor="#dbe3ff"
         android:textSize="12sp"
         android:maxLines="1"
         android:ellipsize="end" />
-
 </LinearLayout>
