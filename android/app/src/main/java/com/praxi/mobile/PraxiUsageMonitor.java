@@ -6,7 +6,6 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -25,7 +24,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 public final class PraxiUsageMonitor {
     private static final String PREFS = "praxi_device_awareness";
@@ -162,8 +160,9 @@ public final class PraxiUsageMonitor {
     }
 
     private static void postDailyRecapIfDue(Context context, SharedPreferences state,
-                                            String day, long totalUsage, long totalScreenTime) {
+                                            String day, long nowMillis, long totalScreenTime) {
         Calendar now = Calendar.getInstance();
+        now.setTimeInMillis(nowMillis);
         if (now.get(Calendar.HOUR_OF_DAY) < 20
                 || (now.get(Calendar.HOUR_OF_DAY) == 20 && now.get(Calendar.MINUTE) < 30)
                 || day.equals(state.getString("dailyRecapDay", ""))) return;
@@ -178,7 +177,7 @@ public final class PraxiUsageMonitor {
             JSONObject data = new JSONObject(snapshot);
             done = Math.max(0, data.optInt("goalsDone", 0));
             total = Math.max(0, data.optInt("goalsTotal", 0));
-            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(nowMillis));
             rhapsodyRead = data.optBoolean("rhapsodyRead", false)
                     && today.equals(data.optString("rhapsodyDate", ""));
         } catch (Exception ignored) {}
