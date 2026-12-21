@@ -295,8 +295,7 @@ public class FloatingCompanionService extends Service {
         eyes.setOnTouchListener((view, event) -> {
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
-                    Bitmap blinkRotated = prepareDormantArtwork("praxi-eyes-blink.png");
-                    if (blinkRotated != null) eyes.setImageBitmap(blinkRotated);
+                    setDormantArtwork("praxi-eyes-blink.png");
                     startX = params.x;
                     startY = params.y;
                     downRawX = event.getRawX();
