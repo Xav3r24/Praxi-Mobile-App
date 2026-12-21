@@ -5211,11 +5211,6 @@ function updateSettingsLabelValues() {
 
   const dormantEyeSize =
     getSettingsElement('dormantEyeSize');
-
-  const dormantEyeRotation =
-    getSettingsElement('dormantEyeRotation');
-
-
   const petSizeValue =
     getSettingsElement('petSizeValue');
 
@@ -5230,11 +5225,6 @@ function updateSettingsLabelValues() {
 
   const dormantEyeSizeValue =
     getSettingsElement('dormantEyeSizeValue');
-
-  const dormantEyeRotationValue =
-    getSettingsElement('dormantEyeRotationValue');
-
-
   if (petSize && petSizeValue) {
     petSizeValue.textContent =
       Number(petSize.value).toFixed(2) + '×';
@@ -5249,7 +5239,7 @@ function updateSettingsLabelValues() {
 
   if (horizontalPosition && horizontalValue) {
     horizontalValue.textContent =
-      horizontalPosition.value + '%';
+      Number(horizontalPosition.value) < 50 ? 'Left edge' : 'Right edge';
   }
 
 
@@ -5264,14 +5254,6 @@ function updateSettingsLabelValues() {
       Math.round(
         Number(dormantEyeSize.value)
       ) + ' px';
-  }
-
-
-  if (dormantEyeRotation && dormantEyeRotationValue) {
-    dormantEyeRotationValue.textContent =
-      Math.round(
-        Number(dormantEyeRotation.value)
-      ) + '°';
   }
 }
 
@@ -5390,11 +5372,6 @@ function fillPraxiSettings(
 
   getSettingsElement('dormantEyeSize').value =
     settings.dormantEyeSize ?? 90;
-
-  getSettingsElement('dormantEyeRotation').value =
-    settings.dormantEyeRotation ?? 0;
-
-
   getSettingsElement('breakIntervalMinutes').value =
     settings.breakIntervalMinutes ?? 20;
 
@@ -5633,16 +5610,6 @@ settings.theme =
         'dormantEyeSize'
       ).value
     );
-
-
-  settings.dormantEyeRotation =
-    Number(
-      getSettingsElement(
-        'dormantEyeRotation'
-      ).value
-    );
-
-
   settings.breakIntervalMinutes =
     Math.max(
       1,
@@ -5820,7 +5787,9 @@ try {
       window.PraxiNative.setFloatingCompanionPosition(
         Number(settings.horizontalPosition ?? 80),
         Number(settings.verticalPosition ?? 80),
-        Number(settings.dormantEyeSize ?? 90)
+        Number(settings.dormantEyeSize ?? 90),
+        Number(settings.petSize ?? 1),
+        Number(settings.animationSpeed ?? 1)
       );
     }
   }
@@ -5945,8 +5914,7 @@ function initializePraxiSettings() {
     'animationSpeed',
     'horizontalPosition',
     'verticalPosition',
-    'dormantEyeSize',
-    'dormantEyeRotation'
+    'dormantEyeSize'
   ].forEach(
     (id) => {
 
