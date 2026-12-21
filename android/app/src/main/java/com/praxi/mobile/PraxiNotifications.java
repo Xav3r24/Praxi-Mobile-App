@@ -358,12 +358,25 @@ public final class PraxiNotifications {
         return BitmapFactory.decodeResource(ctx.getResources(), resourceId, options);
     }
 
+    /** Stable event identifier shared with the web personality registry. */
+    private static String eventIdForReminder(String type) {
+        if (TYPE_RHAPSODY.equals(type)) return "reminder.rhapsody";
+        if (TYPE_BREAKS.equals(type)) return "reminder.break";
+        if (TYPE_WORK.equals(type)) return "reminder.work";
+        if (TYPE_GREETINGS.equals(type)) {
+            return "greeting.time." + periodKey(
+                    Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+        }
+        return "default";
+    }
+
     private static void show(Context ctx, String type, String title, String text, String route) {
         ensureChannel(ctx);
 
         Intent open = new Intent(ctx, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         open.putExtra("praxi_route", route);
+        open.putExtra("praxi_event_id", eventIdForReminder(type));
 
         PendingIntent content = PendingIntent.getActivity(
                 ctx,
