@@ -75,7 +75,21 @@ public final class PraxiNotifications {
     public static void apply(Context ctx, String payload) {
         try {
             JSONObject root = new JSONObject(payload == null ? "{}" : payload);
-            prefs(ctx).edit().putString("rem_payload", payload).apply();
+            SharedPreferences savedPrefs = prefs(ctx);
+            savedPrefs.edit().putString("rem_payload", payload).apply();
+
+            // Older installs may already have a completed reading in the
+            // web store before this native reminder state was introduced.
+            // Import today's completion before rebuilding the alarm schedule.
+            JSONObject rhapsody = root.optJSONObject("rhapsody");
+            if (rhapsody != null && rhapsody.optBoolean("read", false)) {
+                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                        .format(new Date());
+                if (today.equals(rhapsody.optString("date", ""))) {
+                    savedPrefs.edit().putString("rhapsody_read_date", today).apply();
+                }
+            }
+
             schedule(
                     ctx,
                     root.optJSONObject("settings"),
