@@ -519,6 +519,14 @@
       const result = store.markRhapsodyRead(topic, reflection);
       pushWidgetData();
       if (!wasReadToday && result && result.read) {
+        try {
+          store.recordMoment('rhapsody.completed', {
+            topic: String(topic || ''),
+            streak: Number(result.streak) || 1
+          });
+        } catch (momentError) {
+          console.warn('[bridge] Could not record Rhapsody completion', momentError);
+        }
         if (window.PraxiNative &&
             typeof window.PraxiNative.postRhapsodyCompletion === 'function') {
           try {
