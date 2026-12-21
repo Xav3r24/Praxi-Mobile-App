@@ -6,6 +6,12 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -105,6 +111,92 @@ public final class PraxiNotifications {
                         + "notification will look like.",
                 "home"
         );
+    }
+
+    /** Celebrate a newly recorded Rhapsody reading with a composed 16:9 card. */
+    public static void postRhapsodyCompletion(Context ctx, int streak, String topic) {
+        ensureChannel(ctx);
+        int safeStreak = Math.max(1, streak);
+        String headline = "Rhapsody completed";
+        String detail = "You're on a " + safeStreak + "-day reading streak.";
+        Bitmap artwork = decodeNotificationArtwork(ctx, R.drawable.praxi_morning_awake2);
+        Bitmap card = createCompletionCard(artwork, safeStreak, topic);
+
+        Intent open = new Intent(ctx, MainActivity.class);
+        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        open.putExtra("praxi_route", "rhapsody");
+        PendingIntent content = PendingIntent.getActivity(
+                ctx, 2601, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_praxi_notify)
+                .setLargeIcon(artwork)
+                .setContentTitle("\uD83C\uDF89 " + headline)
+                .setContentText(detail)
+                .setStyle(new NotificationCompat.BigPictureStyle()
+                        .bigPicture(card)
+                        .bigLargeIcon((Bitmap) null)
+                        .setSummaryText(detail))
+                .setContentIntent(content)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .addAction(new NotificationCompat.Action.Builder(
+                        R.drawable.ic_praxi_notify, "View Rhapsody", content).build());
+
+        NotificationManager manager =
+                (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) manager.notify(2601, builder.build());
+    }
+
+    private static Bitmap createCompletionCard(Bitmap artwork, int streak, String topic) {
+        final int width = 960;
+        final int height = 540;
+        Bitmap card = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(card);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.rgb(17, 24, 39));
+        canvas.drawRoundRect(new RectF(0, 0, width, height), 34, 34, paint);
+
+        paint.setColor(Color.rgb(82, 115, 232));
+        canvas.drawRoundRect(new RectF(0, 0, 18, height), 9, 9, paint);
+
+        if (artwork != null) {
+            Rect src = new Rect(0, 0, artwork.getWidth(), artwork.getHeight());
+            Rect dst = new Rect(600, 0, width, height);
+            canvas.save();
+            canvas.clipRect(dst);
+            canvas.drawBitmap(artwork, src, dst, paint);
+            canvas.restore();
+            paint.setShader(new android.graphics.LinearGradient(
+                    560, 0, 690, 0,
+                    new int[] { Color.rgb(17, 24, 39), Color.TRANSPARENT },
+                    null, android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawRect(560, 0, 700, height, paint);
+            paint.setShader(null);
+        }
+
+        paint.setColor(Color.rgb(157, 184, 255));
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        paint.setTextSize(30);
+        canvas.drawText("PRAXI  /  RHAPSODY", 64, 92, paint);
+
+        paint.setColor(Color.WHITE);
+        paint.setTextSize(58);
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        canvas.drawText("Reading complete!", 64, 205, paint);
+
+        paint.setColor(Color.rgb(235, 239, 249));
+        paint.setTextSize(38);
+        canvas.drawText(streak + (streak == 1 ? " day streak" : " day streak"), 64, 282, paint);
+
+        paint.setColor(Color.rgb(190, 201, 226));
+        paint.setTextSize(26);
+        String safeTopic = topic == null ? "" : topic.trim();
+        if (safeTopic.length() > 38) safeTopic = safeTopic.substring(0, 35) + "...";
+        if (!safeTopic.isEmpty()) canvas.drawText(safeTopic, 64, 355, paint);
+        canvas.drawText("Keep growing, one day at a time.", 64, 430, paint);
+        return card;
     }
 
     /** Re-post a reminder from its one-off snooze alarm. */
