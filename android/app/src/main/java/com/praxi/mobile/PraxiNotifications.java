@@ -259,6 +259,9 @@ public final class PraxiNotifications {
         canvas.drawCircle(835, 270, 155, paint);
         if (artwork != null) {
             Rect area = new Rect(625, 38, 930, 502);
+            paint.setColor(Color.WHITE);
+            paint.setAlpha(255);
+            paint.setShader(null);
             drawBitmapContained(canvas, artwork, area, paint);
             paint.setShader(new android.graphics.LinearGradient(
                     565, 0, 700, 0,
