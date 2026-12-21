@@ -309,7 +309,7 @@ public final class PraxiNotifications {
         }
 
         show(ctx, type, title, text, route);
-        summonFloatingCompanion(ctx, text, route);
+        summonFloatingCompanion(ctx, text, route, type);
     }
 
     /**
@@ -317,7 +317,7 @@ public final class PraxiNotifications {
      * companion directly onto the screen. The service is already running
      * in the foreground while this preference is enabled.
      */
-    private static void summonFloatingCompanion(Context ctx, String message, String route) {
+    private static void summonFloatingCompanion(Context ctx, String message, String route, String type) {
         SharedPreferences p = ctx.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE);
         if (!p.getBoolean("floatingCompanionEnabled", false)) return;
         if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(ctx)) return;
@@ -326,11 +326,27 @@ public final class PraxiNotifications {
             summon.setAction("SHOW_SCHEDULED");
             summon.putExtra("praxi_message", message);
             summon.putExtra("praxi_route", route);
+            summon.putExtra("praxi_event_id", eventIdForReminder(type));
+            summon.putExtra("praxi_artwork", companionArtworkForReminder(type));
             ctx.startService(summon);
         } catch (IllegalStateException ignored) {
             // The OS may have stopped the opted-in service; the notification remains available.
         } catch (SecurityException ignored) {
             // Overlay permission can be revoked independently in Android Settings.
+        }
+    }
+
+    private static String companionArtworkForReminder(String type) {
+        if (TYPE_RHAPSODY.equals(type)) return "morningAwake2.png";
+        if (TYPE_BREAKS.equals(type)) return "afternoonChill.png";
+        if (TYPE_WORK.equals(type)) return "afternoonFocused.png";
+
+        switch (periodKey(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))) {
+            case "lateNight": return "praxi-deep sleep.png";
+            case "morning": return "morningAwake.png";
+            case "afternoon": return "afternoonCurious.png";
+            case "evening": return "eveningReflective.png";
+            default: return "nightCalm.png";
         }
     }
 
