@@ -435,7 +435,9 @@
       window.PraxiStore.ready().then(function () {
         var payload = {
           settings: window.PraxiStore.getSettings() || {},
-          messages: window.PraxiStore.getMessages() || {}
+          messages: window.PraxiStore.getMessages() || {},
+          rhapsody: window.PraxiStore.getRhapsodyStatus
+            ? window.PraxiStore.getRhapsodyStatus() : null
         };
         window.PraxiNative.scheduleReminders(
           JSON.stringify(payload)
