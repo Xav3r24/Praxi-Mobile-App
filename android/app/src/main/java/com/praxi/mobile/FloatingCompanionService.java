@@ -248,6 +248,7 @@ public class FloatingCompanionService extends Service {
         handler.removeCallbacks(returnToDormant);
         if (companionView != null && windowManager != null) {
             companionView.clearAnimation();
+            if (character != null) character.clearAnimation();
             try { windowManager.removeView(companionView); } catch (Exception ignored) {}
         }
         companionView = null;
@@ -340,22 +341,72 @@ public class FloatingCompanionService extends Service {
     }
 
     private void showManualCompanion() {
-        String[] prompts = {
-            "Hey! Have you spent a moment with today's Rhapsody?",
-            "What stood out to you from today's devotional?",
-            "A little pause for the Word? Have you read Rhapsody today?",
-            "How did today's message speak to you?",
-            "Your Rhapsody moment is waiting whenever you're ready."
-        };
+        // Build the manual check-in from the latest app-owned state mirrored
+        // by the WebView. A completed Rhapsody must never dominate the
+        // companion's conversation for the rest of the day.
+        android.content.SharedPreferences dataPrefs =
+            getSharedPreferences(MainActivity.WIDGET_DATA_PREFS, MODE_PRIVATE);
+        String snapshot = dataPrefs.getString(MainActivity.KEY_WIDGET_DATA, "{}");
+        boolean rhapsodyRead = false;
+        int goalsDone = 0;
+        int goalsTotal = 0;
+        String nextGoal = "";
+        try {
+            org.json.JSONObject data = new org.json.JSONObject(snapshot);
+            rhapsodyRead = data.optBoolean("rhapsodyRead", false);
+            goalsDone = Math.max(0, data.optInt("goalsDone", 0));
+            goalsTotal = Math.max(0, data.optInt("goalsTotal", 0));
+            nextGoal = data.optString("nextGoalTitle", "").trim();
+        } catch (Exception ignored) {}
+
+        String message;
+        String route = "home";
+        boolean showRhapsodyAction = false;
+        String artwork;
+        Random random = new Random();
+
+        if (!rhapsodyRead) {
+            String[] prompts = {
+                "Have you spent a little time with today's Rhapsody? 📖",
+                "Today's message is waiting whenever you're ready.",
+                "A little pause for the Word could be just what you need."
+            };
+            message = prompts[random.nextInt(prompts.length)];
+            route = "rhapsody";
+            showRhapsodyAction = true;
+        } else if (goalsTotal == 0) {
+            String[] prompts = {
+                "Your Rhapsody is done for today. What would you like to accomplish next? 🎯",
+                "Reading complete! Shall we give the rest of today a little direction?",
+                "No goals on the board yet. What's one thing you'd like to finish?"
+            };
+            message = prompts[random.nextInt(prompts.length)];
+            route = "daily-goals";
+        } else if (goalsDone < goalsTotal) {
+            String[] prompts = {
+                "Your Rhapsody is done. How about that next goal: " + nextGoal + "? 🎯",
+                "A little progress check: " + nextGoal + " is still waiting for you.",
+                "You've completed " + goalsDone + " of " + goalsTotal
+                    + " goals. One more step is within reach."
+            };
+            message = prompts[random.nextInt(prompts.length)];
+            route = "daily-goals";
+        } else {
+            String[] prompts = {
+                "Rhapsody read and every goal completed. That's a good day's work. 💙",
+                "Everything on today's list is done. Take a moment to enjoy that progress.",
+                "You're all caught up. What would make this moment meaningful?"
+            };
+            message = prompts[random.nextInt(prompts.length)];
+        }
+
         String[] art = {
             "morningAwake.png", "morningAwake2.png", "afternoonCurious.png",
-            "eveningReflective.png", "nightCurious.png", "praxi-happy.png"
+            "eveningReflective.png", "eveningConcerned.png", "nightCurious.png",
+            "praxi-happy.png"
         };
-        Random random = new Random();
-        manualPromptIndex = (manualPromptIndex + 1) % prompts.length;
-        String message = prompts[manualPromptIndex];
-        String artwork = art[random.nextInt(art.length)];
-        showActiveCompanion(message, "rhapsody", artwork, true);
+        artwork = art[random.nextInt(art.length)];
+        showActiveCompanion(message, route, artwork, showRhapsodyAction);
     }
 
     private void showActiveCompanion(String message, String route, String artwork, boolean showRhapsodyAction) {
@@ -416,10 +467,9 @@ public class FloatingCompanionService extends Service {
         bubble.setOnTouchListener(this::handleActiveTouch);
         root.setOnTouchListener(this::handleActiveTouch);
 
-        restartHoverAnimation();
-
         try {
             windowManager.addView(companionView, params);
+            restartHoverAnimation();
             handler.removeCallbacks(returnToDormant);
             handler.postDelayed(returnToDormant, ACTIVE_TIMEOUT_MS);
         } catch (Exception ignored) { stopSelf(); }
@@ -514,11 +564,13 @@ public class FloatingCompanionService extends Service {
     private void restartHoverAnimation() {
         if (!active || companionView == null) return;
         companionView.clearAnimation();
-        hoverAnimation = new TranslateAnimation(0, 0, 0, dp(-7));
-        hoverAnimation.setDuration(Math.max(450L, Math.round(1300f / animationSpeed)));
+        // Keep the message bubble steady while Praxi herself gently floats.
+        // One up/down cycle lasts about 2.6 seconds, matching desktop.
+        hoverAnimation = new TranslateAnimation(0, 0, 0, dp(-5));
+        hoverAnimation.setDuration(Math.max(650L, Math.round(1300f / animationSpeed)));
         hoverAnimation.setRepeatMode(Animation.REVERSE);
         hoverAnimation.setRepeatCount(Animation.INFINITE);
-        companionView.startAnimation(hoverAnimation);
+        character.startAnimation(hoverAnimation);
     }
 
     private void exitToEyes() {
