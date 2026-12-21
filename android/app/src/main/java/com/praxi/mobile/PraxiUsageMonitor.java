@@ -211,14 +211,23 @@ public final class PraxiUsageMonitor {
         if (elapsed < limit) return;
         String key = "sessionNotifiedStart";
         if (state.getLong(key, 0L) == sessionStart) return;
+        String duration = formatMinutes(elapsed);
         String message = pick(
-                "That's been about " + formatMinutes(elapsed) + " without a proper screen break. Let's rest your eyes for a moment.",
-                "Your screen has had your attention for " + formatMinutes(elapsed) + ". Look away, stretch your shoulders, and take a slow breath.",
-                "Tiny pause? It's been around " + formatMinutes(elapsed) + " since this screen session began. Your eyes deserve a breather.",
-                "We've been focused on the screen for " + formatMinutes(elapsed) + ". Let's give your eyes and mind a little rest."
+                "We've been looking at a screen for " + duration + ". Let's give those eyes a little holiday. Look into the distance for a moment.",
+                "A gentle pause, please? It's been " + duration + ". Relax your shoulders, blink slowly, and let your mind reset.",
+                "Your eyes have been working hard for " + duration + ". Step away for a few minutes. I'll be right here when you're back.",
+                "Screen-time check: " + duration + " in this session. A little stretch and a look out the window could feel good.",
+                "Let's press pause for a moment. After " + duration + " together, your eyes and mind deserve a breather.",
+                "You've been focused for " + duration + ". Unclench your jaw, stretch gently, and give your eyes something far away to look at."
+        );
+        int breakArtwork = randomArtwork(
+                R.drawable.praxi_evening_tired,
+                R.drawable.praxi_evening_concerned,
+                R.drawable.praxi_sleepy,
+                R.drawable.praxi_night_curious
         );
         if (postWithCooldown(context, state, nowMillis, 8102, "Your eyes need a breather",
-                message, "screen-break", R.drawable.praxi_evening_tired)) {
+                message, "screen-break", breakArtwork)) {
             state.edit().putLong(key, sessionStart).apply();
         }
     }
@@ -404,50 +413,89 @@ public final class PraxiUsageMonitor {
                 new Rect(left, top, left + width, top + height), paint);
     }
 
-    private static Bitmap createAwarenessCard(Bitmap artwork, String title, String message) {
+    private static int randomArtwork(int... resources) {
+        if (resources == null || resources.length == 0) return R.drawable.praxi_evening_tired;
+        return resources[new Random().nextInt(resources.length)];
+    }
+
+    private static Bitmap createAwarenessCard(Bitmap artwork, String title,
+                                               String message, String route) {
         final int width = 960, height = 540;
         Bitmap card = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(card);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(Color.rgb(17, 24, 39));
-        canvas.drawRoundRect(new RectF(0, 0, width, height), 36, 36, paint);
-        paint.setColor(Color.rgb(82, 115, 232));
+
+        int accent = "screen-break".equals(route) ? Color.rgb(91, 205, 190)
+                : "app-usage".equals(route) ? Color.rgb(169, 145, 255)
+                : "daily-recap".equals(route) ? Color.rgb(245, 190, 112)
+                : Color.rgb(105, 139, 255);
+
+        paint.setColor(Color.rgb(13, 17, 29));
+        canvas.drawRoundRect(new RectF(0, 0, width, height), 38, 38, paint);
+        paint.setColor(accent);
         canvas.drawRoundRect(new RectF(0, 0, 18, height), 9, 9, paint);
-        paint.setColor(Color.argb(25, 130, 158, 255));
+
+        // A soft halo and dotted texture give the character panel depth.
+        paint.setColor(Color.argb(24, 130, 158, 255));
         canvas.drawCircle(800, 270, 220, paint);
         paint.setColor(Color.argb(18, 157, 184, 255));
         canvas.drawCircle(820, 270, 155, paint);
-        paint.setColor(Color.argb(34, 157, 184, 255));
+        paint.setColor(Color.argb(34, 190, 205, 255));
         for (int x = 700; x <= 930; x += 38) {
             for (int y = 55; y <= 485; y += 38) canvas.drawCircle(x, y, 2.2f, paint);
         }
         drawContained(canvas, artwork, new Rect(625, 28, 930, 512), paint);
-        paint.setShader(new android.graphics.LinearGradient(565, 0, 700, 0,
-                new int[] { Color.rgb(17, 24, 39), Color.TRANSPARENT },
+        paint.setShader(new android.graphics.LinearGradient(565, 0, 705, 0,
+                new int[] { Color.rgb(13, 17, 29), Color.TRANSPARENT },
                 null, android.graphics.Shader.TileMode.CLAMP));
         canvas.drawRect(565, 0, 705, height, paint);
         paint.setShader(null);
 
-        paint.setColor(Color.rgb(157, 184, 255));
+        // Compact icon badge: an eye motif for breaks, a pulse mark for other check-ins.
+        paint.setColor(Color.argb(34, Color.red(accent), Color.green(accent), Color.blue(accent)));
+        canvas.drawCircle(82, 76, 28, paint);
+        paint.setColor(accent);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(4f);
+        if ("screen-break".equals(route)) {
+            canvas.drawOval(new RectF(66, 69, 98, 84), paint);
+            paint.setStyle(Paint.Style.FILL);
+            canvas.drawCircle(82, 76, 4.5f, paint);
+        } else {
+            canvas.drawCircle(82, 76, 12, paint);
+            canvas.drawLine(82, 68, 82, 77, paint);
+            canvas.drawLine(82, 77, 90, 82, paint);
+        }
+        paint.setStyle(Paint.Style.FILL);
+
+        String eyebrow;
+        if ("screen-break".equals(route)) eyebrow = "PRAXI  /  SCREEN BREAK";
+        else if ("screen-time".equals(route)) eyebrow = "PRAXI  /  DAILY SCREEN TIME";
+        else if ("app-usage".equals(route)) eyebrow = "PRAXI  /  APP CHECK-IN";
+        else if ("daily-recap".equals(route)) eyebrow = "PRAXI  /  DAILY REFLECTION";
+        else eyebrow = "PRAXI  /  DEVICE CHECK-IN";
+
+        paint.setColor(accent);
         paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        paint.setTextSize(28);
-        canvas.drawText("PRAXI  /  DEVICE CHECK-IN", 58, 92, paint);
+        paint.setTextSize(25);
+        canvas.drawText(eyebrow, 124, 85, paint);
+
         paint.setColor(Color.WHITE);
-        paint.setTextSize(46);
+        paint.setTextSize(45);
         String heading = title == null ? "A little check-in" : title;
         while (heading.length() > 8 && paint.measureText(heading) > 500) {
             heading = heading.substring(0, heading.length() - 1);
         }
-        canvas.drawText(heading, 58, 190, paint);
+        canvas.drawText(heading, 58, 178, paint);
 
         paint.setColor(Color.rgb(226, 232, 244));
         paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        float messageSize = message.length() > 180 ? 24f
-                : message.length() > 120 ? 27f : 32f;
+        float messageSize = message.length() > 190 ? 23f
+                : message.length() > 135 ? 26f : 30f;
         paint.setTextSize(messageSize);
-        int lineSpacing = Math.round(messageSize * 1.5f);
-        int y = 260, offset = 0;
-        while (offset < message.length() && y < 480) {
+        int lineSpacing = Math.round(messageSize * 1.42f);
+        int y = 250, offset = 0;
+        while (offset < message.length() && y < 450) {
             int count = paint.breakText(message, offset, message.length(), true, 490, null);
             if (count <= 0) break;
             int end = offset + count;
@@ -460,6 +508,13 @@ public final class PraxiUsageMonitor {
             while (offset < message.length() && message.charAt(offset) == ' ') offset++;
             y += lineSpacing;
         }
+
+        paint.setColor(Color.argb(220, 190, 202, 225));
+        paint.setTextSize(19);
+        paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        String footer = "screen-break".equals(route) ? "LOOK AWAY  •  STRETCH  •  RESET"
+                : "A GENTLE NUDGE FROM PRAXI";
+        canvas.drawText(footer, 58, 500, paint);
         return card;
     }
 
@@ -472,7 +527,7 @@ public final class PraxiUsageMonitor {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Bitmap artwork = decodeArtwork(context, artworkResource);
-        Bitmap card = createAwarenessCard(artwork, title, message);
+        Bitmap card = createAwarenessCard(artwork, title, message, route);
         createChannel(context, route);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId(context, route))
                 .setSmallIcon(R.drawable.ic_praxi_notify)
@@ -482,7 +537,8 @@ public final class PraxiUsageMonitor {
                 .setStyle(new NotificationCompat.BigPictureStyle()
                         .bigPicture(card)
                         .bigLargeIcon((Bitmap) null)
-                        .setSummaryText(message))
+                        .setSummaryText(message)
+                        .showBigPictureWhenCollapsed(true))
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(false)
