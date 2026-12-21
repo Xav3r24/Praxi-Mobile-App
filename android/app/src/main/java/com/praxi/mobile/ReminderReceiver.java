@@ -17,6 +17,11 @@ public class ReminderReceiver extends BroadcastReceiver {
                 : null;
         if (type == null) return;
 
+        if (intent.getBooleanExtra(PraxiNotifications.EXTRA_SNOOZE_REQUEST, false)) {
+            PraxiNotifications.requestSnooze(context, type);
+            return;
+        }
+
         if (intent.getBooleanExtra(PraxiNotifications.EXTRA_SNOOZE, false)) {
             PraxiNotifications.postSnoozed(context, type);
             return;
