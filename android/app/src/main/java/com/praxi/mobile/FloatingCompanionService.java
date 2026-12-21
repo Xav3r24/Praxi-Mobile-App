@@ -54,6 +54,12 @@ public class FloatingCompanionService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && "SUMMON".equals(intent.getAction())) {
             showActiveCompanion();
+        } else if (intent != null && "UPDATE_POSITION".equals(intent.getAction())) {
+            if (companionView != null && params != null) {
+                params.x = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).getInt("companionX", params.x);
+                params.y = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).getInt("companionY", params.y);
+                try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
+            }
         }
         return START_STICKY;
     }
@@ -125,7 +131,9 @@ public class FloatingCompanionService extends Service {
         ImageView eyes = new ImageView(this);
         eyes.setImageBitmap(loadAsset("praxi-eyes-open.png"));
         eyes.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int size = dp(76);
+        int eyeDp = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
+            .getInt("companionEyeSize", 90);
+        int size = dp(Math.max(50, Math.min(180, eyeDp)));
         companionView = eyes;
         params = newParams(size, size);
         eyes.setOnTouchListener((view, event) -> {
