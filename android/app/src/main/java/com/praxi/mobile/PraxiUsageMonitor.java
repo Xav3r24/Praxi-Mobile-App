@@ -12,6 +12,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.Intent;
+import android.content.ComponentName;
 import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
@@ -136,7 +138,7 @@ public final class PraxiUsageMonitor {
                 if (item == null || context.getPackageName().equals(item.getPackageName())
                         || item.getTotalTimeInForeground() < appLimit) continue;
                 String packageName = item.getPackageName();
-                if (isExcluded(config, packageName)) continue;
+                if (isExcluded(config, packageName) || !isUserLaunchableApp(pm, packageName)) continue;
                 String key = "appNotified_" + day + "_" + packageName;
                 if (state.getBoolean(key, false)) continue;
                 String label = packageName;
@@ -175,6 +177,15 @@ public final class PraxiUsageMonitor {
             return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
         } catch (Exception ignored) {
             return fallback;
+        }
+    }
+
+    private static boolean isUserLaunchableApp(PackageManager pm, String packageName) {
+        try {
+            Intent launch = pm.getLaunchIntentForPackage(packageName);
+            return launch != null;
+        } catch (Exception ignored) {
+            return false;
         }
     }
 
