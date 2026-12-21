@@ -5809,16 +5809,13 @@ const remindersScheduled =
   scheduleNativeReminders();
 
 // The overlay is opt-in and Android controls its special permission.
+let overlayNeedsPermission = false;
 try {
   if (window.PraxiNative &&
       typeof window.PraxiNative.setFloatingCompanionEnabled === 'function') {
     const enabled = !!settings.floatingCompanionEnabled;
     const started = window.PraxiNative.setFloatingCompanionEnabled(enabled);
-    if (enabled && !started && status) {
-      status.textContent =
-        'Saved. Allow Praxi to display over other apps, then save again to start the companion.';
-      status.className = 'warn';
-    }
+    if (enabled && !started) overlayNeedsPermission = true;
     if (typeof window.PraxiNative.setFloatingCompanionPosition === 'function') {
       window.PraxiNative.setFloatingCompanionPosition(
         Number(settings.horizontalPosition ?? 80),
@@ -5842,6 +5839,12 @@ if (status) {
   status.className =
     'success';
 
+}
+
+if (overlayNeedsPermission && status) {
+  status.textContent =
+    'Saved. Allow Praxi to display over other apps, then save again to start the companion.';
+  status.className = 'warn';
 }
 
   } catch (error) {
