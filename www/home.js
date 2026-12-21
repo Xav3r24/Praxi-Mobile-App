@@ -5843,7 +5843,7 @@ if (status) {
 
 if (overlayNeedsPermission && status) {
   status.textContent =
-    'Saved. Allow Praxi to display over other apps, then save again to start the companion.';
+    'Saved. Allow Praxi to display over other apps. It will start when you return to Praxi.';
   status.className = 'warn';
 }
 
