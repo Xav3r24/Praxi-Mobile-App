@@ -38,6 +38,10 @@ public class FloatingCompanionService extends Service {
     private boolean active = false;
     private int startX;
     private int startY;
+    private String activeRoute = "rhapsody";
+    private float downRawX;
+    private float downRawY;
+    private boolean dragged = false;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -53,7 +57,14 @@ public class FloatingCompanionService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && "SUMMON".equals(intent.getAction())) {
-            showActiveCompanion();
+            showActiveCompanion("Hey! Need a moment?", "rhapsody");
+        } else if (intent != null && "SHOW_SCHEDULED".equals(intent.getAction())) {
+            String message = intent.getStringExtra("praxi_message");
+            String route = intent.getStringExtra("praxi_route");
+            showActiveCompanion(
+                message == null ? "I'm here. Ready when you are." : message,
+                route == null ? "home" : route
+            );
         } else if (intent != null && "UPDATE_POSITION".equals(intent.getAction())) {
             if (companionView != null && params != null) {
                 params.x = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).getInt("companionX", params.x);
@@ -137,28 +148,49 @@ public class FloatingCompanionService extends Service {
         companionView = eyes;
         params = newParams(size, size);
         eyes.setOnTouchListener((view, event) -> {
-            if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                eyes.setImageBitmap(loadAsset("praxi-eyes-blink.png"));
-                startX = params.x;
-                startY = params.y;
-                return true;
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    eyes.setImageBitmap(loadAsset("praxi-eyes-blink.png"));
+                    startX = params.x;
+                    startY = params.y;
+                    downRawX = event.getRawX();
+                    downRawY = event.getRawY();
+                    dragged = false;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    float dx = event.getRawX() - downRawX;
+                    float dy = event.getRawY() - downRawY;
+                    if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) dragged = true;
+                    if (dragged) {
+                        params.x = Math.max(0, startX + Math.round(dx));
+                        params.y = Math.max(0, startY + Math.round(dy));
+                        try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
+                    }
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    eyes.setImageBitmap(loadAsset("praxi-eyes-open.png"));
+                    if (dragged) {
+                        getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
+                            .putInt("companionX", params.x)
+                            .putInt("companionY", params.y).apply();
+                    } else {
+                        showActiveCompanion("Hey! Need a moment?", "rhapsody");
+                    }
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    eyes.setImageBitmap(loadAsset("praxi-eyes-open.png"));
+                    return true;
+                default:
+                    return true;
             }
-            if (event.getAction() == MotionEvent.ACTION_UP) {
-                showActiveCompanion();
-                return true;
-            }
-            if (event.getAction() == MotionEvent.ACTION_CANCEL) {
-                eyes.setImageBitmap(loadAsset("praxi-eyes-open.png"));
-                return true;
-            }
-            return true;
         });
         try { windowManager.addView(companionView, params); } catch (Exception ignored) { stopSelf(); }
     }
 
-    private void showActiveCompanion() {
+    private void showActiveCompanion(String message, String route) {
         if (windowManager == null || !Settings.canDrawOverlays(this)) return;
         active = true;
+        activeRoute = route == null ? "home" : route;
         removeView();
 
         LinearLayout root = new LinearLayout(this);
@@ -167,7 +199,7 @@ public class FloatingCompanionService extends Service {
         root.setPadding(dp(8), dp(4), dp(8), dp(4));
 
         bubble = new TextView(this);
-        bubble.setText("Hey! Need a moment?");
+        bubble.setText(message == null ? "I'm here." : message);
         bubble.setTextColor(0xFFFFFFFF);
         bubble.setTextSize(13);
         bubble.setBackgroundColor(0xE61A2030);
@@ -184,7 +216,38 @@ public class FloatingCompanionService extends Service {
         params = newParams(dp(210), dp(290));
         params.x = startX > 0 ? startX : params.x;
         params.y = startY > 0 ? startY : params.y;
-        root.setOnClickListener(v -> openRhapsodyFromCompanion());
+        root.setOnTouchListener((view, event) -> {
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    startX = params.x;
+                    startY = params.y;
+                    downRawX = event.getRawX();
+                    downRawY = event.getRawY();
+                    dragged = false;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    float dx = event.getRawX() - downRawX;
+                    float dy = event.getRawY() - downRawY;
+                    if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) dragged = true;
+                    if (dragged) {
+                        params.x = Math.max(0, startX + Math.round(dx));
+                        params.y = Math.max(0, startY + Math.round(dy));
+                        try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
+                    }
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    if (dragged) {
+                        getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
+                            .putInt("companionX", params.x)
+                            .putInt("companionY", params.y).apply();
+                    } else {
+                        openRouteFromCompanion();
+                    }
+                    return true;
+                default:
+                    return true;
+            }
+        });
         TranslateAnimation bob = new TranslateAnimation(0, 0, 0, dp(-5));
         bob.setDuration(1300);
         bob.setRepeatMode(Animation.REVERSE);
@@ -193,14 +256,15 @@ public class FloatingCompanionService extends Service {
         try { windowManager.addView(companionView, params); } catch (Exception ignored) { stopSelf(); }
     }
 
-    private void openRhapsodyFromCompanion() {
+    private void openRouteFromCompanion() {
+        String route = activeRoute;
         exitToEyes();
         try {
             Intent open = new Intent(this, MainActivity.class);
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                 | Intent.FLAG_ACTIVITY_SINGLE_TOP
                 | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            open.putExtra("praxi_route", "rhapsody");
+            open.putExtra("praxi_route", route);
             startActivity(open);
         } catch (Exception ignored) {}
     }
