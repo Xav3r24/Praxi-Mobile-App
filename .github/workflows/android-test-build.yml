@@ -1,4 +1,5 @@
 name: Praxi Android test build
+# Single consolidated phone-test build for the current companion feature branch.
 
 on:
   push:
