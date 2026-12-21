@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -204,6 +205,42 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void postTestNotification(String payload) {
             PraxiNotifications.postTest(MainActivity.this, payload);
+        }
+
+        @JavascriptInterface
+        public boolean canDrawOverlays() {
+            return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void requestOverlayPermission() {
+            if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(MainActivity.this)) {
+                try {
+                    Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + getPackageName()));
+                    startActivity(intent);
+                } catch (Exception ignored) {}
+            }
+        }
+
+        @JavascriptInterface
+        public boolean setFloatingCompanionEnabled(boolean enabled) {
+            if (enabled) {
+                if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(MainActivity.this)) {
+                    requestOverlayPermission();
+                    return false;
+                }
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putBoolean("floatingCompanionEnabled", true).apply();
+                Intent service = new Intent(MainActivity.this, FloatingCompanionService.class);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(service);
+                else startService(service);
+                return true;
+            }
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putBoolean("floatingCompanionEnabled", false).apply();
+            stopService(new Intent(MainActivity.this, FloatingCompanionService.class));
+            return true;
         }
 
         @JavascriptInterface
