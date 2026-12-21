@@ -59,6 +59,7 @@ public class FloatingCompanionService extends Service {
     private int eyeSizeDp = 90;
     private int activeBubbleWidth = 0;
     private boolean activeHasRhapsodyAction = false;
+    private int manualPromptIndex = -1;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -292,7 +293,8 @@ public class FloatingCompanionService extends Service {
             "eveningReflective.png", "nightCurious.png", "praxi-happy.png"
         };
         Random random = new Random();
-        String message = prompts[random.nextInt(prompts.length)];
+        manualPromptIndex = (manualPromptIndex + 1) % prompts.length;
+        String message = prompts[manualPromptIndex];
         String artwork = art[random.nextInt(art.length)];
         showActiveCompanion(message, "rhapsody", artwork, true);
     }
