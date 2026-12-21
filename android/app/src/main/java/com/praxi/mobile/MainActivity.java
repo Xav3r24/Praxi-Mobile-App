@@ -224,6 +224,29 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void setFloatingCompanionPosition(float horizontal, float vertical, int eyeSize) {
+            android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+            if (Build.VERSION.SDK_INT >= 30) {
+                getDisplay().getRealMetrics(metrics);
+            } else {
+                getWindowManager().getDefaultDisplay().getRealMetrics(metrics);
+            }
+            int maxX = Math.max(0, metrics.widthPixels - Math.round(100 * metrics.density));
+            int maxY = Math.max(0, metrics.heightPixels - Math.round(100 * metrics.density));
+            float h = Math.max(0f, Math.min(100f, horizontal));
+            float v = Math.max(0f, Math.min(100f, vertical));
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putInt("companionX", Math.round(maxX * h / 100f))
+                .putInt("companionY", Math.round(maxY * v / 100f))
+                .putInt("companionEyeSize", Math.max(50, Math.min(180, eyeSize)))
+                .apply();
+            Intent update = new Intent(MainActivity.this, FloatingCompanionService.class);
+            update.setAction("UPDATE_POSITION");
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(update);
+            else startService(update);
+        }
+
+        @JavascriptInterface
         public boolean setFloatingCompanionEnabled(boolean enabled) {
             if (enabled) {
                 if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(MainActivity.this)) {
