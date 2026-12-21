@@ -180,12 +180,55 @@ public class FloatingCompanionService extends Service {
 
     private void applyDockedPosition() {
         if (params == null) return;
-        int maxX = Math.max(0, screenWidth() - params.width);
-        int maxY = Math.max(0, screenHeight() - params.height);
+        // Use the physical display bounds so the overlay can sit flush against
+        // either edge on phones with different resolutions and densities.
+        int displayWidth = screenWidth();
+        int displayHeight = screenHeight();
+        int maxX = Math.max(0, displayWidth - params.width);
+        int maxY = Math.max(0, displayHeight - params.height);
         boolean dockRight = horizontalPosition >= 50f;
-        params.x = dockRight ? maxX : 0;
-        params.y = Math.round(maxY * Math.max(0f, Math.min(100f, verticalPosition)) / 100f);
         params.gravity = Gravity.TOP | Gravity.LEFT;
+        params.x = dockRight ? maxX : 0;
+        params.y = Math.max(0, Math.min(maxY,
+            Math.round(maxY * Math.max(0f, Math.min(100f, verticalPosition)) / 100f)));
+    }
+
+    /** Removes transparent padding from the source artwork so its visible edge,
+     * rather than an invisible PNG margin, reaches the physical screen edge. */
+    private Bitmap cropTransparentPadding(Bitmap source) {
+        if (source == null) return null;
+        int width = source.getWidth();
+        int height = source.getHeight();
+        int[] pixels = new int[width * height];
+        source.getPixels(pixels, 0, width, 0, 0, width, height);
+        int left = width, top = height, right = -1, bottom = -1;
+        for (int y = 0; y < height; y++) {
+            int row = y * width;
+            for (int x = 0; x < width; x++) {
+                if (((pixels[row + x] >>> 24) & 0xFF) > 8) {
+                    if (x < left) left = x;
+                    if (x > right) right = x;
+                    if (y < top) top = y;
+                    if (y > bottom) bottom = y;
+                }
+            }
+        }
+        if (right < left || bottom < top) return source;
+        int cropWidth = right - left + 1;
+        int cropHeight = bottom - top + 1;
+        if (left == 0 && top == 0 && cropWidth == width && cropHeight == height) return source;
+        Bitmap cropped = Bitmap.createBitmap(source, left, top, cropWidth, cropHeight);
+        if (cropped != source) source.recycle();
+        return cropped;
+    }
+
+    private Bitmap prepareDormantArtwork(String assetName) {
+        Bitmap raw = cropTransparentPadding(loadAsset(assetName));
+        boolean dockRight = horizontalPosition >= 50f;
+        // Reverse the previous mapping: the two sides were facing inward the
+        // wrong way in the device test.
+        Bitmap rotated = rotateBitmap(raw, dockRight ? 90f : 270f);
+        return cropTransparentPadding(rotated);
     }
 
     private WindowManager.LayoutParams newParams(int width, int height) {
@@ -216,12 +259,7 @@ public class FloatingCompanionService extends Service {
 
     private void updateDormantArtwork() {
         if (eyesView == null) return;
-        Bitmap raw = loadAsset("praxi-eyes-open.png");
-        boolean dockRight = horizontalPosition >= 50f;
-        // The source eye artwork is incorrectly oriented. Rotate it sideways
-        // in opposite directions for the two screen edges.
-        Bitmap rotated = rotateBitmap(raw, dockRight ? 270f : 90f);
-        eyesView.setImageBitmap(rotated);
+        eyesView.setImageBitmap(prepareDormantArtwork("praxi-eyes-open.png"));
     }
 
     private void showDormantEyes() {
@@ -231,9 +269,10 @@ public class FloatingCompanionService extends Service {
         ImageView eyes = new ImageView(this);
         eyesView = eyes;
         eyes.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        eyes.setPadding(0, 0, 0, 0);
+        eyes.setAdjustViewBounds(false);
         int size = dp(eyeSizeDp);
-        Bitmap raw = loadAsset("praxi-eyes-open.png");
-        Bitmap rotated = rotateBitmap(raw, horizontalPosition >= 50f ? 270f : 90f);
+        Bitmap rotated = prepareDormantArtwork("praxi-eyes-open.png");
         if (rotated != null) eyes.setImageBitmap(rotated);
         companionView = eyes;
         params = newParams(size, size);
@@ -241,8 +280,7 @@ public class FloatingCompanionService extends Service {
         eyes.setOnTouchListener((view, event) -> {
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
-                    Bitmap blink = loadAsset("praxi-eyes-blink.png");
-                    Bitmap blinkRotated = rotateBitmap(blink, horizontalPosition >= 50f ? 270f : 90f);
+                    Bitmap blinkRotated = prepareDormantArtwork("praxi-eyes-blink.png");
                     if (blinkRotated != null) eyes.setImageBitmap(blinkRotated);
                     startX = params.x;
                     startY = params.y;
