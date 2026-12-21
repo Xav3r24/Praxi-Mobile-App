@@ -15,6 +15,8 @@ import android.graphics.Typeface;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
+import android.media.AudioAttributes;
 import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
@@ -160,7 +162,7 @@ public final class PraxiNotifications {
 
     /** Celebrate a newly recorded Rhapsody reading with a composed 16:9 card. */
     public static void postRhapsodyCompletion(Context ctx, int streak, String topic) {
-        ensureChannel(ctx);
+        ensureChannel(ctx, "celebration");
         int safeStreak = Math.max(1, streak);
         String headline = "Rhapsody completed";
         String detail = "You're on a " + safeStreak + "-day reading streak.";
@@ -174,7 +176,7 @@ public final class PraxiNotifications {
                 ctx, 2601, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, channelId(ctx, "celebration"))
                 .setSmallIcon(R.drawable.ic_praxi_notify)
                 .setLargeIcon(artwork)
                 .setContentTitle("\uD83C\uDF89 " + headline)
@@ -417,6 +419,8 @@ public final class PraxiNotifications {
         SharedPreferences.Editor e = p.edit();
 
         e.putString("rem_messages", messages == null ? "{}" : messages.toString());
+        e.putBoolean("rem_sound_enabled",
+                settings == null || settings.optBoolean("soundEnabled", true));
 
         JSONObject reminders = settings != null ? settings.optJSONObject("reminders") : null;
         JSONObject quiet = settings != null ? settings.optJSONObject("quietHours") : null;
@@ -662,7 +666,7 @@ public final class PraxiNotifications {
     }
 
     private static void show(Context ctx, String type, String title, String text, String route) {
-        ensureChannel(ctx);
+        ensureChannel(ctx, type);
 
         Intent open = new Intent(ctx, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -681,7 +685,7 @@ public final class PraxiNotifications {
         Bitmap card = createNotificationCard(artwork, title, text);
 
         NotificationCompat.Builder builder =
-                new NotificationCompat.Builder(ctx, CHANNEL_ID)
+                new NotificationCompat.Builder(ctx, channelId(ctx, type))
                         .setSmallIcon(R.drawable.ic_praxi_notify)
                         .setLargeIcon(artwork)
                         .setContentTitle(title)
@@ -707,19 +711,52 @@ public final class PraxiNotifications {
     }
 
     public static void ensureChannel(Context ctx) {
+        ensureChannel(ctx, "default");
+    }
+
+    private static int soundResourceForType(String type) {
+        if ("celebration".equals(type)) return R.raw.praxi_celebration_ring;
+        if (TYPE_RHAPSODY.equals(type)) return R.raw.praxi_rhapsody_ring;
+        if ("sad".equals(type)) return R.raw.praxi_sad_ring;
+        return R.raw.praxi_default_notification;
+    }
+
+    private static String channelId(Context ctx, String type) {
+        boolean enabled = prefs(ctx).getBoolean("rem_sound_enabled", true);
+        String safeType = type == null ? "default" : type.replaceAll("[^a-zA-Z0-9_]", "_");
+        return "praxi_reminders_v2_" + safeType + (enabled ? "_sound" : "_silent");
+    }
+
+    private static void ensureChannel(Context ctx, String type) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null || nm.getNotificationChannel(CHANNEL_ID) != null) return;
+        if (nm == null) return;
+        String id = channelId(ctx, type);
+        if (nm.getNotificationChannel(id) != null) return;
 
+        boolean enabled = prefs(ctx).getBoolean("rem_sound_enabled", true);
         NotificationChannel channel = new NotificationChannel(
-                CHANNEL_ID,
-                "Praxi reminders",
+                id,
+                "Praxi " + ("celebration".equals(type) ? "celebrations"
+                        : TYPE_RHAPSODY.equals(type) ? "Rhapsody reminders"
+                        : TYPE_BREAKS.equals(type) ? "break reminders"
+                        : "notifications"),
                 NotificationManager.IMPORTANCE_DEFAULT
         );
-        channel.setDescription(
-                "Break, Rhapsody, work and greeting reminders from Praxi.");
+        channel.setDescription("Praxi notifications with their matching sound effects.");
         channel.enableVibration(true);
+        if (enabled) {
+            Uri sound = Uri.parse("android.resource://" + ctx.getPackageName()
+                    + "/" + soundResourceForType(type));
+            AudioAttributes attributes = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            channel.setSound(sound, attributes);
+        } else {
+            channel.setSound(null, null);
+        }
         nm.createNotificationChannel(channel);
     }
 
