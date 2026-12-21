@@ -166,7 +166,7 @@ public final class PraxiNotifications {
         int safeStreak = Math.max(1, streak);
         String headline = "Rhapsody completed";
         String detail = "You're on a " + safeStreak + "-day reading streak.";
-        Bitmap artwork = decodeNotificationArtwork(ctx, R.drawable.praxi_morning_awake2);
+        Bitmap artwork = decodeNotificationArtwork(ctx, R.drawable.praxi_excited);
         Bitmap card = createCompletionCard(artwork, safeStreak, topic);
 
         Intent open = new Intent(ctx, MainActivity.class);
