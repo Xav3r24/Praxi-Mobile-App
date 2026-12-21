@@ -363,9 +363,12 @@ public class FloatingCompanionService extends Service {
                     today.get(java.util.Calendar.DAY_OF_MONTH));
             rhapsodyRead = data.optBoolean("rhapsodyRead", false)
                     && todayKey.equals(data.optString("rhapsodyDate", ""));
-            goalsDone = Math.max(0, data.optInt("goalsDone", 0));
-            goalsTotal = Math.max(0, data.optInt("goalsTotal", 0));
-            nextGoal = data.optString("nextGoalTitle", "").trim();
+            boolean goalsAreToday = todayKey.equals(data.optString("goalsToday", ""));
+            if (goalsAreToday) {
+                goalsDone = Math.max(0, data.optInt("goalsDone", 0));
+                goalsTotal = Math.max(0, data.optInt("goalsTotal", 0));
+                nextGoal = data.optString("nextGoalTitle", "").trim();
+            }
         } catch (Exception ignored) {}
 
         String message;
