@@ -20,6 +20,12 @@ public class BootReceiver extends BroadcastReceiver {
             // Nothing scheduled yet; harmless.
         }
 
+        try {
+            PraxiUsageMonitor.reschedule(context);
+        } catch (Exception ignored) {
+            // Usage monitoring is opt-in and may not have Usage Access yet.
+        }
+
         // Restore the user-enabled companion after a device reboot.
         try {
             boolean enabled = context.getSharedPreferences(
