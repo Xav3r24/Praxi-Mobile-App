@@ -7229,3 +7229,26 @@ border: 1px solid var(--accent-soft);
 .praxi-message-actions { margin-top: 10px; }
 .praxi-message-actions:empty { display: none; }
 .praxi-message-actions .widget-preview-action { padding: 7px 12px; border-radius: 8px; font-size: 11px; }
+
+/* Final overrides for the rotating companion card. */
+.praxi-message {
+  position: relative;
+  overflow: hidden;
+  min-height: 126px;
+  padding: 20px 24px;
+  border: 1px solid rgba(157,184,255,0.18);
+  color: #f5f7ff;
+}
+.praxi-message-pet { width: 88px; height: 88px; flex: 0 0 88px; }
+.praxi-message-pet img { width: 100%; height: 100%; object-fit: contain; }
+.praxi-message-copy { min-width: 0; position: relative; z-index: 1; }
+.praxi-message .praxi-message-label { margin-bottom: 5px; color: #aabfff; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.praxi-message .praxi-message-copy p { margin: 8px 0 0; color: #f5f7ff; font-size: 15px; line-height: 1.55; font-weight: 600; }
+.praxi-message-actions { margin-top: 10px; }
+.praxi-message-actions:empty { display: none; }
+.praxi-message-actions .widget-preview-action { padding: 7px 12px; border-radius: 8px; font-size: 11px; }
+@media (max-width: 560px) {
+  .praxi-message { gap: 12px; padding: 16px; min-height: 108px; }
+  .praxi-message-pet { width: 70px; height: 70px; flex-basis: 70px; }
+  .praxi-message .praxi-message-copy p { font-size: 13px; }
+}
