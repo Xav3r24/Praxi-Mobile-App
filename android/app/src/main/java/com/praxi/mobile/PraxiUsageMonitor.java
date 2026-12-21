@@ -96,6 +96,38 @@ public final class PraxiUsageMonitor {
         pending.cancel();
     }
 
+    /** Compact, permission-aware usage snapshot for Praxi's home activity feed. */
+    public static String getUsageSummary(Context context) {
+        JSONObject result = new JSONObject();
+        try {
+            result.put("available", hasUsageAccess(context));
+            if (!hasUsageAccess(context)) return result.toString();
+            long now = System.currentTimeMillis();
+            Calendar start = Calendar.getInstance();
+            start.set(Calendar.HOUR_OF_DAY, 0);
+            start.set(Calendar.MINUTE, 0);
+            start.set(Calendar.SECOND, 0);
+            start.set(Calendar.MILLISECOND, 0);
+            UsageStatsManager manager = (UsageStatsManager)
+                    context.getSystemService(Context.USAGE_STATS_SERVICE);
+            if (manager == null) return result.toString();
+            List<UsageStats> stats = manager.queryUsageStats(
+                    UsageStatsManager.INTERVAL_DAILY, start.getTimeInMillis(), now);
+            long total = 0L;
+            if (stats != null) {
+                for (UsageStats item : stats) {
+                    if (item == null || context.getPackageName().equals(item.getPackageName())) continue;
+                    total += Math.max(0L, item.getTotalTimeInForeground());
+                }
+            }
+            result.put("totalMinutes", Math.max(0L, total / 60000L));
+            result.put("timestamp", now);
+        } catch (Exception ignored) {
+            try { result.put("available", false); } catch (Exception alsoIgnored) {}
+        }
+        return result.toString();
+    }
+
     public static void check(Context context) {
         if (!hasUsageAccess(context) || !isEnabled(context)) return;
         JSONObject config = getConfig(context);
