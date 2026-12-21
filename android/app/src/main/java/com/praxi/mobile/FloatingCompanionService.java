@@ -5,13 +5,15 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
-import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
 import android.graphics.PixelFormat;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -19,6 +21,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.view.animation.Animation;
 import android.view.animation.TranslateAnimation;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -26,22 +29,34 @@ import android.widget.TextView;
 import androidx.core.app.NotificationCompat;
 
 import java.io.InputStream;
+import java.util.Random;
 
 public class FloatingCompanionService extends Service {
     private static final String CHANNEL = "praxi_companion";
     private static final int NOTIFICATION_ID = 7304;
+    private static final long ACTIVE_TIMEOUT_MS = 15000L;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable returnToDormant = this::exitToEyes;
+
     private WindowManager windowManager;
     private View companionView;
     private ImageView character;
+    private ImageView eyesView;
     private TextView bubble;
     private WindowManager.LayoutParams params;
+    private Animation hoverAnimation;
     private boolean active = false;
     private int startX;
     private int startY;
-    private String activeRoute = "rhapsody";
     private float downRawX;
     private float downRawY;
     private boolean dragged = false;
+    private String activeRoute = "home";
+    private float petScale = 1f;
+    private float animationSpeed = 1f;
+    private float horizontalPosition = 0f;
+    private float verticalPosition = 100f;
+    private int eyeSizeDp = 90;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -52,12 +67,14 @@ public class FloatingCompanionService extends Service {
             return;
         }
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+        readCompanionSettings();
         showDormantEyes();
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        readCompanionSettings();
         if (intent != null && "SUMMON".equals(intent.getAction())) {
-            showActiveCompanion("Hey! Need a moment?", "rhapsody", null);
+            showManualCompanion();
         } else if (intent != null && "SHOW_SCHEDULED".equals(intent.getAction())) {
             String message = intent.getStringExtra("praxi_message");
             String route = intent.getStringExtra("praxi_route");
@@ -65,16 +82,28 @@ public class FloatingCompanionService extends Service {
             showActiveCompanion(
                 message == null ? "I'm here. Ready when you are." : message,
                 route == null ? "home" : route,
-                artwork
+                artwork,
+                "rhapsody".equals(route)
             );
         } else if (intent != null && "UPDATE_POSITION".equals(intent.getAction())) {
             if (companionView != null && params != null) {
-                params.x = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).getInt("companionX", params.x);
-                params.y = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).getInt("companionY", params.y);
+                applyDockedPosition();
+                applyActiveSizeIfNeeded();
                 try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
+                if (!active) updateDormantArtwork();
             }
         }
         return START_STICKY;
+    }
+
+    private void readCompanionSettings() {
+        android.content.SharedPreferences p =
+            getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
+        horizontalPosition = p.getFloat("companionHorizontal", 0f);
+        verticalPosition = p.getFloat("companionVertical", 100f);
+        eyeSizeDp = clamp(p.getInt("companionEyeSize", 90), 50, 180);
+        petScale = Math.max(0.55f, Math.min(1.35f, p.getFloat("companionPetScale", 1f)));
+        animationSpeed = Math.max(0.5f, Math.min(2f, p.getFloat("companionAnimationSpeed", 1f)));
     }
 
     private void createChannel() {
@@ -113,14 +142,40 @@ public class FloatingCompanionService extends Service {
         }
     }
 
-    private void clampToScreen() {
-        if (params == null || windowManager == null) return;
+    private Bitmap rotateBitmap(Bitmap source, float degrees) {
+        if (source == null) return null;
+        Matrix matrix = new Matrix();
+        matrix.postRotate(degrees);
+        try {
+            Bitmap rotated = Bitmap.createBitmap(source, 0, 0, source.getWidth(),
+                source.getHeight(), matrix, true);
+            if (rotated != source) source.recycle();
+            return rotated;
+        } catch (Exception ignored) {
+            return source;
+        }
+    }
+
+    private int screenWidth() {
         android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
         windowManager.getDefaultDisplay().getRealMetrics(metrics);
-        int maxX = Math.max(0, metrics.widthPixels - Math.max(0, params.width));
-        int maxY = Math.max(0, metrics.heightPixels - Math.max(0, params.height));
-        params.x = Math.max(0, Math.min(params.x, maxX));
-        params.y = Math.max(0, Math.min(params.y, maxY));
+        return metrics.widthPixels;
+    }
+
+    private int screenHeight() {
+        android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+        windowManager.getDefaultDisplay().getRealMetrics(metrics);
+        return metrics.heightPixels;
+    }
+
+    private void applyDockedPosition() {
+        if (params == null) return;
+        int maxX = Math.max(0, screenWidth() - params.width);
+        int maxY = Math.max(0, screenHeight() - params.height);
+        boolean dockRight = horizontalPosition >= 50f;
+        params.x = dockRight ? maxX : 0;
+        params.y = Math.round(maxY * Math.max(0f, Math.min(100f, verticalPosition)) / 100f);
+        params.gravity = Gravity.TOP | Gravity.LEFT;
     }
 
     private WindowManager.LayoutParams newParams(int width, int height) {
@@ -133,37 +188,52 @@ public class FloatingCompanionService extends Service {
                 | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT);
         p.gravity = Gravity.TOP | Gravity.LEFT;
-        p.x = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).getInt("companionX", 24);
-        p.y = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).getInt("companionY", 220);
-        p.windowAnimations = android.R.style.Animation_Toast;
         return p;
     }
 
     private void removeView() {
+        handler.removeCallbacks(returnToDormant);
         if (companionView != null && windowManager != null) {
+            companionView.clearAnimation();
             try { windowManager.removeView(companionView); } catch (Exception ignored) {}
         }
         companionView = null;
         character = null;
         bubble = null;
+        eyesView = null;
+        hoverAnimation = null;
+    }
+
+    private void updateDormantArtwork() {
+        if (eyesView == null) return;
+        Bitmap raw = loadAsset("praxi-eyes-open.png");
+        boolean dockRight = horizontalPosition >= 50f;
+        // The source eye artwork is incorrectly oriented. Rotate it sideways
+        // in opposite directions for the two screen edges.
+        Bitmap rotated = rotateBitmap(raw, dockRight ? 270f : 90f);
+        eyesView.setImageBitmap(rotated);
     }
 
     private void showDormantEyes() {
         if (windowManager == null || !Settings.canDrawOverlays(this)) return;
+        active = false;
         removeView();
         ImageView eyes = new ImageView(this);
-        eyes.setImageBitmap(loadAsset("praxi-eyes-open.png"));
+        eyesView = eyes;
         eyes.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int eyeDp = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
-            .getInt("companionEyeSize", 90);
-        int size = dp(Math.max(50, Math.min(180, eyeDp)));
+        int size = dp(eyeSizeDp);
+        Bitmap raw = loadAsset("praxi-eyes-open.png");
+        Bitmap rotated = rotateBitmap(raw, horizontalPosition >= 50f ? 270f : 90f);
+        if (rotated != null) eyes.setImageBitmap(rotated);
         companionView = eyes;
         params = newParams(size, size);
-        clampToScreen();
+        applyDockedPosition();
         eyes.setOnTouchListener((view, event) -> {
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
-                    eyes.setImageBitmap(loadAsset("praxi-eyes-blink.png"));
+                    Bitmap blink = loadAsset("praxi-eyes-blink.png");
+                    Bitmap blinkRotated = rotateBitmap(blink, horizontalPosition >= 50f ? 270f : 90f);
+                    if (blinkRotated != null) eyes.setImageBitmap(blinkRotated);
                     startX = params.x;
                     startY = params.y;
                     downRawX = event.getRawX();
@@ -175,24 +245,26 @@ public class FloatingCompanionService extends Service {
                     float dy = event.getRawY() - downRawY;
                     if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) dragged = true;
                     if (dragged) {
-                        params.x = startX + Math.round(dx);
                         params.y = startY + Math.round(dy);
-                        clampToScreen();
+                        params.x = horizontalPosition >= 50f
+                            ? Math.max(0, screenWidth() - params.width) : 0;
+                        params.y = Math.max(0, Math.min(params.y, screenHeight() - params.height));
                         try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
                     }
                     return true;
                 case MotionEvent.ACTION_UP:
-                    eyes.setImageBitmap(loadAsset("praxi-eyes-open.png"));
+                    updateDormantArtwork();
                     if (dragged) {
+                        verticalPosition = screenHeight() <= params.height ? 100f
+                            : (params.y * 100f / (screenHeight() - params.height));
                         getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
-                            .putInt("companionX", params.x)
-                            .putInt("companionY", params.y).apply();
+                            .putFloat("companionVertical", verticalPosition).apply();
                     } else {
-                        showActiveCompanion("Hey! Need a moment?", "rhapsody");
+                        showManualCompanion();
                     }
                     return true;
                 case MotionEvent.ACTION_CANCEL:
-                    eyes.setImageBitmap(loadAsset("praxi-eyes-open.png"));
+                    updateDormantArtwork();
                     return true;
                 default:
                     return true;
@@ -201,28 +273,61 @@ public class FloatingCompanionService extends Service {
         try { windowManager.addView(companionView, params); } catch (Exception ignored) { stopSelf(); }
     }
 
-    private void showActiveCompanion(String message, String route) {
-        showActiveCompanion(message, route, null);
+    private void showManualCompanion() {
+        String[] prompts = {
+            "Hey! Have you spent a moment with today's Rhapsody?",
+            "What stood out to you from today's devotional?",
+            "A little pause for the Word? Have you read Rhapsody today?",
+            "How did today's message speak to you?",
+            "Your Rhapsody moment is waiting whenever you're ready."
+        };
+        String[] art = {
+            "morningAwake.png", "morningAwake2.png", "afternoonCurious.png",
+            "eveningReflective.png", "nightCurious.png", "praxi-happy.png"
+        };
+        Random random = new Random();
+        String message = prompts[random.nextInt(prompts.length)];
+        String artwork = art[random.nextInt(art.length)];
+        showActiveCompanion(message, "rhapsody", artwork, true);
     }
 
-    private void showActiveCompanion(String message, String route, String artwork) {
+    private void showActiveCompanion(String message, String route, String artwork, boolean showRhapsodyAction) {
         if (windowManager == null || !Settings.canDrawOverlays(this)) return;
         active = true;
         activeRoute = route == null ? "home" : route;
         removeView();
 
+        float scale = petScale * (eyeSizeDp / 90f);
+        scale = Math.max(0.45f, Math.min(2.6f, scale));
+        int characterWidth = Math.round(dp(190) * scale);
+        int characterHeight = Math.round(dp(230) * scale);
+        int bubbleWidth = Math.max(dp(150), Math.min(dp(250), Math.round(dp(190) * Math.max(0.75f, petScale))));
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setPadding(dp(8), dp(4), dp(8), dp(4));
+        root.setPadding(dp(6), dp(4), dp(6), dp(4));
 
         bubble = new TextView(this);
         bubble.setText(message == null ? "I'm here." : message);
         bubble.setTextColor(0xFFFFFFFF);
-        bubble.setTextSize(13);
+        bubble.setTextSize(13 * Math.max(0.85f, petScale));
+        bubble.setGravity(Gravity.CENTER);
         bubble.setBackgroundColor(0xE61A2030);
         bubble.setPadding(dp(12), dp(8), dp(12), dp(8));
-        root.addView(bubble, new LinearLayout.LayoutParams(dp(190), -2));
+        root.addView(bubble, new LinearLayout.LayoutParams(bubbleWidth, -2));
+
+        if (showRhapsodyAction) {
+            Button readButton = new Button(this);
+            readButton.setText("Read Rhapsody");
+            readButton.setTextSize(11);
+            readButton.setAllCaps(false);
+            readButton.setOnClickListener(v -> openRoute("rhapsody"));
+            LinearLayout.LayoutParams actionParams =
+                new LinearLayout.LayoutParams(-2, dp(42));
+            actionParams.topMargin = dp(4);
+            root.addView(readButton, actionParams);
+        }
 
         character = new ImageView(this);
         character.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -230,56 +335,70 @@ public class FloatingCompanionService extends Service {
             ? loadCurrentCharacter()
             : loadAsset(artwork);
         if (art != null) character.setImageBitmap(art);
-        root.addView(character, new LinearLayout.LayoutParams(dp(190), dp(230)));
+        LinearLayout.LayoutParams characterParams =
+            new LinearLayout.LayoutParams(characterWidth, characterHeight);
+        root.addView(character, characterParams);
 
         companionView = root;
-        params = newParams(dp(210), dp(290));
-        params.x = startX > 0 ? startX : params.x;
-        params.y = startY > 0 ? startY : params.y;
-        clampToScreen();
-        root.setOnTouchListener((view, event) -> {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    startX = params.x;
-                    startY = params.y;
-                    downRawX = event.getRawX();
-                    downRawY = event.getRawY();
-                    dragged = false;
-                    return true;
-                case MotionEvent.ACTION_MOVE:
-                    float dx = event.getRawX() - downRawX;
-                    float dy = event.getRawY() - downRawY;
-                    if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) dragged = true;
-                    if (dragged) {
-                        params.x = startX + Math.round(dx);
-                        params.y = startY + Math.round(dy);
-                        clampToScreen();
-                        try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
-                    }
-                    return true;
-                case MotionEvent.ACTION_UP:
-                    if (dragged) {
-                        getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
-                            .putInt("companionX", params.x)
-                            .putInt("companionY", params.y).apply();
-                    } else {
-                        openRouteFromCompanion();
-                    }
-                    return true;
-                default:
-                    return true;
-            }
-        });
-        TranslateAnimation bob = new TranslateAnimation(0, 0, 0, dp(-5));
-        bob.setDuration(1300);
-        bob.setRepeatMode(Animation.REVERSE);
-        bob.setRepeatCount(Animation.INFINITE);
-        root.startAnimation(bob);
-        try { windowManager.addView(companionView, params); } catch (Exception ignored) { stopSelf(); }
+        params = newParams(Math.max(bubbleWidth, characterWidth) + dp(12),
+            dp(12) + dp(24) + characterHeight + (showRhapsodyAction ? dp(48) : 0));
+        applyDockedPosition();
+
+        character.setOnTouchListener(this::handleActiveTouch);
+        bubble.setOnTouchListener(this::handleActiveTouch);
+        root.setOnTouchListener(this::handleActiveTouch);
+
+        hoverAnimation = new TranslateAnimation(0, 0, 0, dp(-7));
+        hoverAnimation.setDuration(Math.max(450L, Math.round(1300f / animationSpeed)));
+        hoverAnimation.setRepeatMode(Animation.REVERSE);
+        hoverAnimation.setRepeatCount(Animation.INFINITE);
+        root.startAnimation(hoverAnimation);
+
+        try {
+            windowManager.addView(companionView, params);
+            handler.removeCallbacks(returnToDormant);
+            handler.postDelayed(returnToDormant, ACTIVE_TIMEOUT_MS);
+        } catch (Exception ignored) { stopSelf(); }
     }
 
-    private void openRouteFromCompanion() {
-        String route = activeRoute;
+    private boolean handleActiveTouch(View view, MotionEvent event) {
+        switch (event.getAction()) {
+            case MotionEvent.ACTION_DOWN:
+                startX = params.x;
+                startY = params.y;
+                downRawX = event.getRawX();
+                downRawY = event.getRawY();
+                dragged = false;
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                float dx = event.getRawX() - downRawX;
+                float dy = event.getRawY() - downRawY;
+                if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) dragged = true;
+                if (dragged) {
+                    params.y = Math.max(0, Math.min(startY + Math.round(dy), screenHeight() - params.height));
+                    params.x = horizontalPosition >= 50f
+                        ? Math.max(0, screenWidth() - params.width) : 0;
+                    try { windowManager.updateViewLayout(companionView, params); } catch (Exception ignored) {}
+                }
+                return true;
+            case MotionEvent.ACTION_UP:
+                if (dragged) {
+                    verticalPosition = screenHeight() <= params.height ? 100f
+                        : (params.y * 100f / (screenHeight() - params.height));
+                    getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
+                        .putFloat("companionVertical", verticalPosition).apply();
+                } else {
+                    exitToEyes();
+                }
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    private void openRoute(String route) {
         exitToEyes();
         try {
             Intent open = new Intent(this, MainActivity.class);
@@ -301,8 +420,26 @@ public class FloatingCompanionService extends Service {
         return loadAsset(asset);
     }
 
+    private void applyActiveSizeIfNeeded() {
+        if (!active || character == null || params == null) return;
+        float scale = Math.max(0.45f, Math.min(2.6f, petScale * (eyeSizeDp / 90f)));
+        int width = Math.round(dp(190) * scale);
+        int height = Math.round(dp(230) * scale);
+        ViewGroupLayoutUpdate(width, height);
+    }
+
+    private void ViewGroupLayoutUpdate(int width, int height) {
+        if (character.getLayoutParams() != null) {
+            character.getLayoutParams().width = width;
+            character.getLayoutParams().height = height;
+            character.requestLayout();
+        }
+    }
+
     private void exitToEyes() {
+        if (!active) return;
         active = false;
+        handler.removeCallbacks(returnToDormant);
         if (companionView != null) {
             companionView.animate().alpha(0f).setDuration(220).withEndAction(this::showDormantEyes).start();
         } else {
@@ -314,7 +451,12 @@ public class FloatingCompanionService extends Service {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
+    private int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
     @Override public void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
         removeView();
         super.onDestroy();
     }
