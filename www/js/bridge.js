@@ -451,6 +451,7 @@
           goalsTotal: goalList.length,
           nextGoalTitle: nextGoal ? String(nextGoal.title || '') : '',
           rhapsodyRead: !!(rhapsody && rhapsody.read),
+          rhapsodyDate: rhapsody && rhapsody.date ? rhapsody.date : null,
           rhapsodyStreak: (rhapsody && rhapsody.streak) || 0,
           rhapsodyWeek: rhapsodyWeek,
           updatedAt: Date.now()
