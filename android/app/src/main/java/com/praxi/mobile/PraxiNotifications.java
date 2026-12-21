@@ -205,7 +205,7 @@ public final class PraxiNotifications {
                 ? "Your daily goal" : goalTitle.trim();
 
         // Every checked goal gets its own notification, including the final goal.
-        int individualId = 20000 + Math.floorMod(safeGoal.hashCode(), 10000);
+        int individualId = 20000 + Math.abs(safeGoal.hashCode() % 10000);
         postGoalCard(ctx, individualId, "🎯 Goal completed",
                 safeGoal + " is complete. One more step forward!",
                 "Nicely done!", artwork);
