@@ -346,6 +346,20 @@ public class FloatingCompanionService extends Service {
         try { windowManager.addView(companionView, params); } catch (Exception ignored) { stopSelf(); }
     }
 
+    private String pickMessagePool(String key, String[] fallback) {
+        try {
+            String raw = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
+                    .getString("rem_messages", "{}");
+            org.json.JSONObject messages = new org.json.JSONObject(raw);
+            org.json.JSONArray pool = messages.optJSONArray(key);
+            if (pool != null && pool.length() > 0) {
+                String choice = pool.optString(new Random().nextInt(pool.length()), "");
+                if (!choice.trim().isEmpty()) return choice;
+            }
+        } catch (Exception ignored) {}
+        return fallback[new Random().nextInt(fallback.length)];
+    }
+
     private void showManualCompanion() {
         // Build the manual check-in from the latest app-owned state mirrored
         // by the WebView. A completed Rhapsody must never dominate the
@@ -386,7 +400,7 @@ public class FloatingCompanionService extends Service {
                 "Today's message is waiting whenever you're ready.",
                 "A little pause for the Word could be just what you need."
             };
-            message = prompts[random.nextInt(prompts.length)];
+            message = pickMessagePool("rhapsody", prompts);
             route = "rhapsody";
             showRhapsodyAction = true;
         } else if (goalsTotal == 0) {
@@ -530,7 +544,7 @@ public class FloatingCompanionService extends Service {
             "No worries. When you're ready, let's make a quiet moment for the Word. 📖",
             "It's okay. One small step at a time. I'll be cheering you on when you get to it. ☁️"
         };
-        bubble.setText(responses[new Random().nextInt(responses.length)]);
+        bubble.setText(pickMessagePool("rhapsodyNotYet", responses));
         Bitmap sad = loadAsset("praxi-sad.png");
         if (sad != null) character.setImageBitmap(sad);
         if (rhapsodyActions != null) rhapsodyActions.setVisibility(View.GONE);
