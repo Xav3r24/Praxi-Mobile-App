@@ -132,7 +132,7 @@
     input.value = '';
     renderGoals();
     renderPet();
-    setReaction('praxi-excited.png');
+    setReaction('InShot_20261221_215139755.png');
   }
 
   function renderHistory() {
