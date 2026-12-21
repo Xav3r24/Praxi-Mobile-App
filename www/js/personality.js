@@ -72,7 +72,7 @@
     },
     'rhapsody.completed': {
       category: 'rhapsody', expression: 'happy',
-      artwork: ['assets/praxi-happy.png', 'assets/morningAwake2.png'],
+      artwork: ['assets/afternoonChill.png', 'assets/morningAwake2.png'],
       framing: 'face-closeup', priority: 'high',
       route: 'rhapsody'
     },
