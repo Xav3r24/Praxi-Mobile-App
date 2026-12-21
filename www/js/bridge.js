@@ -463,7 +463,9 @@
     clearDailyGoalsNewDay: () => store.ready().then(() => {
       const g = store.getGoals();
       g.newDay = false;
-      return store.saveGoals(g);
+      const saved = store.saveGoals(g);
+      pushWidgetData();
+      return saved;
     }),
     recordMoment: (payload) => store.ready().then(() =>
       store.recordMoment((payload && payload.type) || 'custom', (payload && payload.data) || {})
@@ -515,4 +517,12 @@
 
   window.praxiAPI = api;
   window.PraxiWidgetSync = { refresh: pushWidgetData };
+
+  // Populate widgets on a fresh install or after the app is reopened,
+  // not only after the next goal/Rhapsody edit. The native bridge is
+  // attached by MainActivity before the WebView loads this script.
+  store.ready().then(pushWidgetData).catch(function (error) {
+    console.warn('[bridge] initial widget sync failed', error);
+  });
+  window.addEventListener('load', pushWidgetData, { once: true });
 })();
