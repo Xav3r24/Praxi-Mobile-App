@@ -3005,10 +3005,8 @@
     <h2>Widget</h2>
 
     <p class="settings-muted">
-      Put Praxi on your home screen. Companion shows the message for
-      the current time of day (it follows the same reminder cadence as
-      Praxi's notifications); Daily shows today's goals progress and
-      your Rhapsody status.
+      Add any of Praxi's three independent home-screen cards: changing time-of-day
+      greetings, your Rhapsody reading streak, or the next goal you want to complete.
     </p>
 
     <label class="settings-toggle">
@@ -3024,9 +3022,9 @@
       <button
         type="button"
         class="widget-type-option active"
-        data-widget-type="companion"
+        data-widget-type="greetings"
       >
-        Companion
+        Greetings
       </button>
 
       <button
@@ -3035,6 +3033,14 @@
         data-widget-type="daily"
       >
         Daily
+      </button>
+
+      <button
+        type="button"
+        class="widget-type-option"
+        data-widget-type="streak"
+      >
+        Streak
       </button>
 
     </div>
@@ -3088,7 +3094,7 @@
       <div class="widget-preview-daily-head">
 
         <span class="widget-preview-daily-title">
-          DAILY
+          DAILY GOALS
         </span>
 
         <span
@@ -3103,14 +3109,14 @@
       <div class="widget-preview-daily-row">
 
         <span class="widget-preview-daily-key">
-          Daily goals
+          Next goal
         </span>
 
         <strong
           class="widget-preview-daily-value"
-          id="widget-preview-daily-goals"
+          id="widget-preview-daily-next"
         >
-          0 / 0 done
+          Add a goal to get started
         </strong>
 
       </div>
@@ -3118,18 +3124,36 @@
       <div class="widget-preview-daily-row">
 
         <span class="widget-preview-daily-key">
-          Rhapsody
+          Progress
         </span>
 
         <strong
           class="widget-preview-daily-value"
-          id="widget-preview-daily-rhapsody"
+          id="widget-preview-daily-goals"
         >
-          Not read yet
+          No daily goal yet
         </strong>
 
       </div>
 
+    </div>
+
+    <div
+      class="widget-preview widget-preview-daily hidden"
+      id="widgetPreviewStreak"
+    >
+      <div class="widget-preview-daily-head">
+        <span class="widget-preview-daily-title">RHAPSODY STREAK</span>
+        <span class="widget-preview-daily-date">🔥</span>
+      </div>
+      <div class="widget-preview-daily-row">
+        <span class="widget-preview-daily-key">Current streak</span>
+        <strong class="widget-preview-daily-value" id="widget-preview-streak-value">0 days</strong>
+      </div>
+      <div class="widget-preview-daily-row">
+        <span class="widget-preview-daily-key">Today</span>
+        <strong class="widget-preview-daily-value" id="widget-preview-streak-status">Not read yet</strong>
+      </div>
     </div>
 
     <p class="settings-tip">
