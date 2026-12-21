@@ -5355,6 +5355,19 @@ function fillPraxiSettings(
       settings.floatingCompanionEnabled ?? false;
   }
 
+  const deviceAwareness = settings.deviceAwareness || {};
+  const awarenessEnabled = getSettingsElement('deviceAwarenessEnabled');
+  const screenTimeEnabled = getSettingsElement('screenTimeEnabled');
+  const appUsageEnabled = getSettingsElement('appUsageEnabled');
+  const dailyLimit = getSettingsElement('dailyLimitMinutes');
+  const appLimit = getSettingsElement('appLimitMinutes');
+  if (awarenessEnabled) awarenessEnabled.checked = !!deviceAwareness.enabled;
+  if (screenTimeEnabled) screenTimeEnabled.checked = deviceAwareness.screenTimeEnabled !== false;
+  if (appUsageEnabled) appUsageEnabled.checked = deviceAwareness.appUsageEnabled !== false;
+  if (dailyLimit) dailyLimit.value = deviceAwareness.dailyLimitMinutes ?? 240;
+  if (appLimit) appLimit.value = deviceAwareness.appLimitMinutes ?? 60;
+  refreshUsageAccessStatus();
+
 
   getSettingsElement('petSize').value =
     settings.petSize;
@@ -5573,6 +5586,16 @@ settings.theme =
   settings.floatingCompanionEnabled =
     getSettingsElement('floatingCompanionEnabled')?.checked ?? false;
 
+  settings.deviceAwareness = {
+    enabled: getSettingsElement('deviceAwarenessEnabled')?.checked ?? false,
+    screenTimeEnabled: getSettingsElement('screenTimeEnabled')?.checked ?? true,
+    appUsageEnabled: getSettingsElement('appUsageEnabled')?.checked ?? true,
+    dailyLimitMinutes: Math.max(30, Math.min(1440,
+      Number(getSettingsElement('dailyLimitMinutes')?.value) || 240)),
+    appLimitMinutes: Math.max(10, Math.min(720,
+      Number(getSettingsElement('appLimitMinutes')?.value) || 60))
+  };
+
 
   settings.petSize =
     Number(
@@ -5773,9 +5796,18 @@ applyPraxiTheme(
 );
 
 
-// Push the new cadence to the phone's notification scheduler.
+// Push reminder and device-awareness settings to Android.
 const remindersScheduled =
   scheduleNativeReminders();
+try {
+  if (window.PraxiNative &&
+      typeof window.PraxiNative.setDeviceAwarenessSettings === 'function') {
+    window.PraxiNative.setDeviceAwarenessSettings(JSON.stringify(settings.deviceAwareness));
+  }
+} catch (usageError) {
+  console.warn('Could not update device awareness:', usageError);
+}
+refreshUsageAccessStatus();
 
 // The overlay is opt-in and Android controls its special permission.
 let overlayNeedsPermission = false;
@@ -5877,6 +5909,23 @@ async function pauseSettings(
   }
 }
 
+
+
+function refreshUsageAccessStatus() {
+  const status = document.getElementById('device-usage-access-status');
+  if (!status) return;
+  try {
+    const allowed = !!(window.PraxiNative &&
+      typeof window.PraxiNative.hasUsageAccess === 'function' &&
+      window.PraxiNative.hasUsageAccess());
+    status.textContent = allowed
+      ? 'Usage Access granted ✓ Praxi can check your on-device usage.'
+      : 'Usage Access is not granted yet. Tap the button above, find Praxi, and allow usage access.';
+    status.className = 'settings-tip ' + (allowed ? 'success' : 'warn');
+  } catch (e) {
+    status.textContent = 'Usage Access is available in Android Settings on supported devices.';
+  }
+}
 
 function initializePraxiSettings() {
 
@@ -6010,6 +6059,22 @@ function initializePraxiSettings() {
 
   }
 
+
+  const usageAccessButton = document.getElementById('device-usage-access-button');
+  if (usageAccessButton) {
+    usageAccessButton.addEventListener('click', () => {
+      try {
+        if (window.PraxiNative &&
+            typeof window.PraxiNative.requestUsageAccess === 'function') {
+          window.PraxiNative.requestUsageAccess();
+        }
+      } catch (e) { console.warn('Could not open Usage Access settings:', e); }
+    });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshUsageAccessStatus();
+  });
 
   loadPraxiSettings();
 }
