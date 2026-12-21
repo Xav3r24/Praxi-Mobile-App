@@ -486,6 +486,12 @@ public final class PraxiUsageMonitor {
         for (int x = 700; x <= 930; x += 38) {
             for (int y = 55; y <= 485; y += 38) canvas.drawCircle(x, y, 2.2f, paint);
         }
+        // The decorative dots above leave Paint with a deliberately low alpha.
+        // Restore a clean, fully opaque bitmap paint before drawing Praxi so the
+        // character never inherits the texture's transparency.
+        paint.setAlpha(255);
+        paint.setColor(Color.WHITE);
+        paint.setShader(null);
         drawContained(canvas, artwork, new Rect(625, 28, 930, 512), paint);
         paint.setShader(new android.graphics.LinearGradient(565, 0, 705, 0,
                 new int[] { Color.rgb(13, 17, 29), Color.TRANSPARENT },
