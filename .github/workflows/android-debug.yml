@@ -1,4 +1,5 @@
 name: Build Praxi Android APK
+# Includes native Android device-awareness and companion behavior.
 
 on:
   push:
