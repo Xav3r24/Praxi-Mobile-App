@@ -33,6 +33,7 @@ public class MainActivity extends BridgeActivity {
 
     /** Page to open when launched from a widget button (consumed by the web layer). */
     private String pendingRoute = null;
+    private String pendingEventId = null;
 
     @Override
     protected void onNewIntent(Intent intent) {
@@ -49,9 +50,9 @@ public class MainActivity extends BridgeActivity {
             return;
         }
         String route = intent.getStringExtra("praxi_route");
-        if (route != null && !route.isEmpty()) {
-            pendingRoute = route;
-        }
+        String eventId = intent.getStringExtra("praxi_event_id");
+        if (route != null && !route.isEmpty()) pendingRoute = route;
+        if (eventId != null && !eventId.isEmpty()) pendingEventId = eventId;
     }
 
     /**
@@ -59,7 +60,7 @@ public class MainActivity extends BridgeActivity {
      * the app was alive (widget button, notification tap).
      */
     private void deliverPendingRoute() {
-        if (pendingRoute == null) {
+        if (pendingRoute == null && pendingEventId == null) {
             return;
         }
         try {
@@ -274,6 +275,13 @@ public class MainActivity extends BridgeActivity {
             String route = pendingRoute;
             pendingRoute = null;
             return route;
+        }
+
+        @JavascriptInterface
+        public String getLaunchEventId() {
+            String eventId = pendingEventId;
+            pendingEventId = null;
+            return eventId;
         }
     }
 
