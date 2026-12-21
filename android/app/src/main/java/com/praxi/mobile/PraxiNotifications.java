@@ -126,6 +126,11 @@ public final class PraxiNotifications {
 
     /** Called when the user taps the notification's snooze action. */
     public static void requestSnooze(Context ctx, String type) {
+        NotificationManager manager =
+                (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) {
+            manager.cancel(requestCode(type));
+        }
         scheduleSnooze(ctx, type);
     }
 
