@@ -240,10 +240,13 @@ public class MainActivity extends BridgeActivity {
                 .putInt("companionY", Math.round(maxY * v / 100f))
                 .putInt("companionEyeSize", Math.max(50, Math.min(180, eyeSize)))
                 .apply();
-            Intent update = new Intent(MainActivity.this, FloatingCompanionService.class);
-            update.setAction("UPDATE_POSITION");
-            if (Build.VERSION.SDK_INT >= 26) startForegroundService(update);
-            else startService(update);
+            if (getSharedPreferences(PREFS, MODE_PRIVATE)
+                    .getBoolean("floatingCompanionEnabled", false)) {
+                Intent update = new Intent(MainActivity.this, FloatingCompanionService.class);
+                update.setAction("UPDATE_POSITION");
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(update);
+                else startService(update);
+            }
         }
 
         @JavascriptInterface
