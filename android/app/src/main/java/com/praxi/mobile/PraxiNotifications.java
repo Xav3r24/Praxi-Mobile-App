@@ -133,7 +133,7 @@ public final class PraxiNotifications {
 
         // Keep the schedule alive, but the next Rhapsody reminder is tomorrow.
         if (p.getBoolean("rem_enabled_" + TYPE_RHAPSODY, false)) {
-            long next = nextRhapsodyStart(System.currentTimeMillis() + 24L * 60L * 60L * 1000L,
+            long next = tomorrowRhapsodyStart(System.currentTimeMillis(),
                     p.getString("rem_rhapsody_start", "07:00"));
             p.edit().putLong("rem_next_" + TYPE_RHAPSODY, next).apply();
             setAlarm(ctx, TYPE_RHAPSODY, next);
@@ -438,7 +438,7 @@ public final class PraxiNotifications {
             long next;
             if (TYPE_RHAPSODY.equals(type)) {
                 next = hasReadRhapsodyToday(p)
-                        ? nextRhapsodyStart(now + 24L * 60L * 60L * 1000L, rhapsStart)
+                        ? tomorrowRhapsodyStart(now, rhapsStart)
                         : nextRhapsodyStart(now, rhapsStart);
             } else if (TYPE_GREETINGS.equals(type)) {
                 next = nextGreeting(now);
@@ -779,6 +779,18 @@ public final class PraxiNotifications {
         if (startMin < endMin) return nowMin >= startMin && nowMin < endMin;
         // Wraps midnight (e.g. 22:00 -> 07:00).
         return nowMin >= startMin || nowMin < endMin;
+    }
+
+    private static long tomorrowRhapsodyStart(long now, String start) {
+        int[] hm = parseTime(start, 7, 0);
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(now);
+        c.add(Calendar.DAY_OF_YEAR, 1);
+        c.set(Calendar.HOUR_OF_DAY, hm[0]);
+        c.set(Calendar.MINUTE, hm[1]);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
     }
 
     private static long nextRhapsodyStart(long now, String start) {
