@@ -127,11 +127,12 @@ public final class PraxiUsageMonitor {
         if (config.optBoolean("screenTimeEnabled", true)
                 && total >= totalLimit
                 && !day.equals(state.getString("totalNotifiedDay", ""))) {
-            post(context, 8101, "A little screen break?",
+            if (postWithCooldown(context, state, now, 8101, "A little screen break?",
                     "You've used your device for about " + formatMinutes(total)
                             + " today. Give your eyes and mind a short reset.",
-                    "screen-time");
-            state.edit().putString("totalNotifiedDay", day).apply();
+                    "screen-time")) {
+                state.edit().putString("totalNotifiedDay", day).apply();
+            }
         }
 
         if (config.optBoolean("appUsageEnabled", true)) {
@@ -151,11 +152,13 @@ public final class PraxiUsageMonitor {
                     ApplicationInfo info = pm.getApplicationInfo(packageName, 0);
                     label = String.valueOf(pm.getApplicationLabel(info));
                 } catch (Exception ignored) {}
-                post(context, 8200 + Math.abs(packageName.hashCode() % 1000),
+                boolean posted = postWithCooldown(context, state, now,
+                        8200 + Math.abs(packageName.hashCode() % 1000),
                         "A quick check-in", "You've spent about "
                                 + formatMinutes(item.getTotalTimeInForeground())
                                 + " in " + label + " today. Is this still where you want your time to go?",
                         "app-usage");
+                if (!posted) break;
                 state.edit().putBoolean(key, true)
                         .putInt("appAlertsCount_" + day, ++appAlertsToday).apply();
             }
@@ -192,11 +195,12 @@ public final class PraxiUsageMonitor {
         if (elapsed < limit) return;
         String key = "sessionNotifiedStart";
         if (state.getLong(key, 0L) == sessionStart) return;
-        post(context, 8102, "Time for a screen break?",
+        if (postWithCooldown(context, state, nowMillis, 8102, "Time for a screen break?",
                 "You've been using your screen for about " + formatMinutes(elapsed)
                         + ". Give your eyes and mind a short reset, then come back refreshed.",
-                "screen-break");
-        state.edit().putLong(key, sessionStart).apply();
+                "screen-break")) {
+            state.edit().putLong(key, sessionStart).apply();
+        }
     }
 
     private static void postDailyRecapIfDue(Context context, SharedPreferences state,
@@ -233,8 +237,10 @@ public final class PraxiUsageMonitor {
         String message = "A gentle look back at today. " + devotional + " " + goals
                 + " Device use: about " + formatMinutes(totalScreenTime)
                 + ". Rest well, and give tomorrow a fresh start. 💙";
-        post(context, 8301, "Your daily Praxi check-in", message, "daily-recap");
-        state.edit().putString("dailyRecapDay", day).apply();
+        if (postWithCooldown(context, state, nowMillis, 8301,
+                "Your daily Praxi check-in", message, "daily-recap")) {
+            state.edit().putString("dailyRecapDay", day).apply();
+        }
     }
 
     private static boolean isQuietHours(JSONObject config) {
@@ -307,6 +313,15 @@ public final class PraxiUsageMonitor {
                 manager.createNotificationChannel(channel);
             }
         }
+    }
+
+    private static boolean postWithCooldown(Context context, SharedPreferences state, long now,
+                                            int id, String title, String message, String route) {
+        long last = state.getLong("lastAwarenessNotificationAt", 0L);
+        if (now - last < 60L * 60L * 1000L) return false;
+        post(context, id, title, message, route);
+        state.edit().putLong("lastAwarenessNotificationAt", now).apply();
+        return true;
     }
 
     private static void post(Context context, int id, String title, String message, String route) {
