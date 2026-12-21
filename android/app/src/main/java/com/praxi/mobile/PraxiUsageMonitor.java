@@ -18,6 +18,7 @@ import androidx.core.app.NotificationCompat;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
@@ -102,9 +103,13 @@ public final class PraxiUsageMonitor {
         List<UsageStats> stats = manager.queryUsageStats(
                 UsageStatsManager.INTERVAL_DAILY, start.getTimeInMillis(), now);
         if (stats == null || stats.isEmpty()) return;
+        stats = new ArrayList<>(stats);
 
-        Collections.sort(stats, (left, right) -> Long.compare(
-                right.getTotalTimeInForeground(), left.getTotalTimeInForeground()));
+        Collections.sort(stats, (left, right) -> {
+            long leftTime = left == null ? 0L : left.getTotalTimeInForeground();
+            long rightTime = right == null ? 0L : right.getTotalTimeInForeground();
+            return Long.compare(rightTime, leftTime);
+        });
         long total = 0L;
         for (UsageStats item : stats) {
             if (item == null || context.getPackageName().equals(item.getPackageName())) continue;
