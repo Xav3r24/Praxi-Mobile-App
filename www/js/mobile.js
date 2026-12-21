@@ -452,7 +452,7 @@
   }
 
   function requestPinWidget(widgetType) {
-    var type = widgetType || 'companion';
+    var type = widgetType || 'greetings';
     try {
       if (
         window.PraxiNative &&
@@ -487,11 +487,11 @@
     try {
       if (window.PraxiNative && typeof window.PraxiNative.getWidgetType === 'function') {
         var t = window.PraxiNative.getWidgetType();
-        return (t === 'daily') ? 'daily' : 'companion';
+        return (t === 'daily' || t === 'streak') ? t : 'greetings';
       }
     } catch (e) { /* fall back to settings */ }
     var s = window.PraxiStore.getSettings ? window.PraxiStore.getSettings() : {};
-    return (s.widgetType === 'daily') ? 'daily' : 'companion';
+    return (s.widgetType === 'daily' || s.widgetType === 'streak') ? s.widgetType : 'greetings';
   }
 
   function applyWidgetTypeUI(type) {
@@ -499,40 +499,48 @@
     Array.prototype.forEach.call(buttons, function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-widget-type') === type);
     });
-    var companionPreview = document.getElementById('widgetPreview');
+    var greetingsPreview = document.getElementById('widgetPreview');
     var dailyPreview = document.getElementById('widgetPreviewDaily');
-    if (companionPreview) companionPreview.classList.toggle('hidden', type !== 'companion');
+    var streakPreview = document.getElementById('widgetPreviewStreak');
+    if (greetingsPreview) greetingsPreview.classList.toggle('hidden', type !== 'greetings');
     if (dailyPreview) dailyPreview.classList.toggle('hidden', type !== 'daily');
+    if (streakPreview) streakPreview.classList.toggle('hidden', type !== 'streak');
     if (type === 'daily') renderDailyWidgetPreview();
+    if (type === 'streak') renderStreakWidgetPreview();
   }
 
   // Live mirror of the Daily widget: goals progress + Rhapsody status.
   function renderDailyWidgetPreview() {
-    var goalsEl = document.getElementById('widget-preview-daily-goals');
-    var rhapsodyEl = document.getElementById('widget-preview-daily-rhapsody');
+    var nextEl = document.getElementById('widget-preview-daily-next');
+    var progressEl = document.getElementById('widget-preview-daily-goals');
     var dateEl = document.getElementById('widget-preview-daily-date');
-    if (!goalsEl && !rhapsodyEl && !dateEl) return;
+    if (!nextEl && !progressEl && !dateEl) return;
 
     window.PraxiStore.ready().then(function () {
       var goals = window.PraxiStore.ensureCurrentDay();
       var list = goals && goals.today && Array.isArray(goals.today.goals)
-        ? goals.today.goals
-        : [];
+        ? goals.today.goals : [];
       var done = list.filter(function (g) { return g && g.completed; }).length;
+      var next = list.find(function (g) { return g && !g.completed; });
+      if (nextEl) nextEl.textContent = list.length === 0
+        ? 'Add a goal to get started'
+        : (next ? next.title : 'All goals completed');
+      if (progressEl) progressEl.textContent = list.length === 0
+        ? 'No daily goal yet'
+        : done + ' of ' + list.length + ' completed';
+      if (dateEl) dateEl.textContent = formatShortDate(goals && goals.today ? goals.today.date : null);
+    });
+  }
 
-      if (goalsEl) goalsEl.textContent = done + ' / ' + list.length + ' done';
-
-      var rs = window.PraxiStore.getRhapsodyStatus();
-      var rText = (rs && rs.read) ? 'Read today ✓' : 'Not read yet';
-      if (rs && rs.streak > 0) rText += ' · ' + rs.streak + '-day streak';
-      if (rhapsodyEl) rhapsodyEl.textContent = rText;
-
-      if (dateEl) {
-        var today = goals && goals.today && goals.today.date
-          ? goals.today.date
-          : null;
-        dateEl.textContent = formatShortDate(today);
-      }
+  function renderStreakWidgetPreview() {
+    var valueEl = document.getElementById('widget-preview-streak-value');
+    var statusEl = document.getElementById('widget-preview-streak-status');
+    if (!valueEl && !statusEl) return;
+    window.PraxiStore.ready().then(function () {
+      var status = window.PraxiStore.getRhapsodyStatus();
+      var streak = Number(status && status.streak) || 0;
+      if (valueEl) valueEl.textContent = streak + (streak === 1 ? ' day' : ' days');
+      if (statusEl) statusEl.textContent = status && status.read ? 'Completed today ✓' : 'Not read yet';
     });
   }
 
@@ -569,14 +577,16 @@
       }
     });
 
-    // ---- widget type picker (Companion / Daily) ----
+    // ---- widget type picker (Greetings / Streak / Daily) ----
     var pickerType = getWidgetTypePref();
     applyWidgetTypeUI(pickerType);
 
     var typeButtons = document.querySelectorAll('.widget-type-option');
     Array.prototype.forEach.call(typeButtons, function (btn) {
       btn.addEventListener('click', function () {
-        var next = btn.getAttribute('data-widget-type') === 'daily' ? 'daily' : 'companion';
+        var selectedType = btn.getAttribute('data-widget-type');
+        var next = (selectedType === 'daily' || selectedType === 'streak')
+          ? selectedType : 'greetings';
         var prev = getWidgetTypePref();
         if (next === prev) return;
 
