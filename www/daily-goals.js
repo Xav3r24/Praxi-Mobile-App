@@ -416,6 +416,9 @@ function renderTodayGoals() {
     }
   );
 
+  // A completed goal gets the same local celebration sound as a Rhapsody milestone.
+  if (window.PraxiSound) window.PraxiSound.play('celebration');
+
   // Bring Praxi forward for every newly completed goal.
   if (window.PraxiNative &&
       typeof window.PraxiNative.showFloatingCompanion === 'function') {
