@@ -269,6 +269,19 @@ public class MainActivity extends BridgeActivity {
             PraxiNotifications.postTest(MainActivity.this, payload);
         }
 
+        /** Post a rich Android notification when a daily goal is completed. */
+        @JavascriptInterface
+        public void postDailyGoalCompletion(String title, int completed, int total, boolean allCompleted) {
+            PraxiNotifications.postDailyGoalCompletion(
+                    MainActivity.this, title, completed, total, allCompleted);
+        }
+
+        /** Return today's device usage totals for the home activity feed. */
+        @JavascriptInterface
+        public String getDeviceUsageSummary() {
+            return PraxiUsageMonitor.getUsageSummary(MainActivity.this);
+        }
+
         /** Celebrate a Rhapsody entry only after it has been saved successfully. */
         @JavascriptInterface
         public void postRhapsodyCompletion(int streak, String topic) {
