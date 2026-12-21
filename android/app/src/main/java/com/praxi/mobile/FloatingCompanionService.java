@@ -57,13 +57,15 @@ public class FloatingCompanionService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && "SUMMON".equals(intent.getAction())) {
-            showActiveCompanion("Hey! Need a moment?", "rhapsody");
+            showActiveCompanion("Hey! Need a moment?", "rhapsody", null);
         } else if (intent != null && "SHOW_SCHEDULED".equals(intent.getAction())) {
             String message = intent.getStringExtra("praxi_message");
             String route = intent.getStringExtra("praxi_route");
+            String artwork = intent.getStringExtra("praxi_artwork");
             showActiveCompanion(
                 message == null ? "I'm here. Ready when you are." : message,
-                route == null ? "home" : route
+                route == null ? "home" : route,
+                artwork
             );
         } else if (intent != null && "UPDATE_POSITION".equals(intent.getAction())) {
             if (companionView != null && params != null) {
@@ -188,6 +190,10 @@ public class FloatingCompanionService extends Service {
     }
 
     private void showActiveCompanion(String message, String route) {
+        showActiveCompanion(message, route, null);
+    }
+
+    private void showActiveCompanion(String message, String route, String artwork) {
         if (windowManager == null || !Settings.canDrawOverlays(this)) return;
         active = true;
         activeRoute = route == null ? "home" : route;
@@ -208,7 +214,9 @@ public class FloatingCompanionService extends Service {
 
         character = new ImageView(this);
         character.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        Bitmap art = loadCurrentCharacter();
+        Bitmap art = artwork == null || artwork.isEmpty()
+            ? loadCurrentCharacter()
+            : loadAsset(artwork);
         if (art != null) character.setImageBitmap(art);
         root.addView(character, new LinearLayout.LayoutParams(dp(190), dp(230)));
 
