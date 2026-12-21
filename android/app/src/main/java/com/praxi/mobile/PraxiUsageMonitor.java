@@ -98,7 +98,6 @@ public final class PraxiUsageMonitor {
 
     public static void check(Context context) {
         if (!hasUsageAccess(context) || !isEnabled(context)) return;
-        createChannel(context, "screen-time");
         JSONObject config = getConfig(context);
         if (isQuietHours(config)) return;
         long now = System.currentTimeMillis();
