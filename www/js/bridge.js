@@ -498,16 +498,41 @@
       const wasReadToday = !!store.getRhapsodyStatus().read;
       const result = store.markRhapsodyRead(topic, reflection);
       pushWidgetData();
-      if (!wasReadToday && result && result.read &&
-          window.PraxiNative &&
-          typeof window.PraxiNative.postRhapsodyCompletion === 'function') {
-        try {
-          window.PraxiNative.postRhapsodyCompletion(
-            Number(result.streak) || 1,
-            String(topic || '')
-          );
-        } catch (notificationError) {
-          console.warn('[bridge] Rhapsody completion notification failed', notificationError);
+      if (!wasReadToday && result && result.read) {
+        if (window.PraxiNative &&
+            typeof window.PraxiNative.postRhapsodyCompletion === 'function') {
+          try {
+            window.PraxiNative.postRhapsodyCompletion(
+              Number(result.streak) || 1,
+              String(topic || '')
+            );
+          } catch (notificationError) {
+            console.warn('[bridge] Rhapsody completion notification failed', notificationError);
+          }
+        }
+
+        // The floating companion celebrates the first completion only.
+        // Editing a reflection later must not replay the celebration.
+        if (window.PraxiNative &&
+            typeof window.PraxiNative.showFloatingCompanion === 'function') {
+          const library = store.getMessages() || {};
+          const pool = Array.isArray(library.rhapsodyCompleted)
+            ? library.rhapsodyCompleted : [];
+          const userName = (store.getSettings() && store.getSettings().userName) || 'Xavier';
+          const fallback = "Rhapsody completed. That's another day of consistency. 📖";
+          const message = String(pool.length
+            ? pool[Math.floor(Math.random() * pool.length)] : fallback
+          ).replace(/Xavier/g, userName);
+          try {
+            window.PraxiNative.showFloatingCompanion(
+              message,
+              'home',
+              'praxi-happy.png',
+              false
+            );
+          } catch (companionError) {
+            console.warn('[bridge] Rhapsody companion celebration failed', companionError);
+          }
         }
       }
       return result;
