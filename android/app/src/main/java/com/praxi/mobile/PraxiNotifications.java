@@ -196,31 +196,41 @@ public final class PraxiNotifications {
         if (manager != null) manager.notify(2601, builder.build());
     }
 
-    /** Post a rich notification for an individual goal or the full day's completion. */
+    /** Post a rich notification for an individual goal and, when appropriate, the daily total. */
     public static void postDailyGoalCompletion(Context ctx, String goalTitle,
                                                int completed, int total, boolean allCompleted) {
         ensureChannel(ctx, "celebration");
-        String headline = allCompleted ? "Daily goals completed!" : "Goal completed";
-        String detail = allCompleted
-                ? "You completed all " + Math.max(1, total) + " goals today. What a beautiful finish!"
-                : (goalTitle == null || goalTitle.trim().isEmpty()
-                    ? "One more step forward. Keep going!"
-                    : goalTitle.trim() + " is complete. One more step forward!");
         Bitmap artwork = decodeNotificationArtwork(ctx, R.drawable.praxi_excited);
-        Bitmap card = createNotificationCard(artwork,
-                allCompleted ? "All done today!" : "Nicely done!", detail);
+        String safeGoal = goalTitle == null || goalTitle.trim().isEmpty()
+                ? "Your daily goal" : goalTitle.trim();
 
+        // Every checked goal gets its own notification, including the final goal.
+        postGoalCard(ctx, 2602, "🎯 Goal completed",
+                safeGoal + " is complete. One more step forward!",
+                "Nicely done!", artwork);
+
+        // Completing the full list earns a second, distinct celebration.
+        if (allCompleted && total > 0) {
+            String detail = "You completed all " + total
+                    + " goals today. What a beautiful finish!";
+            postGoalCard(ctx, 2603, "🎉 Daily goals completed!",
+                    detail, "All done today!", artwork);
+        }
+    }
+
+    private static void postGoalCard(Context ctx, int notificationId, String headline,
+                                     String detail, String cardTitle, Bitmap artwork) {
+        Bitmap card = createNotificationCard(artwork, cardTitle, detail);
         Intent open = new Intent(ctx, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         open.putExtra("praxi_route", "daily-goals");
-        int notificationId = allCompleted ? 2603 : 2602;
         PendingIntent content = PendingIntent.getActivity(
                 ctx, notificationId, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, channelId(ctx, "celebration"))
                 .setSmallIcon(R.drawable.ic_praxi_notify)
                 .setLargeIcon(artwork)
-                .setContentTitle((allCompleted ? "🎉 " : "🎯 ") + headline)
+                .setContentTitle(headline)
                 .setContentText(detail)
                 .setStyle(new NotificationCompat.BigPictureStyle()
                         .bigPicture(card)
