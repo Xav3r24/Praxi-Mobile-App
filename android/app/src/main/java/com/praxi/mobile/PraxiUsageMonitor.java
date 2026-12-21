@@ -19,6 +19,7 @@ import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -102,14 +103,13 @@ public final class PraxiUsageMonitor {
                 UsageStatsManager.INTERVAL_DAILY, start.getTimeInMillis(), now);
         if (stats == null || stats.isEmpty()) return;
 
+        Collections.sort(stats, (left, right) -> Long.compare(
+                right.getTotalTimeInForeground(), left.getTotalTimeInForeground()));
         long total = 0L;
-        UsageStats mostUsed = null;
         for (UsageStats item : stats) {
             if (item == null || context.getPackageName().equals(item.getPackageName())) continue;
             long duration = item.getTotalTimeInForeground();
-            if (duration <= 0) continue;
-            total += duration;
-            if (mostUsed == null || duration > mostUsed.getTotalTimeInForeground()) mostUsed = item;
+            if (duration > 0) total += duration;
         }
 
         String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now));
