@@ -356,7 +356,13 @@ public class FloatingCompanionService extends Service {
         String nextGoal = "";
         try {
             org.json.JSONObject data = new org.json.JSONObject(snapshot);
-            rhapsodyRead = data.optBoolean("rhapsodyRead", false);
+            java.util.Calendar today = java.util.Calendar.getInstance();
+            String todayKey = String.format(java.util.Locale.US, "%04d-%02d-%02d",
+                    today.get(java.util.Calendar.YEAR),
+                    today.get(java.util.Calendar.MONTH) + 1,
+                    today.get(java.util.Calendar.DAY_OF_MONTH));
+            rhapsodyRead = data.optBoolean("rhapsodyRead", false)
+                    && todayKey.equals(data.optString("rhapsodyDate", ""));
             goalsDone = Math.max(0, data.optInt("goalsDone", 0));
             goalsTotal = Math.max(0, data.optInt("goalsTotal", 0));
             nextGoal = data.optString("nextGoalTitle", "").trim();
