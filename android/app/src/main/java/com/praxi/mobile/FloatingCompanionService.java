@@ -78,15 +78,18 @@ public class FloatingCompanionService extends Service {
         readCompanionSettings();
         if (intent != null && "SUMMON".equals(intent.getAction())) {
             showManualCompanion();
-        } else if (intent != null && "SHOW_SCHEDULED".equals(intent.getAction())) {
+        } else if (intent != null && ("SHOW_SCHEDULED".equals(intent.getAction())
+                || "SHOW_EVENT".equals(intent.getAction()))) {
             String message = intent.getStringExtra("praxi_message");
             String route = intent.getStringExtra("praxi_route");
             String artwork = intent.getStringExtra("praxi_artwork");
+            boolean showRhapsodyAction = intent.getBooleanExtra(
+                    "praxi_show_rhapsody_action", "rhapsody".equals(route));
             showActiveCompanion(
                 message == null ? "I'm here. Ready when you are." : message,
                 route == null ? "home" : route,
                 artwork,
-                "rhapsody".equals(route)
+                showRhapsodyAction
             );
         } else if (intent != null && "UPDATE_POSITION".equals(intent.getAction())) {
             if (companionView != null && params != null) {
