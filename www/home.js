@@ -5366,6 +5366,13 @@ function fillPraxiSettings(
   getSettingsElement('soundEnabled').checked =
     settings.soundEnabled;
 
+  const floatingCompanionToggle =
+    getSettingsElement('floatingCompanionEnabled');
+  if (floatingCompanionToggle) {
+    floatingCompanionToggle.checked =
+      settings.floatingCompanionEnabled ?? false;
+  }
+
 
   getSettingsElement('petSize').value =
     settings.petSize;
@@ -5584,6 +5591,9 @@ settings.theme =
       'soundEnabled'
     ).checked;
 
+  settings.floatingCompanionEnabled =
+    getSettingsElement('floatingCompanionEnabled')?.checked ?? false;
+
 
   settings.petSize =
     Number(
@@ -5797,6 +5807,29 @@ applyPraxiTheme(
 // Push the new cadence to the phone's notification scheduler.
 const remindersScheduled =
   scheduleNativeReminders();
+
+// The overlay is opt-in and Android controls its special permission.
+try {
+  if (window.PraxiNative &&
+      typeof window.PraxiNative.setFloatingCompanionEnabled === 'function') {
+    const enabled = !!settings.floatingCompanionEnabled;
+    const started = window.PraxiNative.setFloatingCompanionEnabled(enabled);
+    if (enabled && !started && status) {
+      status.textContent =
+        'Saved. Allow Praxi to display over other apps, then save again to start the companion.';
+      status.className = 'warn';
+    }
+    if (typeof window.PraxiNative.setFloatingCompanionPosition === 'function') {
+      window.PraxiNative.setFloatingCompanionPosition(
+        Number(settings.horizontalPosition ?? 80),
+        Number(settings.verticalPosition ?? 80),
+        Number(settings.dormantEyeSize ?? 90)
+      );
+    }
+  }
+} catch (overlayError) {
+  console.warn('Could not update floating companion:', overlayError);
+}
 
 
 if (status) {
