@@ -5359,11 +5359,13 @@ function fillPraxiSettings(
   const awarenessEnabled = getSettingsElement('deviceAwarenessEnabled');
   const screenTimeEnabled = getSettingsElement('screenTimeEnabled');
   const appUsageEnabled = getSettingsElement('appUsageEnabled');
+  const dailyRecapEnabled = getSettingsElement('dailyRecapEnabled');
   const dailyLimit = getSettingsElement('dailyLimitMinutes');
   const appLimit = getSettingsElement('appLimitMinutes');
   if (awarenessEnabled) awarenessEnabled.checked = !!deviceAwareness.enabled;
   if (screenTimeEnabled) screenTimeEnabled.checked = deviceAwareness.screenTimeEnabled !== false;
   if (appUsageEnabled) appUsageEnabled.checked = deviceAwareness.appUsageEnabled !== false;
+  if (dailyRecapEnabled) dailyRecapEnabled.checked = deviceAwareness.dailyRecapEnabled !== false;
   if (dailyLimit) dailyLimit.value = deviceAwareness.dailyLimitMinutes ?? 240;
   if (appLimit) appLimit.value = deviceAwareness.appLimitMinutes ?? 60;
   refreshUsageAccessStatus();
@@ -5590,6 +5592,7 @@ settings.theme =
     enabled: getSettingsElement('deviceAwarenessEnabled')?.checked ?? false,
     screenTimeEnabled: getSettingsElement('screenTimeEnabled')?.checked ?? true,
     appUsageEnabled: getSettingsElement('appUsageEnabled')?.checked ?? true,
+    dailyRecapEnabled: getSettingsElement('dailyRecapEnabled')?.checked ?? true,
     dailyLimitMinutes: Math.max(30, Math.min(1440,
       Number(getSettingsElement('dailyLimitMinutes')?.value) || 240)),
     appLimitMinutes: Math.max(10, Math.min(720,
