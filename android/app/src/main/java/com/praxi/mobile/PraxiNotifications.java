@@ -34,6 +34,7 @@ public final class PraxiNotifications {
     public static final String CHANNEL_ID = "praxi_reminders";
     public static final String EXTRA_TYPE = "praxi_reminder_type";
     public static final String EXTRA_SNOOZE = "praxi_reminder_snooze";
+    public static final String EXTRA_SNOOZE_REQUEST = "praxi_reminder_snooze_request";
     private static final long SNOOZE_DELAY_MS = 10 * 60 * 1000L;
 
     public static final String TYPE_BREAKS = "breaks";
@@ -118,6 +119,24 @@ public final class PraxiNotifications {
         return PendingIntent.getBroadcast(
                 ctx,
                 requestCode(type) + 500,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+    }
+
+    /** Called when the user taps the notification's snooze action. */
+    public static void requestSnooze(Context ctx, String type) {
+        scheduleSnooze(ctx, type);
+    }
+
+    private static PendingIntent snoozeRequestIntent(Context ctx, String type) {
+        Intent intent = new Intent(ctx, ReminderReceiver.class);
+        intent.setAction("com.praxi.mobile.REMINDER_SNOOZE_REQUEST");
+        intent.putExtra(EXTRA_TYPE, type);
+        intent.putExtra(EXTRA_SNOOZE_REQUEST, true);
+        return PendingIntent.getBroadcast(
+                ctx,
+                requestCode(type) + 600,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
@@ -304,7 +323,7 @@ public final class PraxiNotifications {
                         .addAction(new NotificationCompat.Action.Builder(
                                 R.drawable.ic_praxi_notify,
                                 "Snooze 10 min",
-                                snoozeIntent(ctx, type)
+                                snoozeRequestIntent(ctx, type)
                         ).build());
 
         NotificationManager nm =
