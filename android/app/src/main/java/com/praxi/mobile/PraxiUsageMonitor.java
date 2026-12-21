@@ -6,6 +6,14 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.app.usage.UsageEvents;
 import android.content.Context;
 import android.content.Intent;
@@ -25,6 +33,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 
 public final class PraxiUsageMonitor {
     private static final String PREFS = "praxi_device_awareness";
@@ -127,10 +136,14 @@ public final class PraxiUsageMonitor {
         if (config.optBoolean("screenTimeEnabled", true)
                 && total >= totalLimit
                 && !day.equals(state.getString("totalNotifiedDay", ""))) {
-            if (postWithCooldown(context, state, now, 8101, "A little screen break?",
-                    "You've used your device for about " + formatMinutes(total)
-                            + " today. Give your eyes and mind a short reset.",
-                    "screen-time")) {
+            String message = pick(
+                    "That's about " + formatMinutes(total) + " of screen time today. Let's give your eyes a little breathing room.",
+                    "Your screen-time is adding up: " + formatMinutes(total) + " so far. A short pause could do you good.",
+                    "We've had quite a bit of screen time today (" + formatMinutes(total) + "). Stretch, blink, and look into the distance for a moment.",
+                    "A gentle nudge from me: you've spent around " + formatMinutes(total) + " on your device today. Time for a little reset?"
+            );
+            if (postWithCooldown(context, state, now, 8101, "A little breathing room?",
+                    message, "screen-time", R.drawable.praxi_evening_concerned)) {
                 state.edit().putString("totalNotifiedDay", day).apply();
             }
         }
@@ -152,12 +165,16 @@ public final class PraxiUsageMonitor {
                     ApplicationInfo info = pm.getApplicationInfo(packageName, 0);
                     label = String.valueOf(pm.getApplicationLabel(info));
                 } catch (Exception ignored) {}
+                String appTime = formatMinutes(item.getTotalTimeInForeground());
+                String appMessage = pick(
+                        "You've spent about " + appTime + " in " + label + " today. Just checking: is this still how you want to spend your time?",
+                        label + " has had quite a bit of your attention today (" + appTime + "). Fancy a quick pause?",
+                        "A little time check: " + appTime + " in " + label + " so far today. Remember to make room for the things that matter offline, too."
+                );
                 boolean posted = postWithCooldown(context, state, now,
                         8200 + Math.abs(packageName.hashCode() % 1000),
-                        "A quick check-in", "You've spent about "
-                                + formatMinutes(item.getTotalTimeInForeground())
-                                + " in " + label + " today. Is this still where you want your time to go?",
-                        "app-usage");
+                        "A little time check", appMessage,
+                        "app-usage", R.drawable.praxi_afternoon_curious);
                 if (!posted) break;
                 state.edit().putBoolean(key, true)
                         .putInt("appAlertsCount_" + day, ++appAlertsToday).apply();
@@ -195,10 +212,14 @@ public final class PraxiUsageMonitor {
         if (elapsed < limit) return;
         String key = "sessionNotifiedStart";
         if (state.getLong(key, 0L) == sessionStart) return;
-        if (postWithCooldown(context, state, nowMillis, 8102, "Time for a screen break?",
-                "You've been using your screen for about " + formatMinutes(elapsed)
-                        + ". Give your eyes and mind a short reset, then come back refreshed.",
-                "screen-break")) {
+        String message = pick(
+                "That's been about " + formatMinutes(elapsed) + " without a proper screen break. Let's rest your eyes for a moment.",
+                "Your screen has had your attention for " + formatMinutes(elapsed) + ". Look away, stretch your shoulders, and take a slow breath.",
+                "Tiny pause? It's been around " + formatMinutes(elapsed) + " since this screen session began. Your eyes deserve a breather.",
+                "We've been focused on the screen for " + formatMinutes(elapsed) + ". Let's give your eyes and mind a little rest."
+        );
+        if (postWithCooldown(context, state, nowMillis, 8102, "Your eyes need a breather",
+                message, "screen-break", R.drawable.praxi_evening_tired)) {
             state.edit().putLong(key, sessionStart).apply();
         }
     }
@@ -238,7 +259,8 @@ public final class PraxiUsageMonitor {
                 + " Device use: about " + formatMinutes(totalScreenTime)
                 + ". Rest well, and give tomorrow a fresh start. 💙";
         if (postWithCooldown(context, state, nowMillis, 8301,
-                "Your daily Praxi check-in", message, "daily-recap")) {
+                "A little look back at today", message, "daily-recap",
+                R.drawable.praxi_night_calm)) {
             state.edit().putString("dailyRecapDay", day).apply();
         }
     }
@@ -309,32 +331,127 @@ public final class PraxiUsageMonitor {
             if (manager != null) {
                 NotificationChannel channel = new NotificationChannel(
                         CHANNEL, "Praxi device awareness", NotificationManager.IMPORTANCE_DEFAULT);
-                channel.setDescription("Gentle reminders based on your device usage.");
+                channel.setDescription("Personal, visual check-ins based on your device usage.");
+                channel.enableVibration(true);
                 manager.createNotificationChannel(channel);
             }
         }
     }
 
+    private static String pick(String... options) {
+        return options[new Random().nextInt(options.length)];
+    }
+
     private static boolean postWithCooldown(Context context, SharedPreferences state, long now,
-                                            int id, String title, String message, String route) {
+                                            int id, String title, String message, String route,
+                                            int artworkResource) {
         long last = state.getLong("lastAwarenessNotificationAt", 0L);
         if (now - last < 60L * 60L * 1000L) return false;
-        post(context, id, title, message, route);
+        post(context, id, title, message, route, artworkResource);
         state.edit().putLong("lastAwarenessNotificationAt", now).apply();
         return true;
     }
 
-    private static void post(Context context, int id, String title, String message, String route) {
+    private static Bitmap decodeArtwork(Context context, int resourceId) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeResource(context.getResources(), resourceId, bounds);
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        int largest = Math.max(bounds.outWidth, bounds.outHeight);
+        int sample = 1;
+        while (largest / (sample * 2) >= 512) sample *= 2;
+        options.inSampleSize = sample;
+        options.inPreferredConfig = Bitmap.Config.RGB_565;
+        return BitmapFactory.decodeResource(context.getResources(), resourceId, options);
+    }
+
+    private static void drawContained(Canvas canvas, Bitmap image, Rect area, Paint paint) {
+        if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) return;
+        float scale = Math.min(area.width() / (float) image.getWidth(),
+                area.height() / (float) image.getHeight());
+        int width = Math.max(1, Math.round(image.getWidth() * scale));
+        int height = Math.max(1, Math.round(image.getHeight() * scale));
+        int left = area.left + (area.width() - width) / 2;
+        int top = area.top + (area.height() - height) / 2;
+        canvas.drawBitmap(image, new Rect(0, 0, image.getWidth(), image.getHeight()),
+                new Rect(left, top, left + width, top + height), paint);
+    }
+
+    private static Bitmap createAwarenessCard(Bitmap artwork, String title, String message) {
+        final int width = 960, height = 540;
+        Bitmap card = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(card);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.rgb(17, 24, 39));
+        canvas.drawRoundRect(new RectF(0, 0, width, height), 36, 36, paint);
+        paint.setColor(Color.rgb(82, 115, 232));
+        canvas.drawRoundRect(new RectF(0, 0, 18, height), 9, 9, paint);
+        paint.setColor(Color.argb(25, 130, 158, 255));
+        canvas.drawCircle(800, 270, 220, paint);
+        paint.setColor(Color.argb(18, 157, 184, 255));
+        canvas.drawCircle(820, 270, 155, paint);
+        paint.setColor(Color.argb(34, 157, 184, 255));
+        for (int x = 700; x <= 930; x += 38) {
+            for (int y = 55; y <= 485; y += 38) canvas.drawCircle(x, y, 2.2f, paint);
+        }
+        drawContained(canvas, artwork, new Rect(625, 28, 930, 512), paint);
+        paint.setShader(new android.graphics.LinearGradient(565, 0, 700, 0,
+                new int[] { Color.rgb(17, 24, 39), Color.TRANSPARENT },
+                null, android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(565, 0, 705, height, paint);
+        paint.setShader(null);
+
+        paint.setColor(Color.rgb(157, 184, 255));
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        paint.setTextSize(28);
+        canvas.drawText("PRAXI  /  DEVICE CHECK-IN", 58, 92, paint);
+        paint.setColor(Color.WHITE);
+        paint.setTextSize(46);
+        String heading = title == null ? "A little check-in" : title;
+        while (heading.length() > 8 && paint.measureText(heading) > 500) {
+            heading = heading.substring(0, heading.length() - 1);
+        }
+        canvas.drawText(heading, 58, 190, paint);
+
+        paint.setColor(Color.rgb(226, 232, 244));
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        paint.setTextSize(32);
+        int y = 270, offset = 0;
+        while (offset < message.length() && y < 455) {
+            int count = paint.breakText(message, offset, message.length(), true, 490, null);
+            if (count <= 0) break;
+            int end = offset + count;
+            if (end < message.length()) {
+                int space = message.lastIndexOf(' ', end);
+                if (space > offset) end = space;
+            }
+            canvas.drawText(message.substring(offset, end).trim(), 58, y, paint);
+            offset = end;
+            while (offset < message.length() && message.charAt(offset) == ' ') offset++;
+            y += 48;
+        }
+        return card;
+    }
+
+    private static void post(Context context, int id, String title, String message,
+                             String route, int artworkResource) {
         Intent open = new Intent(context, MainActivity.class);
         open.putExtra("praxi_route", "home");
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent tap = PendingIntent.getActivity(context, id, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        Bitmap artwork = decodeArtwork(context, artworkResource);
+        Bitmap card = createAwarenessCard(artwork, title, message);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_praxi_notify)
+                .setLargeIcon(artwork)
                 .setContentTitle(title)
                 .setContentText(message)
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(message))
+                .setStyle(new NotificationCompat.BigPictureStyle()
+                        .bigPicture(card)
+                        .bigLargeIcon((Bitmap) null)
+                        .setSummaryText(message))
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
