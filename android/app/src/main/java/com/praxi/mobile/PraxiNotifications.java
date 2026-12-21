@@ -253,7 +253,7 @@ public final class PraxiNotifications {
 
         paint.setColor(Color.rgb(235, 239, 249));
         paint.setTextSize(38);
-        canvas.drawText(streak + (streak == 1 ? " day streak" : " day streak"), 64, 282, paint);
+        canvas.drawText(streak + "-day streak", 64, 282, paint);
 
         paint.setColor(Color.rgb(190, 201, 226));
         paint.setTextSize(26);
