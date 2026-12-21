@@ -208,6 +208,12 @@ public class MainActivity extends BridgeActivity {
             PraxiNotifications.postTest(MainActivity.this, payload);
         }
 
+        /** Celebrate a Rhapsody entry only after it has been saved successfully. */
+        @JavascriptInterface
+        public void postRhapsodyCompletion(int streak, String topic) {
+            PraxiNotifications.postRhapsodyCompletion(MainActivity.this, streak, topic);
+        }
+
         @JavascriptInterface
         public boolean canDrawOverlays() {
             return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(MainActivity.this);
