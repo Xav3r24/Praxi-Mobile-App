@@ -126,6 +126,7 @@ public class MainActivity extends BridgeActivity {
                     .apply();
             PraxiWidgetProvider.refreshAll(MainActivity.this);
             PraxiGoalsWidgetProvider.refreshAll(MainActivity.this);
+            PraxiStreakWidgetProvider.refreshAll(MainActivity.this);
         }
 
         @JavascriptInterface
