@@ -4,6 +4,8 @@ import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -302,6 +304,49 @@ public final class PraxiNotifications {
         show(ctx, type, title, text, route);
     }
 
+    /**
+     * Select the native artwork for a reminder. These resource choices mirror
+     * the event IDs and artwork families in www/js/personality.js.
+     */
+    private static int notificationArtwork(String type) {
+        if (TYPE_RHAPSODY.equals(type)) {
+            return R.drawable.praxi_morning_awake2;
+        }
+        if (TYPE_BREAKS.equals(type)) {
+            return R.drawable.praxi_afternoon_chill;
+        }
+        if (TYPE_WORK.equals(type)) {
+            return R.drawable.praxi_afternoon_focused;
+        }
+
+        String period = periodKey(Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+        switch (period) {
+            case "lateNight":
+                return R.drawable.praxi_deep_sleep;
+            case "morning":
+                return R.drawable.praxi_morning_awake;
+            case "afternoon":
+                return R.drawable.praxi_afternoon_curious;
+            case "evening":
+                return R.drawable.praxi_evening_reflective;
+            default:
+                return R.drawable.praxi_night_calm;
+        }
+    }
+
+    /** Decode artwork at a modest size for notification memory efficiency. */
+    private static Bitmap decodeNotificationArtwork(Context ctx, int resourceId) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeResource(ctx.getResources(), resourceId, bounds);
+
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = Math.max(1,
+                Math.max(bounds.outWidth, bounds.outHeight) / 512);
+        options.inPreferredConfig = Bitmap.Config.RGB_565;
+        return BitmapFactory.decodeResource(ctx.getResources(), resourceId, options);
+    }
+
     private static void show(Context ctx, String type, String title, String text, String route) {
         ensureChannel(ctx);
 
@@ -316,12 +361,19 @@ public final class PraxiNotifications {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
+        Bitmap artwork = decodeNotificationArtwork(
+                ctx, notificationArtwork(type));
+
         NotificationCompat.Builder builder =
                 new NotificationCompat.Builder(ctx, CHANNEL_ID)
                         .setSmallIcon(R.drawable.ic_praxi_notify)
+                        .setLargeIcon(artwork)
                         .setContentTitle(title)
                         .setContentText(text)
-                        .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                        .setStyle(new NotificationCompat.BigPictureStyle()
+                                .bigPicture(artwork)
+                                .bigLargeIcon((Bitmap) null)
+                                .setSummaryText(text))
                         .setAutoCancel(true)
                         .setContentIntent(content)
                         .setPriority(NotificationCompat.PRIORITY_DEFAULT)
