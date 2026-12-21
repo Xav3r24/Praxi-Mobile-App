@@ -309,6 +309,29 @@ public final class PraxiNotifications {
         }
 
         show(ctx, type, title, text, route);
+        summonFloatingCompanion(ctx, text, route);
+    }
+
+    /**
+     * When the user has opted in, scheduled reminders bring the full
+     * companion directly onto the screen. The service is already running
+     * in the foreground while this preference is enabled.
+     */
+    private static void summonFloatingCompanion(Context ctx, String message, String route) {
+        SharedPreferences p = ctx.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE);
+        if (!p.getBoolean("floatingCompanionEnabled", false)) return;
+        if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(ctx)) return;
+        try {
+            Intent summon = new Intent(ctx, FloatingCompanionService.class);
+            summon.setAction("SHOW_SCHEDULED");
+            summon.putExtra("praxi_message", message);
+            summon.putExtra("praxi_route", route);
+            ctx.startService(summon);
+        } catch (IllegalStateException ignored) {
+            // The OS may have stopped the opted-in service; the notification remains available.
+        } catch (SecurityException ignored) {
+            // Overlay permission can be revoked independently in Android Settings.
+        }
     }
 
     /**
