@@ -471,11 +471,14 @@ public class FloatingCompanionService extends Service {
             notYetButton.setTextSize(11);
             notYetButton.setAllCaps(false);
             notYetButton.setOnClickListener(v -> showNotYetResponse());
-            LinearLayout.LayoutParams buttonParams =
+            LinearLayout.LayoutParams readParams =
                 new LinearLayout.LayoutParams(0, dp(42), 1f);
-            buttonParams.setMargins(dp(2), 0, dp(2), 0);
-            actionRow.addView(readButton, buttonParams);
-            actionRow.addView(notYetButton, buttonParams);
+            readParams.setMargins(dp(2), 0, dp(2), 0);
+            LinearLayout.LayoutParams notYetParams =
+                new LinearLayout.LayoutParams(0, dp(42), 1f);
+            notYetParams.setMargins(dp(2), 0, dp(2), 0);
+            actionRow.addView(readButton, readParams);
+            actionRow.addView(notYetButton, notYetParams);
             LinearLayout.LayoutParams actionParams =
                 new LinearLayout.LayoutParams(bubbleWidth, dp(46));
             actionParams.topMargin = dp(4);
