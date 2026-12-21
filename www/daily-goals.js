@@ -415,6 +415,39 @@ function renderTodayGoals() {
         completed === total
     }
   );
+
+  // Bring Praxi forward for every newly completed goal.
+  if (window.PraxiNative &&
+      typeof window.PraxiNative.showFloatingCompanion === 'function') {
+    const library = window.PraxiStore && window.PraxiStore.getMessages
+      ? window.PraxiStore.getMessages() : {};
+    const goalsMessages = library.dailyGoals || {};
+    const pool = completed === total && total > 0
+      ? (goalsMessages.allCompleted || [])
+      : (goalsMessages.goalCompleted || []);
+    const fallback = completed === total && total > 0
+      ? "Every goal is complete. That's a beautiful finish! 🎉"
+      : "Good work. One more goal completed: {goal}. 🎯";
+    const template = Array.isArray(pool) && pool.length
+      ? pool[Math.floor(Math.random() * pool.length)] : fallback;
+    const userName = window.PraxiStore && window.PraxiStore.getSettings
+      ? (window.PraxiStore.getSettings().userName || 'Xavier') : 'Xavier';
+    const message = String(template)
+      .replace(/\{goal\}/g, goal.title)
+      .replace(/\{done\}/g, String(completed))
+      .replace(/\{total\}/g, String(total))
+      .replace(/Xavier/g, userName);
+    try {
+      window.PraxiNative.showFloatingCompanion(
+        message,
+        'daily-goals',
+        'praxi-happy.png',
+        false
+      );
+    } catch (companionError) {
+      console.warn('[daily goals] Companion celebration failed', companionError);
+    }
+  }
 }
   }
 );
