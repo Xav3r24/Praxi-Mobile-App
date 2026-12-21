@@ -4,6 +4,6 @@
     <string name="title_activity_main">Praxi</string>
     <string name="package_name">com.praxi.mobile</string>
     <string name="custom_url_scheme">com.praxi.mobile</string>
-    <string name="widget_description">Praxi shows the message for the current time of day.</string>
-    <string name="widget_goals_description">Praxi Daily shows your goals progress and Rhapsody status.</string>
+    <string name="widget_description">Praxi Greetings shows a changing time-of-day message.</string>
+    <string name="widget_goals_description">Praxi Daily shows your next goal and today's progress.</string>
 </resources>
