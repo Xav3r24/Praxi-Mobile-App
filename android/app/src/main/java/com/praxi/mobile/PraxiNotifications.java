@@ -133,7 +133,7 @@ public final class PraxiNotifications {
 
         // Keep the schedule alive, but the next Rhapsody reminder is tomorrow.
         if (p.getBoolean("rem_enabled_" + TYPE_RHAPSODY, false)) {
-            long next = nextRhapsodyStart(System.currentTimeMillis(),
+            long next = nextRhapsodyStart(System.currentTimeMillis() + 24L * 60L * 60L * 1000L,
                     p.getString("rem_rhapsody_start", "07:00"));
             p.edit().putLong("rem_next_" + TYPE_RHAPSODY, next).apply();
             setAlarm(ctx, TYPE_RHAPSODY, next);
@@ -438,7 +438,7 @@ public final class PraxiNotifications {
             long next;
             if (TYPE_RHAPSODY.equals(type)) {
                 next = hasReadRhapsodyToday(p)
-                        ? nextRhapsodyStart(now, rhapsStart)
+                        ? nextRhapsodyStart(now + 24L * 60L * 60L * 1000L, rhapsStart)
                         : nextRhapsodyStart(now, rhapsStart);
             } else if (TYPE_GREETINGS.equals(type)) {
                 next = nextGreeting(now);
