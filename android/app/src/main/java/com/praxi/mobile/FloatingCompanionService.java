@@ -184,13 +184,25 @@ public class FloatingCompanionService extends Service {
         params = newParams(dp(210), dp(290));
         params.x = startX > 0 ? startX : params.x;
         params.y = startY > 0 ? startY : params.y;
-        root.setOnClickListener(v -> exitToEyes());
+        root.setOnClickListener(v -> openRhapsodyFromCompanion());
         TranslateAnimation bob = new TranslateAnimation(0, 0, 0, dp(-5));
         bob.setDuration(1300);
         bob.setRepeatMode(Animation.REVERSE);
         bob.setRepeatCount(Animation.INFINITE);
         root.startAnimation(bob);
         try { windowManager.addView(companionView, params); } catch (Exception ignored) { stopSelf(); }
+    }
+
+    private void openRhapsodyFromCompanion() {
+        exitToEyes();
+        try {
+            Intent open = new Intent(this, MainActivity.class);
+            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            open.putExtra("praxi_route", "rhapsody");
+            startActivity(open);
+        } catch (Exception ignored) {}
     }
 
     private Bitmap loadCurrentCharacter() {
