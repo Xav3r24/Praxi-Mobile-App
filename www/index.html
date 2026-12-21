@@ -2639,6 +2639,48 @@
     </p>
   </div>
 
+  <div class="settings-card">
+    <h2>Device awareness</h2>
+    <p class="settings-muted">
+      Let Praxi use Android's on-device usage statistics to notice long screen-time days
+      and apps taking up a lot of your time. Usage data stays on this device.
+    </p>
+    <label class="settings-toggle">
+      <input id="settings-deviceAwarenessEnabled" type="checkbox">
+      Enable device awareness
+    </label>
+    <div class="settings-grid">
+      <label class="settings-toggle">
+        <input id="settings-screenTimeEnabled" type="checkbox" checked>
+        Screen-time reminders
+      </label>
+      <label class="settings-toggle">
+        <input id="settings-appUsageEnabled" type="checkbox" checked>
+        App-usage reminders
+      </label>
+      <div>
+        <label for="settings-dailyLimitMinutes">Daily screen-time limit (minutes)</label>
+        <input id="settings-dailyLimitMinutes" class="settings-input" type="number" min="30" max="1440" step="15" value="240">
+      </div>
+      <div>
+        <label for="settings-appLimitMinutes">Per-app reminder threshold (minutes)</label>
+        <input id="settings-appLimitMinutes" class="settings-input" type="number" min="10" max="720" step="10" value="60">
+      </div>
+    </div>
+    <div class="settings-actions">
+      <button id="device-usage-access-button" class="settings-secondary" type="button">
+        Grant Android Usage Access
+      </button>
+    </div>
+    <p id="device-usage-access-status" class="settings-tip">
+      Android permission is required before Praxi can read usage statistics.
+    </p>
+    <p class="settings-tip">
+      Praxi checks periodically, not continuously. Android may delay background checks.
+      You can turn this off at any time or exclude apps in a future settings update.
+    </p>
+  </div>
+
   <!-- Interface -->
   <div class="settings-card">
   <h2>Interface</h2>
