@@ -534,6 +534,12 @@ public class FloatingCompanionService extends Service {
         Bitmap sad = loadAsset("praxi-sad.png");
         if (sad != null) character.setImageBitmap(sad);
         if (rhapsodyActions != null) rhapsodyActions.setVisibility(View.GONE);
+        applyActiveSizeIfNeeded();
+        try {
+            if (windowManager != null && companionView != null && params != null) {
+                windowManager.updateViewLayout(companionView, params);
+            }
+        } catch (Exception ignored) {}
 
         android.content.SharedPreferences soundPrefs =
             getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
