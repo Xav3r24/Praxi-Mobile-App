@@ -1568,3 +1568,147 @@ body.reader-open {
 #page-new-note .new-note-page[data-note-theme="lavender"] .new-note-tag-input { color:#352d4c; background:#e3def1; border-color:#b5a9d2; }
 #page-new-note .new-note-page[data-note-theme="lavender"] .new-note-tag-remove { background:rgba(53,45,76,.12); }
 #page-new-note .new-note-page[data-note-theme="lavender"] .new-note-tag-input::placeholder { color:#82789d; }
+
+
+/* Expandable recent activity cards, including the richer daily screen-time view. */
+.activity-panel .activity-expandable {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--border, rgba(255,255,255,.09));
+  border-radius: 15px;
+  background: var(--surface, rgba(255,255,255,.025));
+}
+.activity-panel .activity-summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 13px 14px;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.activity-panel .activity-summary::-webkit-details-marker { display: none; }
+.activity-panel .activity-summary::marker { content: ""; }
+.activity-panel .activity-summary:active { background: rgba(255,255,255,.035); }
+.activity-panel .activity-summary .activity-icon { flex: 0 0 34px; }
+.activity-panel .activity-summary .activity-content { flex: 1; min-width: 0; }
+.activity-panel .activity-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+.activity-panel .activity-meta time {
+  font-size: 10px;
+  color: var(--text-muted, #9299a8);
+  white-space: nowrap;
+}
+.activity-panel .activity-expand-cue {
+  color: var(--text-muted, #9299a8);
+  font-size: 17px;
+  line-height: 1;
+  transition: transform .2s ease, color .2s ease;
+}
+.activity-panel .activity-expandable[open] .activity-expand-cue {
+  transform: rotate(180deg);
+  color: var(--accent, #7894ff);
+}
+.activity-panel .activity-expanded {
+  padding: 0 15px 15px 59px;
+  animation: activityReveal .22s ease both;
+}
+.activity-panel .activity-expanded-heading {
+  margin: 0 0 10px;
+  color: var(--text-primary, #f2f4fa);
+  font-size: 12px;
+  font-weight: 750;
+}
+.activity-panel .activity-expanded p {
+  margin: 0 0 8px;
+  color: var(--text-secondary, #b6bdcc);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.activity-panel .activity-expanded-meta {
+  color: var(--text-muted, #9299a8);
+  font-size: 10px;
+  text-transform: capitalize;
+}
+.activity-panel .screen-time-app { margin: 0 0 11px; }
+.activity-panel .screen-time-app-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 6px;
+}
+.activity-panel .screen-time-app-heading strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary, #c9cfdb);
+  font-size: 11px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.activity-panel .screen-time-app-heading > span:last-child {
+  color: var(--text-primary, #f2f4fa);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.activity-panel .screen-time-rank {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  background: rgba(82,115,232,.16);
+  color: var(--accent, #8ea5ff);
+  font-size: 10px;
+  font-weight: 800;
+}
+.activity-panel .screen-time-app-track {
+  height: 5px;
+  margin-left: 27px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(140,150,175,.15);
+}
+.activity-panel .screen-time-app-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5273e8, #8b9fff);
+}
+.activity-panel .screen-time-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid var(--border, rgba(255,255,255,.1));
+  color: var(--text-secondary, #b6bdcc);
+  font-size: 11px;
+}
+.activity-panel .screen-time-total strong {
+  color: var(--text-primary, #f2f4fa);
+  font-size: 13px;
+}
+.activity-panel .activity-expanded-empty {
+  color: var(--text-muted, #9299a8);
+  font-size: 11px;
+  line-height: 1.5;
+}
+@keyframes activityReveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-panel .activity-expand-cue { transition: none; }
+  .activity-panel .activity-expanded { animation: none; }
+}
