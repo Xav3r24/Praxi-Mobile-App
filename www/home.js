@@ -1411,6 +1411,7 @@ if (rhapsodyCompletionSubmit) {
         hideRhapsodyCompletionPopup();
 
         await updateRhapsodyPageStatus();
+        await loadDashboardStats();
 
         showRhapsodyStreakCelebration(
           result?.streak
