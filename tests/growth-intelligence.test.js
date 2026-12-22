@@ -72,3 +72,60 @@ test('missing or malformed stores return a safe empty assessment', () => {
   assert.equal(report.summary.recordedActiveDays, 0);
   assert.equal(report.baseline, 'building-from-existing-records');
 });
+
+test('growth signals identify a returning user only from a recorded gap', () => {
+  const store = makeStore({
+    goals: {
+      today: { date: '2026-12-22', goals: [{ completed: true }] },
+      history: [
+        { date: '2026-12-01', goals: [{ completed: true }] },
+        { date: '2026-12-22', goals: [{ completed: true }] }
+      ]
+    }
+  });
+  const signals = growth.buildGrowthSignals(store, new Date(2026, 11, 22, 12));
+  const returned = signals.observations.find(item => item.type === 'return-after-gap');
+  assert.ok(returned);
+  assert.equal(returned.gapDays, 21);
+  assert.equal(signals.history.daysSinceLastActivity, 0);
+});
+
+test('growth signals count distinct active days, not duplicated event sources', () => {
+  const store = makeStore({
+    goals: {
+      today: { date: '2026-12-22', goals: [{ completed: true }] },
+      history: [
+        { date: '2026-12-20', goals: [{ completed: true }] },
+        { date: '2026-12-21', goals: [{ completed: true }] }
+      ]
+    },
+    rhapsody: { history: [{ date: '2026-12-20', topic: 'Hope' }] },
+    moments: [
+      { timestamp: '2026-12-20T09:00:00.000Z', type: 'goal.completed' },
+      { timestamp: '2026-12-22T10:00:00.000Z', type: 'confession.declared' }
+    ]
+  });
+  const signals = growth.buildGrowthSignals(store, new Date(2026, 11, 22, 12));
+  assert.equal(signals.recent.sevenDayActiveDays, 3);
+  assert.equal(signals.history.totalDistinctActiveDays, 3);
+});
+
+test('growth signals withhold patterns when no meaningful activity is recorded', () => {
+  const signals = growth.buildGrowthSignals(makeStore(), new Date(2026, 11, 22, 12));
+  assert.equal(signals.baseline, 'building-from-existing-records');
+  assert.equal(signals.history.lastRecordedActivity, null);
+  assert.equal(signals.observations[0].type, 'insufficient-history');
+});
+
+test('growth signals do not treat reminders delivered or unknown events as engagement', () => {
+  const store = makeStore({
+    moments: [
+      { timestamp: '2026-12-22T08:00:00.000Z', type: 'reminder.delivered' },
+      { timestamp: '2026-12-22T08:05:00.000Z', type: 'notification.shown' },
+      { timestamp: '2026-12-22T08:10:00.000Z', type: 'unknown.event' }
+    ]
+  });
+  const signals = growth.buildGrowthSignals(store, new Date(2026, 11, 22, 12));
+  assert.equal(signals.history.totalDistinctActiveDays, 0);
+  assert.equal(signals.baseline, 'building-from-existing-records');
+});
