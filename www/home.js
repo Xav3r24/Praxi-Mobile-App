@@ -6562,6 +6562,48 @@ if (weeklyGoalDays || weeklyRhapsodyDays || weeklyInsight) {
   }
 }
 
+// Show a seven-day device-usage rhythm when Android Usage Access is available.
+// This reads a transient on-device summary; Praxi does not upload or persist it.
+const deviceToday = document.getElementById('device-usage-today');
+const deviceAverage = document.getElementById('device-usage-average');
+const deviceInsight = document.getElementById('device-rhythm-insight');
+if (deviceToday || deviceAverage || deviceInsight) {
+  try {
+    const native = window.PraxiNative;
+    const usage = native && typeof native.getDeviceUsageSummary === 'function'
+      ? JSON.parse(native.getDeviceUsageSummary() || '{}')
+      : { available: false };
+    if (usage.available) {
+      const formatUsage = (minutes) => {
+        const value = Math.max(0, Number(minutes) || 0);
+        const hours = Math.floor(value / 60);
+        const mins = value % 60;
+        return hours > 0 ? hours + 'h ' + mins + 'm' : mins + ' min';
+      };
+      if (deviceToday) deviceToday.textContent = formatUsage(usage.totalMinutes);
+      if (deviceAverage) {
+        deviceAverage.textContent = Number(usage.weeklyAverageMinutes) > 0
+          ? formatUsage(usage.weeklyAverageMinutes) : 'Building a baseline';
+      }
+      if (deviceInsight) {
+        const apps = Array.isArray(usage.topApps) ? usage.topApps.slice(0, 3) : [];
+        const appNames = apps.map((app) => app && app.name).filter(Boolean);
+        deviceInsight.textContent = appNames.length
+          ? 'Your most-used apps today include ' + appNames.join(', ') + '. Use this snapshot to decide whether your time is going where you want it to go.'
+          : 'Your usage snapshot stays on this device. A little awareness can help you make intentional choices.';
+      }
+    } else {
+      if (deviceToday) deviceToday.textContent = 'Not available';
+      if (deviceAverage) deviceAverage.textContent = 'Not available';
+      if (deviceInsight) deviceInsight.textContent =
+        'Enable Device Awareness and grant Android Usage Access in Settings to see your private usage rhythm here.';
+    }
+  } catch (usageError) {
+    if (deviceInsight) deviceInsight.textContent =
+      'Device usage details are temporarily unavailable. Your other Praxi features are unaffected.';
+  }
+}
+
 const dashboardMoments =
   document.getElementById(
     'dashboard-moments'
