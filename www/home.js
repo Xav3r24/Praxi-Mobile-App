@@ -6567,7 +6567,8 @@ if (weeklyGoalDays || weeklyRhapsodyDays || weeklyInsight) {
 const deviceToday = document.getElementById('device-usage-today');
 const deviceAverage = document.getElementById('device-usage-average');
 const deviceInsight = document.getElementById('device-rhythm-insight');
-if (deviceToday || deviceAverage || deviceInsight) {
+const deviceUsageWeek = document.getElementById('device-usage-week');
+if (deviceToday || deviceAverage || deviceInsight || deviceUsageWeek) {
   try {
     const native = window.PraxiNative;
     const usage = native && typeof native.getDeviceUsageSummary === 'function'
@@ -6585,6 +6586,22 @@ if (deviceToday || deviceAverage || deviceInsight) {
         deviceAverage.textContent = Number(usage.weeklyAverageMinutes) > 0
           ? formatUsage(usage.weeklyAverageMinutes) : 'Building a baseline';
       }
+      if (deviceUsageWeek) {
+        const days = Array.isArray(usage.dailyUsage) ? usage.dailyUsage : [];
+        const maxMinutes = Math.max(1, ...days.map((day) => Math.max(0, Number(day && day.minutes) || 0)));
+        deviceUsageWeek.innerHTML = days.map((day) => {
+          const minutes = Math.max(0, Number(day && day.minutes) || 0);
+          let label = 'Day';
+          try {
+            label = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
+              .format(new Date(String(day.date) + 'T12:00:00'));
+          } catch (ignored) {}
+          const height = Math.max(4, Math.round((minutes / maxMinutes) * 100));
+          return '<div class="device-usage-day" title="' + label + ': ' + formatUsage(minutes) + '">' +
+            '<div class="device-usage-track"><span class="device-usage-bar" style="height:' + height + '%"></span></div>' +
+            '<span class="device-usage-day-label">' + label + '</span></div>';
+        }).join('');
+      }
       if (deviceInsight) {
         const apps = Array.isArray(usage.topApps) ? usage.topApps.slice(0, 3) : [];
         const appNames = apps.map((app) => app && app.name).filter(Boolean);
@@ -6595,6 +6612,7 @@ if (deviceToday || deviceAverage || deviceInsight) {
     } else {
       if (deviceToday) deviceToday.textContent = 'Not available';
       if (deviceAverage) deviceAverage.textContent = 'Not available';
+      if (deviceUsageWeek) deviceUsageWeek.innerHTML = '';
       if (deviceInsight) deviceInsight.textContent =
         'Enable Device Awareness and grant Android Usage Access in Settings to see your private usage rhythm here.';
     }
