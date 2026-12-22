@@ -5475,6 +5475,13 @@ function fillPraxiSettings(
 
   getSettingsElement('soundEnabled').checked =
     settings.soundEnabled;
+  try {
+    if (window.PraxiNative && typeof window.PraxiNative.setSoundEnabled === 'function') {
+      window.PraxiNative.setSoundEnabled(!!settings.soundEnabled);
+    }
+  } catch (soundSyncError) {
+    console.warn('Could not synchronize Praxi sound setting:', soundSyncError);
+  }
 
   const floatingCompanionToggle =
     getSettingsElement('floatingCompanionEnabled');
@@ -6015,6 +6022,14 @@ settings.theme =
   await window.praxiAPI.saveSettings(
     settings
   );
+
+  try {
+    if (window.PraxiNative && typeof window.PraxiNative.setSoundEnabled === 'function') {
+      window.PraxiNative.setSoundEnabled(!!settings.soundEnabled);
+    }
+  } catch (soundSyncError) {
+    console.warn('Could not synchronize Praxi sound setting:', soundSyncError);
+  }
 
 
 applyPraxiTheme(
