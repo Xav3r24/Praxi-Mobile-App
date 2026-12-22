@@ -144,6 +144,12 @@
       artwork: ['assets/nightCalm.png'],
       framing: 'full-body', priority: 'low'
     },
+    'growth.weeklyReview': {
+      category: 'growth', expression: 'reflective',
+      artwork: ['assets/morningAwake2.png', 'assets/eveningReflective.png', 'assets/praxi-closeup.png'],
+      framing: 'full-body', priority: 'normal',
+      route: 'growth'
+    },
     'companion.manualSummon': {
       category: 'companion', expression: 'curious',
       artwork: ['assets/praxi-closeup.png', 'assets/afternoonCurious.png'],
