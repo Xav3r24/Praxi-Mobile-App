@@ -186,16 +186,36 @@
     return 'Small steps still count.';
   }
 
-  var homeMessageRendered = false;
+  var lastHomeMessageContext = '';
+
+  // Refresh the home companion when meaningful context changes, not on
+  // every 20-second dashboard refresh. This keeps the card responsive to
+  // completed goals, Rhapsody reads, and period changes without flicker.
+  function homeMessageContextKey() {
+    var store = window.PraxiStore;
+    var period = currentPeriod().key;
+    var status = store && typeof store.getRhapsodyStatus === 'function'
+      ? (store.getRhapsodyStatus() || {}) : {};
+    var state = store && typeof store.ensureCurrentDay === 'function'
+      ? store.ensureCurrentDay() : null;
+    var today = state && state.today ? state.today : {};
+    var goals = Array.isArray(today.goals) ? today.goals : [];
+    var completed = goals.filter(function (goal) {
+      return goal && goal.completed;
+    }).length;
+    return [period, today.date || '', status.read ? 'read' : 'unread',
+      goals.length, completed].join('|');
+  }
 
   function refreshDynamic() {
     if (!window.PraxiStore || !window.PraxiStore.ready) return;
     window.PraxiStore.ready().then(function () {
       renderNotifications();
       renderMoments();
-      if (!homeMessageRendered) {
+      var contextKey = homeMessageContextKey();
+      if (contextKey !== lastHomeMessageContext) {
         renderPraxiMessage(window.PraxiStore.getMessages(), currentPeriod());
-        homeMessageRendered = true;
+        lastHomeMessageContext = contextKey;
       }
     });
   }
