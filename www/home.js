@@ -403,23 +403,55 @@ function setupConfessionDeclareButton() {
         return;
       }
 
-      declaredConfessionId =
-        todaysConfession.id;
+      const confession = todaysConfession;
+      declaredConfessionId = confession.id;
 
-      declareButton.textContent =
-        '✓ AMEN';
-
-      declareButton.classList.add(
-        'declared'
-      );
-
-      declareButton.disabled =
-        true;
+      declareButton.textContent = '✓ AMEN';
+      declareButton.classList.add('declared');
+      declareButton.disabled = true;
 
       console.log(
         '[CONFESSIONS] Confession declared:',
-        todaysConfession
+        confession
       );
+
+      // A declaration is a meaningful engagement event. Check the local
+      // ledger first so reopening the app cannot duplicate today's entry.
+      if (!window.praxiAPI ||
+          typeof window.praxiAPI.getMoments !== 'function' ||
+          typeof window.praxiAPI.emitBehavior !== 'function') {
+        return;
+      }
+
+      const today = new Date().toLocaleDateString('en-CA');
+      window.praxiAPI.getMoments()
+        .then((moments) => {
+          const entries = Array.isArray(moments) ? moments : [];
+          const alreadyRecorded = entries.some((moment) => {
+            if (!moment || moment.type !== 'confession.declared' ||
+                !moment.timestamp || !moment.data) return false;
+            const eventDate = new Date(moment.timestamp);
+            if (Number.isNaN(eventDate.getTime())) return false;
+            return eventDate.toLocaleDateString('en-CA') === today &&
+              String(moment.data.confessionId || '') === String(confession.id || '');
+          });
+
+          if (alreadyRecorded) return null;
+
+          return window.praxiAPI.emitBehavior('confession.declared', {
+            confessionId: String(confession.id || ''),
+            title: String(confession.title || ''),
+            categoryId: String(confession.categoryId || ''),
+            categoryName: String(confession.categoryName || ''),
+            action: 'declared'
+          });
+        })
+        .catch((error) => {
+          console.warn(
+            '[CONFESSIONS] Could not record declaration activity:',
+            error
+          );
+        });
     }
   );
 }
