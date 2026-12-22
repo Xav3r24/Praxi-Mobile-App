@@ -414,6 +414,9 @@ public class FloatingCompanionService extends Service {
 
         int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
         long now = System.currentTimeMillis();
+        long lastContextPrompt = prefs.getLong("manual_context_prompt_at", 0L);
+        boolean contextPromptAllowed =
+                now - lastContextPrompt >= 3L * 60L * 60L * 1000L;
         String message;
         String route = "home";
         String artwork;
@@ -432,7 +435,7 @@ public class FloatingCompanionService extends Service {
 
         // Break prompts are grounded in today's device-usage total and are
         // rate-limited. If Usage Access is unavailable, Praxi does not guess.
-        if (hour >= 8 && hour < 22) {
+        if (contextPromptAllowed && hour >= 8 && hour < 22) {
             try {
                 org.json.JSONObject usage =
                         new org.json.JSONObject(PraxiUsageMonitor.getUsageSummary(this));
@@ -446,7 +449,10 @@ public class FloatingCompanionService extends Service {
                         "A little pause might help. Stretch, rest your eyes, then come back when ready.",
                         "Let's give your eyes and mind a moment away from the screen. ☁️"
                     });
-                    prefs.edit().putLong("manual_break_prompt_at", now).apply();
+                    prefs.edit()
+                            .putLong("manual_break_prompt_at", now)
+                            .putLong("manual_context_prompt_at", now)
+                            .apply();
                     artwork = "afternoonChill.png";
                     showActiveCompanion(message, route, artwork, false);
                     return;
@@ -459,12 +465,15 @@ public class FloatingCompanionService extends Service {
         // Only refer to an actual unfinished goal, and avoid repeating the
         // same nudge on every tap. Empty or stale goal data falls through.
         long lastGoalsPrompt = prefs.getLong("manual_goals_prompt_at", 0L);
-        if (snapshotIsCurrent && hour >= 7 && hour < 21
+        if (contextPromptAllowed && snapshotIsCurrent && hour >= 7 && hour < 21
                 && goalsTotal > 0 && goalsDone < goalsTotal
                 && !nextGoal.isEmpty()
                 && now - lastGoalsPrompt >= 3L * 60L * 60L * 1000L) {
             message = "When you're ready, " + nextGoal + " is the next goal you left unfinished. 🎯";
-            prefs.edit().putLong("manual_goals_prompt_at", now).apply();
+            prefs.edit()
+                    .putLong("manual_goals_prompt_at", now)
+                    .putLong("manual_context_prompt_at", now)
+                    .apply();
             route = "daily-goals";
             artwork = "afternoonFocused.png";
             showActiveCompanion(message, route, artwork, false);
@@ -475,13 +484,17 @@ public class FloatingCompanionService extends Service {
         // outstanding. A completed-reading reaction is reserved for the
         // actual completion event, never a manual tap.
         long lastRhapsodyPrompt = prefs.getLong("manual_rhapsody_prompt_at", 0L);
-        if (snapshotIsCurrent && !rhapsodyRead && hour >= 7 && hour < 21
+        if (contextPromptAllowed && snapshotIsCurrent && !rhapsodyRead
+                && hour >= 7 && hour < 21
                 && now - lastRhapsodyPrompt >= 3L * 60L * 60L * 1000L) {
             message = pickMessagePool("rhapsody", new String[] {
                 "Have you spent a little time with today's Rhapsody? 📖",
                 "Today's message is waiting whenever you're ready."
             });
-            prefs.edit().putLong("manual_rhapsody_prompt_at", now).apply();
+            prefs.edit()
+                    .putLong("manual_rhapsody_prompt_at", now)
+                    .putLong("manual_context_prompt_at", now)
+                    .apply();
             route = "rhapsody";
             showRhapsodyAction = true;
             artwork = "morningAwake2.png";
