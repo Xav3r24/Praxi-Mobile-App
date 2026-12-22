@@ -44,6 +44,9 @@ jobs:
             [ -f "$file" ] && node --check "$file"
           done
 
+      - name: Run growth intelligence tests
+        run: node --test tests/growth-intelligence.test.js
+
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
