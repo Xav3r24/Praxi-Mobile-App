@@ -36,6 +36,31 @@
       artwork: ['assets/nightCalm.png', 'assets/nightCurious.png', 'assets/praxi-sleepy.png'],
       framing: 'full-body', priority: 'low'
     },
+    'greeting.time.earlyMorning': {
+      category: 'greeting', expression: 'awake',
+      artwork: ['assets/morningAwake.png', 'assets/morningAwake2.png'],
+      framing: 'full-body', priority: 'normal'
+    },
+    'greeting.time.lateMorning': {
+      category: 'greeting', expression: 'curious',
+      artwork: ['assets/morningAwake2.png', 'assets/morningAwake.png'],
+      framing: 'full-body', priority: 'normal'
+    },
+    'greeting.time.earlyAfternoon': {
+      category: 'greeting', expression: 'focused',
+      artwork: ['assets/afternoonFocused.png', 'assets/afternoonCurious.png'],
+      framing: 'full-body', priority: 'normal'
+    },
+    'greeting.time.lateAfternoon': {
+      category: 'greeting', expression: 'chill',
+      artwork: ['assets/afternoonChill.png', 'assets/afternoonCurious.png'],
+      framing: 'full-body', priority: 'normal'
+    },
+    'greeting.time.veryLate': {
+      category: 'greeting', expression: 'calm',
+      artwork: ['assets/nightCalm.png', 'assets/nightCurious.png'],
+      framing: 'full-body', priority: 'low'
+    },
     'reminder.rhapsody': {
       category: 'rhapsody', expression: 'awake',
       artwork: ['assets/morningAwake.png', 'assets/praxi-closeup.png'],
