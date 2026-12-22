@@ -447,6 +447,26 @@ public class FloatingCompanionService extends Service {
         showActiveCompanion(message, route, artwork, showRhapsodyAction);
     }
 
+    /**
+     * Keep both companion actions readable on narrow Android screens.
+     * Remove the default Button minimum width and use compact two-line labels
+     * so Android's built-in insets cannot clip the text in half-width slots.
+     */
+    private void styleCompanionActionButton(Button button) {
+        button.setAllCaps(false);
+        button.setTextSize(10);
+        button.setGravity(Gravity.CENTER);
+        button.setMaxLines(2);
+        button.setSingleLine(false);
+        button.setHorizontallyScrolling(false);
+        button.setIncludeFontPadding(false);
+        button.setMinWidth(0);
+        button.setMinimumWidth(0);
+        button.setMinHeight(dp(44));
+        button.setMinimumHeight(dp(44));
+        button.setPadding(dp(3), dp(3), dp(3), dp(3));
+    }
+
     private void showActiveCompanion(String message, String route, String artwork, boolean showRhapsodyAction) {
         if (windowManager == null || !Settings.canDrawOverlays(this)) return;
         active = true;
@@ -480,24 +500,22 @@ public class FloatingCompanionService extends Service {
             actionRow.setGravity(Gravity.CENTER);
             Button readButton = new Button(this);
             readButton.setText("Read Rhapsody");
-            readButton.setTextSize(11);
-            readButton.setAllCaps(false);
+            styleCompanionActionButton(readButton);
             readButton.setOnClickListener(v -> openRoute("rhapsody"));
             Button notYetButton = new Button(this);
             notYetButton.setText("Not yet");
-            notYetButton.setTextSize(11);
-            notYetButton.setAllCaps(false);
+            styleCompanionActionButton(notYetButton);
             notYetButton.setOnClickListener(v -> showNotYetResponse());
             LinearLayout.LayoutParams readParams =
-                new LinearLayout.LayoutParams(0, dp(42), 1f);
+                new LinearLayout.LayoutParams(0, dp(48), 1f);
             readParams.setMargins(dp(2), 0, dp(2), 0);
             LinearLayout.LayoutParams notYetParams =
-                new LinearLayout.LayoutParams(0, dp(42), 1f);
+                new LinearLayout.LayoutParams(0, dp(48), 1f);
             notYetParams.setMargins(dp(2), 0, dp(2), 0);
             actionRow.addView(readButton, readParams);
             actionRow.addView(notYetButton, notYetParams);
             LinearLayout.LayoutParams actionParams =
-                new LinearLayout.LayoutParams(bubbleWidth, dp(46));
+                new LinearLayout.LayoutParams(bubbleWidth, dp(52));
             actionParams.topMargin = dp(4);
             root.addView(actionRow, actionParams);
             rhapsodyActions = actionRow;
@@ -510,27 +528,25 @@ public class FloatingCompanionService extends Service {
 
             Button viewGoalsButton = new Button(this);
             viewGoalsButton.setText("View goals");
-            viewGoalsButton.setTextSize(11);
-            viewGoalsButton.setAllCaps(false);
+            styleCompanionActionButton(viewGoalsButton);
             viewGoalsButton.setOnClickListener(v -> openRoute("daily-goals"));
 
             Button addGoalButton = new Button(this);
             addGoalButton.setText("Add a goal");
-            addGoalButton.setTextSize(11);
-            addGoalButton.setAllCaps(false);
+            styleCompanionActionButton(addGoalButton);
             addGoalButton.setOnClickListener(v -> openRoute("daily-goals", "add-goal"));
 
             LinearLayout.LayoutParams firstParams =
-                new LinearLayout.LayoutParams(0, dp(42), 1f);
+                new LinearLayout.LayoutParams(0, dp(48), 1f);
             firstParams.setMargins(dp(2), 0, dp(2), 0);
             LinearLayout.LayoutParams secondParams =
-                new LinearLayout.LayoutParams(0, dp(42), 1f);
+                new LinearLayout.LayoutParams(0, dp(48), 1f);
             secondParams.setMargins(dp(2), 0, dp(2), 0);
             actionRow.addView(viewGoalsButton, firstParams);
             actionRow.addView(addGoalButton, secondParams);
 
             LinearLayout.LayoutParams actionParams =
-                new LinearLayout.LayoutParams(bubbleWidth, dp(46));
+                new LinearLayout.LayoutParams(bubbleWidth, dp(52));
             actionParams.topMargin = dp(4);
             root.addView(actionRow, actionParams);
             rhapsodyActions = actionRow;
