@@ -7427,3 +7427,95 @@ border: 1px solid var(--accent-soft);
 @media (max-width: 380px) {
   .device-usage-week { gap: 6px; }
 }
+
+
+/* Dashboard rhythm information controls */
+.section-heading-main { min-width: 0; }
+.section-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.section-title-row h2 { margin: 0; }
+.section-info-button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid var(--border, rgba(140,155,190,.28));
+  border-radius: 50%;
+  color: var(--text-secondary, #aeb7cb);
+  background: var(--surface-soft, rgba(255,255,255,.045));
+  font: 700 13px/1 inherit;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+.section-info-button:hover,
+.section-info-button[aria-expanded="true"] {
+  color: var(--accent, #8da8ff);
+  border-color: var(--accent, #7896ff);
+  background: var(--accent-soft, rgba(82,115,232,.13));
+}
+.section-info-panel {
+  max-width: 620px;
+  margin-top: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--border, rgba(140,155,190,.2));
+  border-radius: 12px;
+  color: var(--text-secondary, #aeb7cb);
+  background: var(--surface-soft, rgba(255,255,255,.035));
+  font-size: 12px;
+  line-height: 1.55;
+}
+.section-info-panel[hidden] { display: none !important; }
+
+/* Quick Actions preview mirrors the compact, responsive Android widget. */
+.quick-actions-preview {
+  display: grid;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid rgba(140,165,230,.22);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(82,115,232,.16), var(--surface, #171b25));
+}
+.quick-preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.quick-preview-heading > div { display: grid; gap: 3px; }
+.quick-preview-heading small { color: var(--text-secondary); font-size: 11px; }
+.quick-preview-size-label { color: var(--accent, #8da8ff); font-size: 9px; font-weight: 850; letter-spacing: .12em; }
+.quick-preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.quick-preview-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 10px;
+  border: 1px solid rgba(157,184,255,.2);
+  border-radius: 12px;
+  color: var(--text-primary, #f4f6ff);
+  background: linear-gradient(135deg, rgba(73,109,224,.34), rgba(43,67,143,.24));
+  font-size: 11px;
+  font-weight: 750;
+}
+.quick-preview-action.hidden { display: none !important; }
+.quick-preview-action span { min-width: 0; }
+.quick-preview-sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.quick-preview-sizes button {
+  min-width: 0;
+  padding: 8px 5px;
+  border: 1px solid var(--border, rgba(140,155,190,.24));
+  border-radius: 9px;
+  color: var(--text-secondary);
+  background: var(--surface-soft, rgba(255,255,255,.035));
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quick-preview-sizes button.active {
+  color: var(--text-primary);
+  border-color: var(--accent, #7896ff);
+  background: var(--accent-soft, rgba(82,115,232,.16));
+}
+.quick-preview-note { margin: -4px 0 0; color: var(--text-muted); font-size: 10px; line-height: 1.45; }
+@media (max-width: 380px) {
+  .quick-preview-action { padding: 8px 7px; font-size: 10px; }
+  .quick-preview-sizes button { font-size: 9px; }
+}
