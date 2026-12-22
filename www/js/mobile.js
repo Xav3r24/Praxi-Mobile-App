@@ -738,11 +738,29 @@
     try {
       if (window.PraxiNative && typeof window.PraxiNative.getWidgetType === 'function') {
         var t = window.PraxiNative.getWidgetType();
-        return (t === 'daily' || t === 'streak') ? t : 'greetings';
+        return (t === 'daily' || t === 'streak' || t === 'quick') ? t : 'greetings';
       }
     } catch (e) { /* fall back to settings */ }
     var s = window.PraxiStore.getSettings ? window.PraxiStore.getSettings() : {};
-    return (s.widgetType === 'daily' || s.widgetType === 'streak') ? s.widgetType : 'greetings';
+    return (s.widgetType === 'daily' || s.widgetType === 'streak' || s.widgetType === 'quick') ? s.widgetType : 'greetings';
+  }
+
+  var quickPreviewSize = 'medium';
+
+  function renderQuickActionsPreview() {
+    var counts = { small: 2, medium: 4, large: 6 };
+    var count = counts[quickPreviewSize] || 4;
+    var actions = document.querySelectorAll('#quick-preview-grid .quick-preview-action');
+    Array.prototype.forEach.call(actions, function (action, index) {
+      action.classList.toggle('hidden', index >= count);
+    });
+    var label = document.getElementById('quick-preview-size-label');
+    if (label) label.textContent = quickPreviewSize.toUpperCase();
+    var sizeButtons = document.querySelectorAll('[data-quick-preview-size]');
+    Array.prototype.forEach.call(sizeButtons, function (button) {
+      button.classList.toggle('active',
+        button.getAttribute('data-quick-preview-size') === quickPreviewSize);
+    });
   }
 
   function applyWidgetTypeUI(type) {
@@ -753,11 +771,14 @@
     var greetingsPreview = document.getElementById('widgetPreview');
     var dailyPreview = document.getElementById('widgetPreviewDaily');
     var streakPreview = document.getElementById('widgetPreviewStreak');
+    var quickPreview = document.getElementById('widgetPreviewQuick');
     if (greetingsPreview) greetingsPreview.classList.toggle('hidden', type !== 'greetings');
     if (dailyPreview) dailyPreview.classList.toggle('hidden', type !== 'daily');
     if (streakPreview) streakPreview.classList.toggle('hidden', type !== 'streak');
+    if (quickPreview) quickPreview.classList.toggle('hidden', type !== 'quick');
     if (type === 'daily') renderDailyWidgetPreview();
     if (type === 'streak') renderStreakWidgetPreview();
+    if (type === 'quick') renderQuickActionsPreview();
   }
 
   // Live mirror of the Daily widget: goals progress + Rhapsody status.
@@ -836,7 +857,7 @@
     Array.prototype.forEach.call(typeButtons, function (btn) {
       btn.addEventListener('click', function () {
         var selectedType = btn.getAttribute('data-widget-type');
-        var next = (selectedType === 'daily' || selectedType === 'streak')
+        var next = (selectedType === 'daily' || selectedType === 'streak' || selectedType === 'quick')
           ? selectedType : 'greetings';
         var prev = getWidgetTypePref();
         if (next === prev) return;
@@ -882,12 +903,13 @@
       });
     }
 
-    var quickActionsBtn = document.getElementById('add-quick-actions-widget-button');
-    if (quickActionsBtn) {
-      quickActionsBtn.addEventListener('click', function () {
-        requestPinWidget('quick');
+    var quickSizeButtons = document.querySelectorAll('[data-quick-preview-size]');
+    Array.prototype.forEach.call(quickSizeButtons, function (button) {
+      button.addEventListener('click', function () {
+        quickPreviewSize = button.getAttribute('data-quick-preview-size') || 'medium';
+        renderQuickActionsPreview();
       });
-    }
+    });
 
     var shuffleBtn = document.getElementById('widget-preview-shuffle');
     if (shuffleBtn) {
