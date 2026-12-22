@@ -748,10 +748,14 @@ public final class PraxiNotifications {
 
         switch (periodKey(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))) {
             case "lateNight": return "praxi-deep sleep.png";
-            case "morning": return "morningAwake.png";
-            case "afternoon": return "afternoonCurious.png";
+            case "earlyMorning":
+            case "lateMorning": return "morningAwake.png";
+            case "earlyAfternoon":
+            case "lateAfternoon": return "afternoonCurious.png";
             case "evening": return "eveningReflective.png";
-            default: return "nightCalm.png";
+            case "veryLate":
+            case "night": return "nightCalm.png";
+            default: return "morningAwake.png";
         }
     }
 
@@ -774,14 +778,19 @@ public final class PraxiNotifications {
         switch (period) {
             case "lateNight":
                 return R.drawable.praxi_deep_sleep;
-            case "morning":
+            case "earlyMorning":
+            case "lateMorning":
                 return R.drawable.praxi_morning_awake;
-            case "afternoon":
+            case "earlyAfternoon":
+            case "lateAfternoon":
                 return R.drawable.praxi_afternoon_curious;
             case "evening":
                 return R.drawable.praxi_evening_reflective;
-            default:
+            case "veryLate":
+            case "night":
                 return R.drawable.praxi_night_calm;
+            default:
+                return R.drawable.praxi_morning_awake;
         }
     }
 
@@ -1074,7 +1083,12 @@ public final class PraxiNotifications {
 
     private static long nextGreeting(long now) {
         long best = Long.MAX_VALUE;
-        int[][] slots = { { 9, 0 }, { 18, 0 } };
+        // One greeting at the opening of each distinct part of the day.
+        // The user controls this entire stream with the Greetings toggle.
+        int[][] slots = {
+                { 0, 0 }, { 5, 0 }, { 8, 0 }, { 12, 0 },
+                { 14, 0 }, { 17, 0 }, { 20, 0 }, { 22, 0 }
+        };
         for (int[] hm : slots) {
             Calendar c = Calendar.getInstance();
             c.setTimeInMillis(now);
@@ -1106,9 +1120,12 @@ public final class PraxiNotifications {
 
     private static String periodKey(int hour) {
         if (hour < 5) return "lateNight";
-        if (hour < 12) return "morning";
-        if (hour < 17) return "afternoon";
-        if (hour < 21) return "evening";
+        if (hour < 8) return "earlyMorning";
+        if (hour < 12) return "lateMorning";
+        if (hour < 14) return "earlyAfternoon";
+        if (hour < 17) return "lateAfternoon";
+        if (hour < 20) return "evening";
+        if (hour < 22) return "veryLate";
         return "night";
     }
 
