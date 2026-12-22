@@ -456,8 +456,8 @@ public class FloatingCompanionService extends Service {
         button.setAllCaps(false);
         button.setTextSize(10);
         button.setGravity(Gravity.CENTER);
-        button.setMaxLines(2);
         button.setSingleLine(false);
+        button.setMaxLines(2);
         button.setHorizontallyScrolling(false);
         button.setIncludeFontPadding(false);
         button.setMinWidth(0);
