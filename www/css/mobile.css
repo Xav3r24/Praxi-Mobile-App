@@ -1522,3 +1522,35 @@ body.reader-open {
   #page-new-note .new-note-toolbar { overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
   #page-new-note .new-note-toolbar::-webkit-scrollbar { display:none; }
 }
+
+
+/* Quick Notes theme previews and Midnight toolbar surface */
+.quick-note-card[data-note-theme="paper"] { background:#f4efe4; border-color:#8a795f; }
+.quick-note-card[data-note-theme="paper"] .quick-note-card-title { color:#292319; }
+.quick-note-card[data-note-theme="paper"] .quick-note-card-preview,
+.quick-note-card[data-note-theme="paper"] .quick-note-card-footer { color:#625541; }
+.quick-note-card[data-note-theme="sage"] { background:#e6efe7; border-color:#9eb5a4; }
+.quick-note-card[data-note-theme="sage"] .quick-note-card-title { color:#20352b; }
+.quick-note-card[data-note-theme="sage"] .quick-note-card-preview,
+.quick-note-card[data-note-theme="sage"] .quick-note-card-footer { color:#506b5a; }
+.quick-note-card[data-note-theme="rose"] { background:#f5e7eb; border-color:#c49aa8; }
+.quick-note-card[data-note-theme="rose"] .quick-note-card-title { color:#482b36; }
+.quick-note-card[data-note-theme="rose"] .quick-note-card-preview,
+.quick-note-card[data-note-theme="rose"] .quick-note-card-footer { color:#795464; }
+.quick-note-card[data-note-theme="lavender"] { background:#eeeafa; border-color:#b5a9d2; }
+.quick-note-card[data-note-theme="lavender"] .quick-note-card-title { color:#352d4c; }
+.quick-note-card[data-note-theme="lavender"] .quick-note-card-preview,
+.quick-note-card[data-note-theme="lavender"] .quick-note-card-footer { color:#665d80; }
+#page-new-note .new-note-page[data-note-theme="midnight"] .new-note-sticky-tools {
+  background:#101827;
+  box-shadow:0 10px 24px rgba(0,0,0,.22);
+}
+#page-new-note .new-note-page[data-note-theme="midnight"] .new-note-theme-select,
+#page-new-note .new-note-page[data-note-theme="midnight"] .new-note-undo-redo,
+#page-new-note .new-note-page[data-note-theme="midnight"] .quick-notes-new-button {
+  color:#e8edf7;
+  background:#1b2940;
+  border:1px solid #465978;
+}
+.settings-heading-row { min-height:30px; }
+.settings-heading-row .settings-info-toggle { margin-left:1px; }
