@@ -118,10 +118,13 @@
 
   var PERIODS = [
     { key: 'lateNight', label: 'Late night', from: 0, to: 5, range: '12:00am – 5:00am', icon: '🌙' },
-    { key: 'morning', label: 'Morning', from: 5, to: 12, range: '5:00am – 12:00pm', icon: '☀️' },
-    { key: 'afternoon', label: 'Afternoon', from: 12, to: 17, range: '12:00pm – 5:00pm', icon: '🌤️' },
-    { key: 'evening', label: 'Evening', from: 17, to: 21, range: '5:00pm – 9:00pm', icon: '🌆' },
-    { key: 'night', label: 'Night', from: 21, to: 24, range: '9:00pm – 12:00am', icon: '🌙' }
+    { key: 'earlyMorning', label: 'Early morning', from: 5, to: 8, range: '5:00am – 8:00am', icon: '🌅' },
+    { key: 'lateMorning', label: 'Late morning', from: 8, to: 12, range: '8:00am – 12:00pm', icon: '☀️' },
+    { key: 'earlyAfternoon', label: 'Early afternoon', from: 12, to: 14, range: '12:00pm – 2:00pm', icon: '🌤️' },
+    { key: 'lateAfternoon', label: 'Late afternoon', from: 14, to: 17, range: '2:00pm – 5:00pm', icon: '🌤️' },
+    { key: 'evening', label: 'Evening', from: 17, to: 20, range: '5:00pm – 8:00pm', icon: '🌆' },
+    { key: 'veryLate', label: 'Very late', from: 20, to: 22, range: '8:00pm – 10:00pm', icon: '🌙' },
+    { key: 'night', label: 'Night', from: 22, to: 24, range: '10:00pm – 12:00am', icon: '🌙' }
   ];
 
   function currentPeriod() {
@@ -139,13 +142,18 @@
   function greetingFor(periodKey) {
     switch (periodKey) {
       case 'afternoon':
+      case 'earlyAfternoon':
+      case 'lateAfternoon':
         return 'Good afternoon';
       case 'evening':
+      case 'veryLate':
       case 'night':
         return 'Good evening';
       // Late night (12am–5am) is still morning, so 3am reads
       // "Good morning" rather than a flat hello.
       case 'lateNight':
+      case 'earlyMorning':
+      case 'lateMorning':
       case 'morning':
       default:
         return 'Good morning';
@@ -198,18 +206,19 @@
   // Praxi, mornings use the bright/awake one, and so on.
   var PERIOD_ART = {
     lateNight: ['assets/praxi-deep sleep.png', 'assets/nightCalm.png'],
-    morning: ['assets/morningAwake.png', 'assets/morningAwake2.png'],
-    afternoon: ['assets/afternoonFocused.png', 'assets/afternoonChill.png', 'assets/afternoonCurious.png'],
+    earlyMorning: ['assets/morningAwake.png', 'assets/morningAwake2.png'],
+    lateMorning: ['assets/morningAwake.png', 'assets/morningAwake2.png'],
+    earlyAfternoon: ['assets/afternoonFocused.png', 'assets/afternoonCurious.png'],
+    lateAfternoon: ['assets/afternoonChill.png', 'assets/afternoonCurious.png'],
     evening: ['assets/eveningReflective.png', 'assets/eveningConcerned.png', 'assets/eveningTired.png'],
+    veryLate: ['assets/nightCalm.png', 'assets/nightCurious.png'],
     night: ['assets/nightCalm.png', 'assets/nightCurious.png', 'assets/praxi-sleepy.png']
   };
 
   var PERIOD_EMOJI = {
-    lateNight: '🌙',
-    morning: '☀️',
-    afternoon: '🌤️',
-    evening: '🌆',
-    night: '🌙'
+    lateNight: '🌙', earlyMorning: '🌅', lateMorning: '☀️',
+    earlyAfternoon: '🌤️', lateAfternoon: '🌤️',
+    evening: '🌆', veryLate: '🌙', night: '🌙'
   };
 
   // A small set of widescreen widget backgrounds, so different
