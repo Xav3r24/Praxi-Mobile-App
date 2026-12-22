@@ -114,34 +114,33 @@ public final class PraxiUsageMonitor {
             if (manager == null) return result.toString();
             List<UsageStats> stats = manager.queryUsageStats(
                     UsageStatsManager.INTERVAL_DAILY, start.getTimeInMillis(), now);
+            List<UsageStats> ordered = stats == null
+                    ? new ArrayList<>() : new ArrayList<>(stats);
+            Collections.sort(ordered, (left, right) -> Long.compare(
+                    right == null ? 0L : right.getTotalTimeInForeground(),
+                    left == null ? 0L : left.getTotalTimeInForeground()));
+
             long total = 0L;
-            JSONArray topApps = new JSONArray();
-            if (stats != null) {
-                List<UsageStats> ranked = new ArrayList<>(stats);
-                for (UsageStats item : ranked) {
-                    if (item == null || context.getPackageName().equals(item.getPackageName())) continue;
-                    total += Math.max(0L, item.getTotalTimeInForeground());
-                }
-                Collections.sort(ranked, (left, right) -> Long.compare(
-                        right == null ? 0L : right.getTotalTimeInForeground(),
-                        left == null ? 0L : left.getTotalTimeInForeground()));
-                PackageManager packageManager = context.getPackageManager();
-                int added = 0;
-                for (UsageStats item : ranked) {
-                    if (added >= 5) break;
-                    if (item == null || item.getTotalTimeInForeground() <= 0L
-                            || context.getPackageName().equals(item.getPackageName())
-                            || !isUserLaunchableApp(packageManager, item.getPackageName())) continue;
-                    try {
-                        ApplicationInfo info = packageManager.getApplicationInfo(item.getPackageName(), 0);
-                        JSONObject app = new JSONObject();
-                        app.put("name", String.valueOf(packageManager.getApplicationLabel(info)));
-                        app.put("packageName", item.getPackageName());
-                        app.put("minutes", Math.max(1L, item.getTotalTimeInForeground() / 60000L));
-                        topApps.put(app);
-                        added++;
-                    } catch (Exception ignored) {}
-                }
+            org.json.JSONArray topApps = new org.json.JSONArray();
+            PackageManager pm = context.getPackageManager();
+            for (UsageStats item : ordered) {
+                if (item == null) continue;
+                String packageName = item.getPackageName();
+                if (context.getPackageName().equals(packageName)) continue;
+                long foreground = Math.max(0L, item.getTotalTimeInForeground());
+                total += foreground;
+                if (foreground <= 0L || topApps.length() >= 5) continue;
+                if (pm.getLaunchIntentForPackage(packageName) == null) continue;
+                try {
+                    ApplicationInfo info = pm.getApplicationInfo(packageName, 0);
+                    String label = String.valueOf(pm.getApplicationLabel(info));
+                    JSONObject app = new JSONObject();
+                    app.put("name", label);
+                    app.put("packageName", packageName);
+                    app.put("minutes", Math.max(1L, foreground / 60000L));
+                    app.put("foregroundMillis", foreground);
+                    topApps.put(app);
+                } catch (Exception ignored) {}
             }
             result.put("totalMinutes", Math.max(0L, total / 60000L));
             result.put("topApps", topApps);
@@ -402,7 +401,7 @@ public final class PraxiUsageMonitor {
     private static String channelId(Context context, String route) {
         boolean sound = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
                 .getBoolean("rem_sound_enabled", true);
-        return CHANNEL + "_v3_" + route + (sound ? "_sound" : "_silent");
+        return CHANNEL + "_v4_" + route + (sound ? "_sound" : "_silent");
     }
 
     private static int soundResource(String route) {
