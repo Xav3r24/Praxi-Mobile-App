@@ -905,7 +905,7 @@ public final class PraxiNotifications {
     private static String channelId(Context ctx, String type) {
         boolean enabled = prefs(ctx).getBoolean("rem_sound_enabled", true);
         String safeType = type == null ? "default" : type.replaceAll("[^a-zA-Z0-9_]", "_");
-        return "praxi_reminders_v3_" + safeType + (enabled ? "_sound" : "_silent");
+        return "praxi_reminders_v4_" + safeType + (enabled ? "_sound" : "_silent");
     }
 
     private static void ensureChannel(Context ctx, String type) {
