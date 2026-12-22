@@ -416,7 +416,7 @@ public class FloatingCompanionService extends Service {
         long now = System.currentTimeMillis();
         long lastContextPrompt = prefs.getLong("manual_context_prompt_at", 0L);
         boolean contextPromptAllowed =
-                now - lastContextPrompt >= 3L * 60L * 60L * 1000L;
+                now - lastContextPrompt >= 4L * 60L * 60L * 1000L;
         String message;
         String route = "home";
         String artwork;
@@ -443,9 +443,9 @@ public class FloatingCompanionService extends Service {
                 long lastBreakPrompt = prefs.getLong("manual_break_prompt_at", 0L);
                 if (usage.optBoolean("available", false)
                         && usageMinutes >= 90L
-                        && now - lastBreakPrompt >= 90L * 60L * 1000L) {
+                        && now - lastBreakPrompt >= 6L * 60L * 60L * 1000L) {
                     message = pickMessagePool("breaks", new String[] {
-                        "You've had a good stretch of screen time. Take a short breather? 💙",
+                        "Your screen time has added up today. A short pause could be refreshing. 💙",
                         "A little pause might help. Stretch, rest your eyes, then come back when ready.",
                         "Let's give your eyes and mind a moment away from the screen. ☁️"
                     });
@@ -468,7 +468,7 @@ public class FloatingCompanionService extends Service {
         if (contextPromptAllowed && snapshotIsCurrent && hour >= 7 && hour < 21
                 && goalsTotal > 0 && goalsDone < goalsTotal
                 && !nextGoal.isEmpty()
-                && now - lastGoalsPrompt >= 3L * 60L * 60L * 1000L) {
+                && now - lastGoalsPrompt >= 4L * 60L * 60L * 1000L) {
             message = "When you're ready, " + nextGoal + " is the next goal you left unfinished. 🎯";
             prefs.edit()
                     .putLong("manual_goals_prompt_at", now)
@@ -486,7 +486,7 @@ public class FloatingCompanionService extends Service {
         long lastRhapsodyPrompt = prefs.getLong("manual_rhapsody_prompt_at", 0L);
         if (contextPromptAllowed && snapshotIsCurrent && !rhapsodyRead
                 && hour >= 7 && hour < 21
-                && now - lastRhapsodyPrompt >= 3L * 60L * 60L * 1000L) {
+                && now - lastRhapsodyPrompt >= 4L * 60L * 60L * 1000L) {
             message = pickMessagePool("rhapsody", new String[] {
                 "Have you spent a little time with today's Rhapsody? 📖",
                 "Today's message is waiting whenever you're ready."
