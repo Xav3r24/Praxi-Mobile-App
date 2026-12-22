@@ -55,13 +55,14 @@ public final class PraxiNotifications {
     public static final String TYPE_RHAPSODY = "rhapsody";
     public static final String TYPE_GREETINGS = "greetings";
     public static final String TYPE_WORK = "work";
+    public static final String TYPE_WEEKLY_INSIGHTS = "weekly_insights";
     private static final String TYPE_COMPANION_CASUAL = "companion_casual";
 
     // Late enough that a wrap means "start again tomorrow".
     private static final int RHAPSODY_DAY_END_HOUR = 21;
 
     private static final String[] ALL_TYPES = {
-            TYPE_BREAKS, TYPE_RHAPSODY, TYPE_GREETINGS, TYPE_WORK
+            TYPE_BREAKS, TYPE_RHAPSODY, TYPE_GREETINGS, TYPE_WORK, TYPE_WEEKLY_INSIGHTS
     };
 
     private PraxiNotifications() {
@@ -506,7 +507,9 @@ public final class PraxiNotifications {
         long now = System.currentTimeMillis();
 
         for (String type : ALL_TYPES) {
-            boolean on = isEnabled(reminders, type);
+            boolean on = TYPE_WEEKLY_INSIGHTS.equals(type)
+                    ? (reminders == null || !reminders.has(type) || isEnabled(reminders, type))
+                    : isEnabled(reminders, type);
             e.putBoolean("rem_enabled_" + type, on);
 
             if (!on) {
@@ -523,6 +526,8 @@ public final class PraxiNotifications {
                 next = nextGreeting(now);
             } else if (TYPE_WORK.equals(type)) {
                 next = now + workMin * 60_000L;
+            } else if (TYPE_WEEKLY_INSIGHTS.equals(type)) {
+                next = nextWeeklyInsights(now);
             } else {
                 next = now + breakMin * 60_000L;
             }
@@ -570,7 +575,9 @@ public final class PraxiNotifications {
         }
 
         long next;
-        if (TYPE_GREETINGS.equals(type)) {
+        if (TYPE_WEEKLY_INSIGHTS.equals(type)) {
+            next = nextWeeklyInsights(now + 1000L);
+        } else if (TYPE_GREETINGS.equals(type)) {
             next = nextGreeting(now);
         } else if (TYPE_RHAPSODY.equals(type)) {
             if (rhapsodyAlreadyRead) {
@@ -638,6 +645,7 @@ public final class PraxiNotifications {
                         TYPE_BREAKS.equals(type) ? "Break reminders"
                         : TYPE_RHAPSODY.equals(type) ? "Rhapsody reminders"
                         : TYPE_GREETINGS.equals(type) ? "Greetings"
+                        : TYPE_WEEKLY_INSIGHTS.equals(type) ? "Weekly growth review"
                         : "Work check-ins");
                 item.put("state", !enabled ? "off" : nextAt > now ? "scheduled" : "awaiting");
                 items.put(item);
@@ -683,7 +691,11 @@ public final class PraxiNotifications {
         String text;
         String route = "home";
 
-        if (TYPE_RHAPSODY.equals(type)) {
+        if (TYPE_WEEKLY_INSIGHTS.equals(type)) {
+            title = "\uD83D\uDCCA Your weekly growth review";
+            text = "Your review of last week is ready. Open Praxi to see your recorded progress, patterns and milestones.";
+            route = "growth";
+        } else if (TYPE_RHAPSODY.equals(type)) {
             title = "\uD83D\uDCD6 Rhapsody of Realities";
             int streak = currentRhapsodyStreak(ctx);
             text = streak > 0
@@ -764,6 +776,9 @@ public final class PraxiNotifications {
      * the event IDs and artwork families in www/js/personality.js.
      */
     private static int notificationArtwork(String type) {
+        if (TYPE_WEEKLY_INSIGHTS.equals(type)) {
+            return R.drawable.praxi_morning_awake;
+        }
         if (TYPE_RHAPSODY.equals(type)) {
             return R.drawable.praxi_morning_awake2;
         }
@@ -835,8 +850,10 @@ public final class PraxiNotifications {
 
     /** Stable event identifier shared with the web personality registry. */
     private static String eventIdForReminder(String type) {
+        if (TYPE_WEEKLY_INSIGHTS.equals(type)) return "growth.weeklyReview";
         if (TYPE_RHAPSODY.equals(type)) return "reminder.rhapsody";
         if (TYPE_BREAKS.equals(type)) return "reminder.break";
+        if (TYPE_WEEKLY_INSIGHTS.equals(type)) return "growth.weeklyReview";
         if (TYPE_WORK.equals(type)) return "reminder.work";
         if (TYPE_GREETINGS.equals(type)) {
             return "greeting.time." + periodKey(
@@ -1088,6 +1105,19 @@ public final class PraxiNotifications {
         return c.getTimeInMillis();
     }
 
+    private static long nextWeeklyInsights(long now) {
+        Calendar next = Calendar.getInstance();
+        next.setTimeInMillis(now);
+        next.set(Calendar.HOUR_OF_DAY, 9);
+        next.set(Calendar.MINUTE, 0);
+        next.set(Calendar.SECOND, 0);
+        next.set(Calendar.MILLISECOND, 0);
+        int daysUntilMonday = (Calendar.MONDAY - next.get(Calendar.DAY_OF_WEEK) + 7) % 7;
+        next.add(Calendar.DAY_OF_YEAR, daysUntilMonday);
+        if (next.getTimeInMillis() <= now) next.add(Calendar.DAY_OF_YEAR, 7);
+        return next.getTimeInMillis();
+    }
+
     private static long nextGreeting(long now) {
         long best = Long.MAX_VALUE;
         // One greeting at the opening of each distinct part of the day.
@@ -1172,6 +1202,7 @@ public final class PraxiNotifications {
         if (TYPE_GREETINGS.equals(type)) return 2003;
         if (TYPE_WORK.equals(type)) return 2004;
         if (TYPE_COMPANION_CASUAL.equals(type)) return 2005;
+        if (TYPE_WEEKLY_INSIGHTS.equals(type)) return 2006;
         return 2099;
     }
 }
