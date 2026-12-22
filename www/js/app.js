@@ -37,7 +37,7 @@
     const goals = state.goals.today.goals;
     const done = goals.filter(function (g) { return g.completed; }).length;
     let src = state.reaction || EXPRESSIONS[tod];
-    if (!state.reaction && goals.length && done === goals.length) src = 'praxi-happy.png';
+    if (!state.reaction && goals.length && done === goals.length) src = 'InShot_20261221_215139755.png';
     $('petImg').src = 'assets/' + src;
   }
 
@@ -113,7 +113,7 @@
         remaining: goals.length - done,
         allCompleted: goals.length > 0 && done === goals.length
       });
-      setReaction('praxi-happy.png');
+      setReaction('InShot_20261221_215139755.png');
     }
     await window.praxiAPI.saveDailyGoals(state.goals);
     state.goals = await window.praxiAPI.getDailyGoals();
