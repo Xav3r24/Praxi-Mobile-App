@@ -5226,6 +5226,22 @@ function getSettingsElement(id) {
   return document.getElementById(`settings-${id}`);
 }
 
+function setIntervalSettingControls(prefix, totalMinutes, defaultMinutes) {
+  const minutes = Math.max(1, Math.min(720, Number(totalMinutes) || defaultMinutes));
+  const useHours = minutes % 60 === 0;
+  const value = getSettingsElement(prefix + 'IntervalValue');
+  const unit = getSettingsElement(prefix + 'IntervalUnit');
+  if (value) value.value = String(useHours ? minutes / 60 : minutes);
+  if (unit) unit.value = useHours ? 'hours' : 'minutes';
+}
+
+function getIntervalSettingMinutes(prefix, defaultMinutes) {
+  const value = Number(getSettingsElement(prefix + 'IntervalValue')?.value);
+  const unit = getSettingsElement(prefix + 'IntervalUnit')?.value;
+  const safeValue = Number.isFinite(value) && value > 0 ? value : (unit === 'hours' ? defaultMinutes / 60 : defaultMinutes);
+  return Math.max(1, Math.min(720, Math.round(safeValue * (unit === 'hours' ? 60 : 1))));
+}
+
 
 function updateSettingsLabelValues() {
 
@@ -5386,8 +5402,8 @@ function fillPraxiSettings(
     floatingCompanionToggle.checked =
       settings.floatingCompanionEnabled ?? false;
   }
-  const floatingInterval = getSettingsElement('floatingCompanionIntervalHours');
-  if (floatingInterval) floatingInterval.value = String(settings.floatingCompanionIntervalHours ?? 4);
+  setIntervalSettingControls('floatingCompanion', settings.floatingCompanionIntervalMinutes
+    ?? (Number(settings.floatingCompanionIntervalHours ?? 4) * 60), 240);
 
   const deviceAwareness = settings.deviceAwareness || {};
   const awarenessEnabled = getSettingsElement('deviceAwarenessEnabled');
@@ -5428,14 +5444,14 @@ function fillPraxiSettings(
   getSettingsElement('breakIntervalMinutes').value =
     settings.breakIntervalMinutes ?? 20;
 
-  getSettingsElement('workIntervalHours').value =
-    settings.workIntervalHours ?? 2;
+  setIntervalSettingControls('work', settings.workIntervalMinutes
+    ?? (Number(settings.workIntervalHours ?? 2) * 60), 120);
 
   getSettingsElement('rhapsodyStartTime').value =
     settings.rhapsodyStartTime ?? '07:00';
 
-  getSettingsElement('rhapsodyIntervalHours').value =
-    settings.rhapsodyIntervalHours ?? 1;
+  setIntervalSettingControls('rhapsody', settings.rhapsodyIntervalMinutes
+    ?? (Number(settings.rhapsodyIntervalHours ?? 1) * 60), 60);
 
   getSettingsElement('userName').value = settings.userName ?? 'Xavier';
 
@@ -5731,8 +5747,9 @@ settings.theme =
 
   settings.floatingCompanionEnabled =
     getSettingsElement('floatingCompanionEnabled')?.checked ?? false;
-  settings.floatingCompanionIntervalHours = Math.max(1, Math.min(12,
-    Number(getSettingsElement('floatingCompanionIntervalHours')?.value) || 4));
+  settings.floatingCompanionIntervalMinutes = getIntervalSettingMinutes('floatingCompanion', 240);
+  // Retain the legacy hour field for compatibility with older builds.
+  settings.floatingCompanionIntervalHours = Math.max(1, Math.ceil(settings.floatingCompanionIntervalMinutes / 60));
 
   settings.deviceAwareness = {
     enabled: getSettingsElement('deviceAwarenessEnabled')?.checked ?? false,
@@ -5799,18 +5816,9 @@ settings.theme =
     );
 
 
-  settings.workIntervalHours =
-    Math.min(
-      12,
-      Math.max(
-        1,
-        Number(
-          getSettingsElement(
-            'workIntervalHours'
-          ).value
-        ) || 2
-      )
-    );
+  settings.workIntervalMinutes = getIntervalSettingMinutes('work', 120);
+  // Retain the legacy hour field for compatibility with older builds.
+  settings.workIntervalHours = Math.max(1, Math.ceil(settings.workIntervalMinutes / 60));
 
 
   settings.rhapsodyStartTime =
@@ -5819,18 +5827,9 @@ settings.theme =
     ).value || '07:00';
 
 
-  settings.rhapsodyIntervalHours =
-    Math.min(
-      12,
-      Math.max(
-        1,
-        Number(
-          getSettingsElement(
-            'rhapsodyIntervalHours'
-          ).value
-        ) || 1
-      )
-    );
+  settings.rhapsodyIntervalMinutes = getIntervalSettingMinutes('rhapsody', 60);
+  // Retain the legacy hour field for compatibility with older builds.
+  settings.rhapsodyIntervalHours = Math.max(1, Math.ceil(settings.rhapsodyIntervalMinutes / 60));
 
 
   settings.userName =
