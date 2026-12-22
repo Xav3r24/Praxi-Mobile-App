@@ -5386,6 +5386,8 @@ function fillPraxiSettings(
     floatingCompanionToggle.checked =
       settings.floatingCompanionEnabled ?? false;
   }
+  const floatingInterval = getSettingsElement('floatingCompanionIntervalHours');
+  if (floatingInterval) floatingInterval.value = String(settings.floatingCompanionIntervalHours ?? 4);
 
   const deviceAwareness = settings.deviceAwareness || {};
   const awarenessEnabled = getSettingsElement('deviceAwarenessEnabled');
@@ -5729,6 +5731,8 @@ settings.theme =
 
   settings.floatingCompanionEnabled =
     getSettingsElement('floatingCompanionEnabled')?.checked ?? false;
+  settings.floatingCompanionIntervalHours = Math.max(1, Math.min(12,
+    Number(getSettingsElement('floatingCompanionIntervalHours')?.value) || 4));
 
   settings.deviceAwareness = {
     enabled: getSettingsElement('deviceAwarenessEnabled')?.checked ?? false,
