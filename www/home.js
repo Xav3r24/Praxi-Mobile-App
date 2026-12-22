@@ -1327,6 +1327,10 @@ if (rhapsodyReaderBack) {
     renderNotificationSchedule();
   }
 
+  if (pageName === 'growth' && window.PraxiGrowthExperience) {
+    window.PraxiGrowthExperience.render();
+  }
+
 }
 
 function showRhapsodyCompletionPopup() {
@@ -2376,6 +2380,13 @@ if (confessionCategoryBackButton) {
                 showPage(
                   'moments'
                 );
+
+                break;
+
+
+              case 'Growth & Insights':
+
+                showPage('growth');
 
                 break;
 
