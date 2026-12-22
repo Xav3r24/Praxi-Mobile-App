@@ -144,6 +144,55 @@ public final class PraxiUsageMonitor {
             }
             result.put("totalMinutes", Math.max(0L, total / 60000L));
             result.put("topApps", topApps);
+
+            // Build a local seven-day usage rhythm from Android's daily buckets.
+            // No package-level history is persisted by Praxi.
+            Calendar weekStart = Calendar.getInstance();
+            weekStart.setTimeInMillis(now);
+            weekStart.set(Calendar.HOUR_OF_DAY, 0);
+            weekStart.set(Calendar.MINUTE, 0);
+            weekStart.set(Calendar.SECOND, 0);
+            weekStart.set(Calendar.MILLISECOND, 0);
+            weekStart.add(Calendar.DAY_OF_YEAR, -6);
+            List<UsageStats> weekStats = manager.queryUsageStats(
+                    UsageStatsManager.INTERVAL_DAILY, weekStart.getTimeInMillis(), now);
+            java.text.SimpleDateFormat dayFormat =
+                    new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            java.util.Map<String, Long> dailyTotals = new java.util.LinkedHashMap<>();
+            Calendar dayCursor = (Calendar) weekStart.clone();
+            for (int i = 0; i < 7; i++) {
+                dailyTotals.put(dayFormat.format(dayCursor.getTime()), 0L);
+                dayCursor.add(Calendar.DAY_OF_YEAR, 1);
+            }
+            if (weekStats != null) {
+                for (UsageStats item : weekStats) {
+                    if (item == null || context.getPackageName().equals(item.getPackageName())) continue;
+                    long lastUsed = item.getLastTimeUsed();
+                    if (lastUsed <= 0L) continue;
+                    String key = dayFormat.format(new Date(lastUsed));
+                    if (dailyTotals.containsKey(key)) {
+                        dailyTotals.put(key, dailyTotals.get(key)
+                                + Math.max(0L, item.getTotalTimeInForeground()));
+                    }
+                }
+            }
+            JSONArray dailyUsage = new JSONArray();
+            long completedDaysTotal = 0L;
+            int completedDays = 0;
+            for (java.util.Map.Entry<String, Long> entry : dailyTotals.entrySet()) {
+                JSONObject day = new JSONObject();
+                long minutes = Math.max(0L, entry.getValue() / 60000L);
+                day.put("date", entry.getKey());
+                day.put("minutes", minutes);
+                dailyUsage.put(day);
+                if (!entry.getKey().equals(dayFormat.format(new Date(now)))) {
+                    completedDaysTotal += minutes;
+                    completedDays++;
+                }
+            }
+            result.put("dailyUsage", dailyUsage);
+            result.put("weeklyAverageMinutes", completedDays == 0
+                    ? 0L : completedDaysTotal / completedDays);
             result.put("timestamp", now);
         } catch (Exception ignored) {
             try { result.put("available", false); } catch (Exception alsoIgnored) {}
