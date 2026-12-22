@@ -454,8 +454,8 @@
   }
 
   function renderMoments() {
-    var list = document.getElementById('moments-list');
-    if (!list) return;
+    var lists = document.querySelectorAll('#moments-list, #moments-page-list');
+    if (!lists.length) return;
     var entries = (window.PraxiStore.getMoments() || []).map(function (m) {
       var label = activityLabel(m.type);
       var data = m.data || {};
@@ -467,7 +467,6 @@
       return { title: label.title, icon: label.icon, detail: detail || 'A new moment in your Praxi journey.', timestamp: new Date(m.timestamp).getTime() || 0 };
     });
 
-    // Include notifications that Android actually delivered, not reminders merely scheduled.
     try {
       if (window.PraxiNative && typeof window.PraxiNative.getNotificationSchedule === 'function') {
         var snapshot = JSON.parse(window.PraxiNative.getNotificationSchedule() || '{}');
@@ -479,7 +478,6 @@
       }
     } catch (e) { /* native notification history is optional */ }
 
-    // Screen-time is a live daily snapshot, shown only when Android Usage Access is available.
     try {
       if (window.PraxiNative && typeof window.PraxiNative.getDeviceUsageSummary === 'function') {
         var usage = JSON.parse(window.PraxiNative.getDeviceUsageSummary() || '{}');
@@ -494,16 +492,18 @@
 
     entries.sort(function (a, b) { return b.timestamp - a.timestamp; });
     var recent = entries.slice(0, 7);
+    var markup;
     if (!recent.length) {
-      list.innerHTML = '<div class="activity-item"><span class="activity-icon">🧠</span><div class="activity-content"><strong>Your activity will appear here</strong><span>Complete a goal, read Rhapsody or use Praxi to build your activity timeline.</span></div></div>';
-      return;
+      markup = '<div class="activity-item"><span class="activity-icon">🧠</span><div class="activity-content"><strong>Your activity will appear here</strong><span>Complete a goal, read Rhapsody or use Praxi to build your activity timeline.</span></div></div>';
+    } else {
+      markup = recent.map(function (item) {
+        var when = item.timestamp ? new Date(item.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+        return '<div class="activity-item"><span class="activity-icon">' + item.icon + '</span>' +
+          '<div class="activity-content"><strong>' + escapeHtml(item.title) + '</strong><span>' + escapeHtml(item.detail) + '</span></div>' +
+          '<time>' + escapeHtml(when) + '</time></div>';
+      }).join('');
     }
-    list.innerHTML = recent.map(function (item) {
-      var when = item.timestamp ? new Date(item.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-      return '<div class="activity-item"><span class="activity-icon">' + item.icon + '</span>' +
-        '<div class="activity-content"><strong>' + escapeHtml(item.title) + '</strong><span>' + escapeHtml(item.detail) + '</span></div>' +
-        '<time>' + escapeHtml(when) + '</time></div>';
-    }).join('');
+    lists.forEach(function (list) { list.innerHTML = markup; });
   }
 
   /* ---------------- Widget section ---------------- */
