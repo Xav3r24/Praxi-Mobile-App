@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="10dp"
+    android:padding="8dp"
     android:background="@drawable/widget_bg_1">
 
     <LinearLayout
@@ -13,11 +13,11 @@
         android:orientation="horizontal"
         android:paddingStart="2dp"
         android:paddingEnd="2dp"
-        android:paddingBottom="8dp">
+        android:paddingBottom="5dp">
 
         <TextView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:gravity="center"
             android:background="@drawable/widget_action_background"
             android:text="P"
@@ -73,7 +73,7 @@
             android:layout_marginEnd="4dp"
             android:gravity="center"
             android:background="@drawable/widget_action_background"
-            android:text="🎯  Daily Goals"
+            android:text="🎯  Goals"
             android:textColor="#ffffff"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -127,7 +127,7 @@
             android:layout_marginStart="4dp"
             android:gravity="center"
             android:background="@drawable/widget_action_background"
-            android:text="📝  Quick Notes"
+            android:text="📝  Notes"
             android:textColor="#ffffff"
             android:textSize="11sp"
             android:textStyle="bold"
@@ -151,7 +151,7 @@
             android:layout_marginEnd="4dp"
             android:gravity="center"
             android:background="@drawable/widget_action_background"
-            android:text="🔔  Notifications"
+            android:text="🔔  Alerts"
             android:textColor="#ffffff"
             android:textSize="11sp"
             android:textStyle="bold"
