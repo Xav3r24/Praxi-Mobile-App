@@ -87,6 +87,7 @@ public class FloatingCompanionService extends Service {
             if (focusActive && focusEndAt > System.currentTimeMillis()) {
                 // Keep the dormant companion available, but let an active Focus
                 // session remain interruption-free. Explicit events still pass.
+                if (active) exitToEyes();
                 return START_STICKY;
             }
             if (focusActive) {
