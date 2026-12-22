@@ -68,6 +68,11 @@
     var threshold = 82, label = indicator.querySelector('.praxi-pull-refresh-label');
     document.addEventListener('touchstart', function (event) {
       if (refreshing || !event.touches || event.touches.length !== 1) return;
+      var node = event.target;
+      while (node && node !== document.body && node !== document.documentElement) {
+        if (node.scrollTop > 0) return;
+        node = node.parentElement;
+      }
       var scrollTop = document.scrollingElement ? document.scrollingElement.scrollTop : window.pageYOffset;
       if (scrollTop > 0) return;
       startY = event.touches[0].clientY; pullDistance = 0; tracking = true;
