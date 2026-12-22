@@ -11,6 +11,59 @@ document.addEventListener(
     console.log(
       'Praxi Home initialized.'
     );
+    // Keep long settings explanations available without letting them crowd
+    // every settings card. Each card gets one accessible, animated info panel.
+    function setupSettingsInfoDisclosure() {
+      document.querySelectorAll('#page-settings .settings-card').forEach((card, index) => {
+        const heading = card.querySelector(':scope > h2');
+        if (!heading || card.querySelector('.settings-info-toggle')) return;
+
+        const paragraphs = Array.from(card.querySelectorAll('p.settings-muted, p.settings-tip'))
+          .filter((paragraph) => !paragraph.id && !paragraph.closest('.settings-info-panel'));
+
+        if (!paragraphs.length) return;
+
+        const headingRow = document.createElement('div');
+        headingRow.className = 'settings-heading-row';
+        heading.parentNode.insertBefore(headingRow, heading);
+        headingRow.appendChild(heading);
+
+        const panelId = 'settings-info-panel-' + (index + 1);
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'settings-info-toggle';
+        toggle.setAttribute('aria-label', 'More information about ' + heading.textContent.trim());
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-controls', panelId);
+        toggle.innerHTML = '<span aria-hidden="true">i</span>';
+
+        const panel = document.createElement('div');
+        panel.className = 'settings-info-panel';
+        panel.id = panelId;
+        panel.setAttribute('aria-hidden', 'true');
+        const inner = document.createElement('div');
+        inner.className = 'settings-info-inner';
+
+        paragraphs.forEach((paragraph) => {
+          paragraph.classList.add('settings-info-copy');
+          inner.appendChild(paragraph);
+        });
+        panel.appendChild(inner);
+        headingRow.appendChild(toggle);
+        headingRow.insertAdjacentElement('afterend', panel);
+
+        toggle.addEventListener('click', () => {
+          const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+          panel.setAttribute('aria-hidden', String(isOpen));
+          panel.classList.toggle('is-open', !isOpen);
+          toggle.classList.toggle('is-open', !isOpen);
+        });
+      });
+    }
+
+    setupSettingsInfoDisclosure();
+
 
 /*
  * =========================================================
@@ -2615,7 +2668,7 @@ const noteToolbarButtons = document.querySelectorAll(
 );
 
 noteToolbarButtons.forEach((button) => {
-  button.addEventListener('mousedown', (event) => {
+  button.addEventListener('pointerdown', (event) => {
     // Prevent the editor from losing its text selection
     event.preventDefault();
 
