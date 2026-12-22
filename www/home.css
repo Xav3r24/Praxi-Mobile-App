@@ -7444,7 +7444,10 @@ border: 1px solid var(--accent-soft);
   border-radius: 50%;
   color: var(--text-secondary, #aeb7cb);
   background: var(--surface-soft, rgba(255,255,255,.045));
-  font: 700 13px/1 inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
   cursor: pointer;
   transition: color .18s ease, border-color .18s ease, background .18s ease;
 }
