@@ -60,19 +60,19 @@
     },
     'goals.completed': {
       category: 'goals', expression: 'happy',
-      artwork: ['assets/afternoonChill.png', 'assets/morningAwake2.png'],
+      artwork: ['assets/InShot_20261221_215139755.png'],
       framing: 'face-closeup', priority: 'high',
       route: 'daily-goals'
     },
     'goals.allCompleted': {
       category: 'goals', expression: 'excited',
-      artwork: ['assets/afternoonChill.png', 'assets/morningAwake2.png'],
+      artwork: ['assets/InShot_20261221_215139755.png'],
       framing: 'face-and-hands', priority: 'high',
       route: 'daily-goals'
     },
     'rhapsody.completed': {
       category: 'rhapsody', expression: 'happy',
-      artwork: ['assets/afternoonChill.png', 'assets/morningAwake2.png'],
+      artwork: ['assets/InShot_20261221_215139755.png'],
       framing: 'face-closeup', priority: 'high',
       route: 'rhapsody'
     },
