@@ -25,6 +25,7 @@ import android.os.Build;
 import androidx.core.app.NotificationCompat;
 
 import org.json.JSONObject;
+import org.json.JSONArray;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -114,13 +115,36 @@ public final class PraxiUsageMonitor {
             List<UsageStats> stats = manager.queryUsageStats(
                     UsageStatsManager.INTERVAL_DAILY, start.getTimeInMillis(), now);
             long total = 0L;
+            JSONArray topApps = new JSONArray();
             if (stats != null) {
-                for (UsageStats item : stats) {
+                List<UsageStats> ranked = new ArrayList<>(stats);
+                for (UsageStats item : ranked) {
                     if (item == null || context.getPackageName().equals(item.getPackageName())) continue;
                     total += Math.max(0L, item.getTotalTimeInForeground());
                 }
+                Collections.sort(ranked, (left, right) -> Long.compare(
+                        right == null ? 0L : right.getTotalTimeInForeground(),
+                        left == null ? 0L : left.getTotalTimeInForeground()));
+                PackageManager packageManager = context.getPackageManager();
+                int added = 0;
+                for (UsageStats item : ranked) {
+                    if (added >= 5) break;
+                    if (item == null || item.getTotalTimeInForeground() <= 0L
+                            || context.getPackageName().equals(item.getPackageName())
+                            || !isUserLaunchableApp(packageManager, item.getPackageName())) continue;
+                    try {
+                        ApplicationInfo info = packageManager.getApplicationInfo(item.getPackageName(), 0);
+                        JSONObject app = new JSONObject();
+                        app.put("name", String.valueOf(packageManager.getApplicationLabel(info)));
+                        app.put("packageName", item.getPackageName());
+                        app.put("minutes", Math.max(1L, item.getTotalTimeInForeground() / 60000L));
+                        topApps.put(app);
+                        added++;
+                    } catch (Exception ignored) {}
+                }
             }
             result.put("totalMinutes", Math.max(0L, total / 60000L));
+            result.put("topApps", topApps);
             result.put("timestamp", now);
         } catch (Exception ignored) {
             try { result.put("available", false); } catch (Exception alsoIgnored) {}
@@ -378,7 +402,7 @@ public final class PraxiUsageMonitor {
     private static String channelId(Context context, String route) {
         boolean sound = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE)
                 .getBoolean("rem_sound_enabled", true);
-        return CHANNEL + "_v2_" + route + (sound ? "_sound" : "_silent");
+        return CHANNEL + "_v3_" + route + (sound ? "_sound" : "_silent");
     }
 
     private static int soundResource(String route) {
