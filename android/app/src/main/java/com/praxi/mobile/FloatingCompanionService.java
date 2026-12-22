@@ -378,13 +378,17 @@ public class FloatingCompanionService extends Service {
     }
 
     private void showManualCompanion() {
+        android.content.SharedPreferences prefs =
+                getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
         android.content.SharedPreferences dataPrefs =
-            getSharedPreferences(MainActivity.WIDGET_DATA_PREFS, MODE_PRIVATE);
+                getSharedPreferences(MainActivity.WIDGET_DATA_PREFS, MODE_PRIVATE);
         String snapshot = dataPrefs.getString(MainActivity.KEY_WIDGET_DATA, "{}");
+
         boolean rhapsodyRead = false;
         int goalsDone = 0;
         int goalsTotal = 0;
         String nextGoal = "";
+        boolean snapshotIsCurrent = false;
         try {
             org.json.JSONObject data = new org.json.JSONObject(snapshot);
             java.util.Calendar today = java.util.Calendar.getInstance();
@@ -392,87 +396,104 @@ public class FloatingCompanionService extends Service {
                     today.get(java.util.Calendar.YEAR),
                     today.get(java.util.Calendar.MONTH) + 1,
                     today.get(java.util.Calendar.DAY_OF_MONTH));
-            rhapsodyRead = data.optBoolean("rhapsodyRead", false)
-                    && todayKey.equals(data.optString("rhapsodyDate", ""));
-            if (todayKey.equals(data.optString("goalsToday", ""))) {
-                goalsDone = Math.max(0, data.optInt("goalsDone", 0));
-                goalsTotal = Math.max(0, data.optInt("goalsTotal", 0));
-                nextGoal = data.optString("nextGoalTitle", "").trim();
+            long updatedAt = data.optLong("updatedAt", 0L);
+            snapshotIsCurrent = updatedAt > 0L
+                    && System.currentTimeMillis() - updatedAt <= 24L * 60L * 60L * 1000L;
+            if (snapshotIsCurrent) {
+                rhapsodyRead = data.optBoolean("rhapsodyRead", false)
+                        && todayKey.equals(data.optString("rhapsodyDate", ""));
+                if (todayKey.equals(data.optString("goalsToday", ""))) {
+                    goalsDone = Math.max(0, data.optInt("goalsDone", 0));
+                    goalsTotal = Math.max(0, data.optInt("goalsTotal", 0));
+                    nextGoal = data.optString("nextGoalTitle", "").trim();
+                }
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            // Missing or malformed widget data is never treated as progress.
+        }
 
-        // A deliberate tap should feel like a fresh check-in, not a permanent
-        // Daily Goals shortcut. Rotate through Praxi's message families.
-        String[] promptTypes = { "greetings", "work", "breaks", "rhapsody", "goals" };
-        android.content.SharedPreferences promptPrefs =
-                getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
-        manualPromptIndex = (promptPrefs.getInt("manual_companion_prompt_index", -1) + 1)
-                % promptTypes.length;
-        promptPrefs.edit().putInt("manual_companion_prompt_index", manualPromptIndex).apply();
-        String promptType = promptTypes[manualPromptIndex];
-
+        int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        long now = System.currentTimeMillis();
         String message;
         String route = "home";
-        boolean showRhapsodyAction = false;
         String artwork;
-        int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        boolean showRhapsodyAction = false;
 
-        switch (promptType) {
-            case "greetings":
-                message = pickTimeGreeting(hour);
-                artwork = greetingArtwork(hour);
-                break;
-            case "work":
-                message = pickMessagePool("work", new String[] {
-                    "How is your work going? Keep taking it one step at a time. 💙",
-                    "Checking in on your progress. How are things moving?",
-                    "Keep going. A little steady effort adds up."
-                });
-                artwork = "afternoonFocused.png";
-                break;
-            case "breaks":
-                message = pickMessagePool("breaks", new String[] {
-                    "Time for a little reset? Stretch, breathe, and come back refreshed.",
-                    "A short break can make the next stretch easier. ☕",
-                    "Step away for a moment. You deserve a breather."
-                });
-                artwork = "afternoonChill.png";
-                break;
-            case "rhapsody":
-                if (rhapsodyRead) {
-                    message = pickMessagePool("rhapsodyCompleted", new String[] {
-                        "Today's Rhapsody is done. Let its message stay with you. 📖",
-                        "Nice work spending time with the Word today. 💙"
-                    });
-                    artwork = "InShot_20261221_215139755.png";
-                } else {
-                    message = pickMessagePool("rhapsody", new String[] {
-                        "Have you spent a little time with today's Rhapsody? 📖",
-                        "Today's message is waiting whenever you're ready."
-                    });
-                    route = "rhapsody";
-                    showRhapsodyAction = true;
-                    artwork = "morningAwake2.png";
-                }
-                break;
-            default:
-                if (goalsTotal == 0) {
-                    message = "What would you like to accomplish today? We can add a goal together. 🎯";
-                } else if (goalsDone < goalsTotal) {
-                    message = nextGoal.isEmpty()
-                        ? "You've completed " + goalsDone + " of " + goalsTotal
-                            + " goals. Ready for the next step? 🎯"
-                        : "A little progress check: " + nextGoal + " is still waiting for you. 🎯";
-                } else {
-                    message = "Every goal on today's list is complete. Take a moment to enjoy that progress. 💙";
-                }
-                route = "daily-goals";
-                artwork = goalsTotal > 0 && goalsDone >= goalsTotal
-                    ? "InShot_20261221_215139755.png"
-                    : goalsTotal > 0 ? "afternoonFocused.png" : "afternoonCurious.png";
-                break;
+        // A user-requested check-in respects an active Focus session first.
+        boolean focusActive = prefs.getBoolean("focusSessionActive", false);
+        long focusEndAt = prefs.getLong("focusSessionEndAt", 0L);
+        if (focusActive && focusEndAt > now) {
+            message = "You're in the middle of a Focus session. I'm here when you need me. 💙";
+            route = "focus";
+            artwork = "afternoonFocused.png";
+            showActiveCompanion(message, route, artwork, false);
+            return;
         }
-        showActiveCompanion(message, route, artwork, showRhapsodyAction);
+
+        // Break prompts are grounded in today's device-usage total and are
+        // rate-limited. If Usage Access is unavailable, Praxi does not guess.
+        if (hour >= 8 && hour < 22) {
+            try {
+                org.json.JSONObject usage =
+                        new org.json.JSONObject(PraxiUsageMonitor.getUsageSummary(this));
+                long usageMinutes = usage.optLong("totalMinutes", 0L);
+                long lastBreakPrompt = prefs.getLong("manual_break_prompt_at", 0L);
+                if (usage.optBoolean("available", false)
+                        && usageMinutes >= 90L
+                        && now - lastBreakPrompt >= 90L * 60L * 1000L) {
+                    message = pickMessagePool("breaks", new String[] {
+                        "You've had a good stretch of screen time. Take a short breather? 💙",
+                        "A little pause might help. Stretch, rest your eyes, then come back when ready.",
+                        "Let's give your eyes and mind a moment away from the screen. ☁️"
+                    });
+                    prefs.edit().putLong("manual_break_prompt_at", now).apply();
+                    artwork = "afternoonChill.png";
+                    showActiveCompanion(message, route, artwork, false);
+                    return;
+                }
+            } catch (Exception ignored) {
+                // Usage awareness is optional; never block a normal check-in.
+            }
+        }
+
+        // Only refer to an actual unfinished goal, and avoid repeating the
+        // same nudge on every tap. Empty or stale goal data falls through.
+        long lastGoalsPrompt = prefs.getLong("manual_goals_prompt_at", 0L);
+        if (snapshotIsCurrent && hour >= 7 && hour < 21
+                && goalsTotal > 0 && goalsDone < goalsTotal
+                && !nextGoal.isEmpty()
+                && now - lastGoalsPrompt >= 3L * 60L * 60L * 1000L) {
+            message = "When you're ready, " + nextGoal + " is the next goal you left unfinished. 🎯";
+            prefs.edit().putLong("manual_goals_prompt_at", now).apply();
+            route = "daily-goals";
+            artwork = "afternoonFocused.png";
+            showActiveCompanion(message, route, artwork, false);
+            return;
+        }
+
+        // Rhapsody is a reminder only while today's reading is genuinely
+        // outstanding. A completed-reading reaction is reserved for the
+        // actual completion event, never a manual tap.
+        long lastRhapsodyPrompt = prefs.getLong("manual_rhapsody_prompt_at", 0L);
+        if (snapshotIsCurrent && !rhapsodyRead && hour >= 7 && hour < 21
+                && now - lastRhapsodyPrompt >= 3L * 60L * 60L * 1000L) {
+            message = pickMessagePool("rhapsody", new String[] {
+                "Have you spent a little time with today's Rhapsody? 📖",
+                "Today's message is waiting whenever you're ready."
+            });
+            prefs.edit().putLong("manual_rhapsody_prompt_at", now).apply();
+            route = "rhapsody";
+            showRhapsodyAction = true;
+            artwork = "morningAwake2.png";
+            showActiveCompanion(message, route, artwork, showRhapsodyAction);
+            return;
+        }
+
+        // Neutral check-ins are the safe default. Message variation happens
+        // only inside the time-of-day greeting pool, never across categories.
+        message = pickTimeGreeting(hour);
+        artwork = greetingArtwork(hour);
+        showActiveCompanion(message, "home", artwork, false);
     }
 
     private String pickTimeGreeting(int hour) {
