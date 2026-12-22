@@ -589,14 +589,27 @@
         var expanded = item.expandedHtml ||
           '<div class="activity-expanded-copy"><strong>Activity details</strong><p>' +
           escapeHtml(item.expandedDetail || item.detail) + '</p></div>';
-        return '<details class="activity-entry' + (item.screenTime ? ' activity-entry-screen-time' : '') + '">' +
-          '<summary class="activity-item"><span class="activity-icon">' + item.icon + '</span>' +
+        return '<div class="activity-entry' + (item.screenTime ? ' activity-entry-screen-time' : '') + '">' +
+          '<button type="button" class="activity-item" aria-expanded="false"><span class="activity-icon">' + item.icon + '</span>' +
           '<span class="activity-content"><strong>' + escapeHtml(item.title) + '</strong><span>' + escapeHtml(item.detail) + '</span></span>' +
-          '<time>' + escapeHtml(when) + '</time><span class="activity-chevron" aria-hidden="true">⌄</span></summary>' +
-          '<div class="activity-expanded"><div class="activity-expanded-inner">' + expanded + '</div></div></details>';
+          '<time>' + escapeHtml(when) + '</time><span class="activity-chevron" aria-hidden="true">⌄</span></button>' +
+          '<div class="activity-expanded" aria-hidden="true"><div class="activity-expanded-inner">' + expanded + '</div></div></div>';
       }).join('');
     }
-    lists.forEach(function (list) { list.innerHTML = markup; });
+    lists.forEach(function (list) {
+      list.innerHTML = markup;
+      list.querySelectorAll('.activity-entry > .activity-item').forEach(function (trigger) {
+        trigger.addEventListener('click', function () {
+          var entry = trigger.closest('.activity-entry');
+          var panel = entry && entry.querySelector('.activity-expanded');
+          if (!entry || !panel) return;
+          var opening = !entry.classList.contains('is-open');
+          entry.classList.toggle('is-open', opening);
+          trigger.setAttribute('aria-expanded', String(opening));
+          panel.setAttribute('aria-hidden', String(!opening));
+        });
+      });
+    });
   }
 
   /* ---------------- Widget section ---------------- */
