@@ -199,7 +199,7 @@
     const escapeHtml = (value) => String(value == null ? '' : value)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    const reflectionHtml = escapeHtml(entry.reflection || '').replace(/\\r?\\n/g, '<br>');
+    const reflectionHtml = escapeHtml(entry.reflection || '').replace(/\r?\n/g, '<br>');
     const content = reflectionHtml ? '<p>' + reflectionHtml + '</p>' : '<p></p>';
     const existing = notes.find((note) => note && note.id === id);
     if (existing) {
