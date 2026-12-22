@@ -25,6 +25,7 @@
     enabled: true,
     alwaysOnTop: false,
     soundEnabled: true,
+    floatingCompanionIntervalHours: 4,
     theme: 'dark',
     animationSpeed: 1,
     petSize: 100,
