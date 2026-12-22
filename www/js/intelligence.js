@@ -22,9 +22,12 @@
 
   function currentPeriod(hour) {
     if (hour < 5) return 'lateNight';
-    if (hour < 12) return 'morning';
-    if (hour < 17) return 'afternoon';
-    if (hour < 21) return 'evening';
+    if (hour < 8) return 'earlyMorning';
+    if (hour < 12) return 'lateMorning';
+    if (hour < 14) return 'earlyAfternoon';
+    if (hour < 17) return 'lateAfternoon';
+    if (hour < 20) return 'evening';
+    if (hour < 22) return 'veryLate';
     return 'night';
   }
 
@@ -68,7 +71,7 @@
 
     // Late night is deliberately quiet. Praxi does not turn an
     // unfinished checklist or unread devotional into a midnight scold.
-    if (period === 'lateNight' || period === 'night') {
+    if (period === 'lateNight' || period === 'veryLate' || period === 'night') {
       if (total > 0 && remaining === 0 && status.read) {
         return makeCard('goals.allCompleted', 'A GOOD DAY', '🌙',
           'You have made room for what mattered today. Let the day settle, and rest well. 💙',
