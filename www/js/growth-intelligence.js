@@ -297,10 +297,13 @@
   function buildGrowthSignals(store, referenceDate) {
     if (!store) return null;
     var sources = collectSources(store);
-    var allDays = collectActivityDays(sources);
     var reference = validDate(referenceDate) || new Date();
     reference.setHours(12, 0, 0, 0);
     var todayKey = dateKey(reference);
+    // Ignore future-dated/corrupt clock entries when describing progress.
+    var allDays = collectActivityDays(sources).filter(function (key) {
+      return key <= todayKey;
+    });
     var sevenDayStart = dateKey(shiftDate(reference, -6));
     var thirtyDayStart = dateKey(shiftDate(reference, -29));
     var recentSeven = allDays.filter(function (key) {
