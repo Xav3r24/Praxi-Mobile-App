@@ -96,7 +96,7 @@
     if (total > 0 && done > 0) {
       var partial = choose(goalMessages.partialProgress,
         done + ' of ' + total + ' goals completed. Keep the next step small and steady. 🎯');
-      partial = partial.replace(/\\{done\\}/g, String(done)).replace(/\\{total\\}/g, String(total));
+      partial = partial.replace(/\{done\}/g, String(done)).replace(/\{total\}/g, String(total));
       return makeCard('goals.progress', 'DAILY PROGRESS', '🎯',
         partial, 'daily-goals', period, today.date + ':' + done);
     }
