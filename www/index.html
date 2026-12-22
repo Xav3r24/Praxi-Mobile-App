@@ -2562,17 +2562,15 @@
       Enable floating companion
     </label>
     <div class="settings-field" style="margin-top:14px">
-      <label for="settings-floatingCompanionIntervalHours">Casual full-body pop-up interval</label>
-      <select id="settings-floatingCompanionIntervalHours" class="settings-select">
-        <option value="1">Every 1 hour</option>
-        <option value="2">Every 2 hours</option>
-        <option value="3">Every 3 hours</option>
-        <option value="4">Every 4 hours</option>
-        <option value="6">Every 6 hours</option>
-        <option value="8">Every 8 hours</option>
-        <option value="12">Every 12 hours</option>
-      </select>
-      <p class="settings-tip">Controls only Praxi's casual full-body greetings. Completion celebrations, new-day events and other important event pop-ups still appear immediately. This timer does not change notification-tray schedules.</p>
+      <label for="settings-floatingCompanionIntervalValue">Casual full-body pop-up interval</label>
+      <div class="settings-grid">
+        <input id="settings-floatingCompanionIntervalValue" class="settings-input" type="number" min="1" max="720" step="1" value="4">
+        <select id="settings-floatingCompanionIntervalUnit" class="settings-select" aria-label="Floating companion interval unit">
+          <option value="minutes">Minutes</option>
+          <option value="hours" selected>Hours</option>
+        </select>
+      </div>
+      <p class="settings-tip">Controls only Praxi's casual full-body greetings. Set short intervals in minutes or longer ones in hours. Completion celebrations, new-day events and other important event pop-ups still appear immediately. This timer does not change notification-tray schedules.</p>
     </div>
     <p class="settings-tip">
       This runs as a visible background service while enabled. Turn it off here
@@ -2856,18 +2854,14 @@
       </div>
 
       <div>
-        <label>
-          Work check-in every (hours)
-        </label>
-
-        <input
-          id="settings-workIntervalHours"
-          type="number"
-          min="1"
-          max="12"
-          step="1"
-          placeholder="2"
-        >
+        <label for="settings-workIntervalValue">Work check-in interval</label>
+        <div class="settings-grid">
+          <input id="settings-workIntervalValue" class="settings-input" type="number" min="1" max="720" step="1" placeholder="2">
+          <select id="settings-workIntervalUnit" class="settings-select" aria-label="Work check-in interval unit">
+            <option value="minutes">Minutes</option>
+            <option value="hours" selected>Hours</option>
+          </select>
+        </div>
       </div>
 
       <div>
@@ -2882,18 +2876,14 @@
       </div>
 
       <div>
-        <label>
-          Rhapsody reminder every (hours)
-        </label>
-
-        <input
-          id="settings-rhapsodyIntervalHours"
-          type="number"
-          min="1"
-          max="12"
-          step="1"
-          placeholder="1"
-        >
+        <label for="settings-rhapsodyIntervalValue">Rhapsody reminder interval</label>
+        <div class="settings-grid">
+          <input id="settings-rhapsodyIntervalValue" class="settings-input" type="number" min="1" max="720" step="1" placeholder="1">
+          <select id="settings-rhapsodyIntervalUnit" class="settings-select" aria-label="Rhapsody reminder interval unit">
+            <option value="minutes">Minutes</option>
+            <option value="hours" selected>Hours</option>
+          </select>
+        </div>
       </div>
 
     </div>
