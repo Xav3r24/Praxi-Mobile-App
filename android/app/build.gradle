@@ -21,7 +21,9 @@ android {
     }
     signingConfigs {
         def stableKeystore = file("praxi-upload.jks")
-        def stablePassword = System.getenv("PRAXI_KEYSTORE_PASSWORD")
+        // GitHub Secrets may include a trailing newline when copied from a text file.
+        // Trim surrounding whitespace so Gradle receives the exact keystore password.
+        def stablePassword = System.getenv("PRAXI_KEYSTORE_PASSWORD")?.trim()
         if (stableKeystore.exists() && stablePassword) {
             praxiStable {
                 storeFile stableKeystore
@@ -36,7 +38,7 @@ android {
         debug {
             // Use the persistent Praxi key when GitHub Actions secrets are configured.
             // Otherwise retain Android's normal debug signing for bootstrap builds.
-            if (file("praxi-upload.jks").exists() && System.getenv("PRAXI_KEYSTORE_PASSWORD")) {
+            if (file("praxi-upload.jks").exists() && System.getenv("PRAXI_KEYSTORE_PASSWORD")?.trim()) {
                 signingConfig signingConfigs.praxiStable
             }
         }
