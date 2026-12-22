@@ -565,7 +565,7 @@
             window.PraxiNative.showFloatingCompanion(
               message,
               'home',
-              'praxi-excited.jpg',
+              'InShot_20261221_215139755.png',
               false
             );
           } catch (companionError) {
