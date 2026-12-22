@@ -6643,8 +6643,9 @@ document.querySelectorAll('[data-info-toggle]').forEach((button) => {
     const panelId = button.getAttribute('data-info-toggle');
     const panel = panelId ? document.getElementById(panelId) : null;
     if (!panel) return;
-    const opening = panel.hidden;
-    panel.hidden = !opening;
+    const opening = !panel.classList.contains('is-open');
+    panel.classList.toggle('is-open', opening);
+    panel.setAttribute('aria-hidden', String(!opening));
     button.setAttribute('aria-expanded', String(opening));
   });
 });
