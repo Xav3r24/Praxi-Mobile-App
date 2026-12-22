@@ -252,6 +252,160 @@
     };
   }
 
+
+  function collectActivityDays(sources) {
+    var days = new Set();
+    var goalState = sources.goals;
+    var goalRecords = [];
+    if (goalState) {
+      goalRecords = (Array.isArray(goalState.history) ? goalState.history : []).slice();
+      if (goalState.today && goalState.today.date) goalRecords.push(goalState.today);
+    }
+    goalRecords.forEach(function (entry) {
+      if (!entry || !entry.date || !Array.isArray(entry.goals)) return;
+      if (entry.goals.some(function (goal) { return goal && goal.completed === true; })) {
+        days.add(entry.date);
+      }
+    });
+
+    var rhapsodyHistory = sources.rhapsody && Array.isArray(sources.rhapsody.history)
+      ? sources.rhapsody.history : [];
+    rhapsodyHistory.forEach(function (entry) {
+      if (entry && typeof entry.date === 'string' && entry.date) days.add(entry.date);
+    });
+
+    sources.moments.forEach(function (moment) {
+      if (!moment || !moment.timestamp) return;
+      var type = String(moment.type || '').toLowerCase();
+      if (type !== 'goal.completed' && type !== 'rhapsody.completed' &&
+          type !== 'confession.declared' && type !== 'reminder.completed') return;
+      var parsed = validDate(moment.timestamp);
+      if (parsed) days.add(dateKey(parsed));
+    });
+    return Array.from(days).filter(function (key) {
+      return !!validDate(key);
+    }).sort();
+  }
+
+  function dayDifference(olderKey, newerKey) {
+    var older = validDate(olderKey);
+    var newer = validDate(newerKey);
+    if (!older || !newer) return null;
+    return Math.round((newer.getTime() - older.getTime()) / 86400000);
+  }
+
+  function buildGrowthSignals(store, referenceDate) {
+    if (!store) return null;
+    var sources = collectSources(store);
+    var allDays = collectActivityDays(sources);
+    var reference = validDate(referenceDate) || new Date();
+    reference.setHours(12, 0, 0, 0);
+    var todayKey = dateKey(reference);
+    var sevenDayStart = dateKey(shiftDate(reference, -6));
+    var thirtyDayStart = dateKey(shiftDate(reference, -29));
+    var recentSeven = allDays.filter(function (key) {
+      return key >= sevenDayStart && key <= todayKey;
+    });
+    var recentThirty = allDays.filter(function (key) {
+      return key >= thirtyDayStart && key <= todayKey;
+    });
+    var lastActivity = allDays.length ? allDays[allDays.length - 1] : null;
+    var previousActivity = allDays.length > 1 ? allDays[allDays.length - 2] : null;
+    var daysSinceLastActivity = lastActivity ? dayDifference(lastActivity, todayKey) : null;
+    var gapBeforeReturn = lastActivity && previousActivity
+      ? dayDifference(previousActivity, lastActivity) : null;
+    var observations = [];
+    var baseline = allDays.length
+      ? 'recorded-history-available'
+      : 'building-from-existing-records';
+
+    if (!allDays.length) {
+      observations.push({
+        type: 'insufficient-history',
+        confidence: 'limited',
+        message: 'Praxi is still building a picture from recorded activity. No pattern has been inferred yet.'
+      });
+    } else {
+      observations.push({
+        type: 'activity-baseline',
+        confidence: 'recorded',
+        value: allDays.length,
+        message: allDays.length + ' distinct day' + (allDays.length === 1 ? '' : 's') +
+          ' with recorded meaningful activity in the available history.'
+      });
+
+      if (recentSeven.length >= 3) {
+        observations.push({
+          type: 'consistency-rhythm',
+          confidence: 'recorded',
+          value: recentSeven.length,
+          message: 'Meaningful activity was recorded on ' + recentSeven.length +
+            ' of the last 7 days.'
+        });
+      } else if (recentSeven.length > 0) {
+        observations.push({
+          type: 'rhythm-building',
+          confidence: 'recorded',
+          value: recentSeven.length,
+          message: 'Meaningful activity was recorded on ' + recentSeven.length +
+            ' of the last 7 days. Praxi will keep observing before drawing a wider pattern.'
+        });
+      }
+
+      if (daysSinceLastActivity !== null && daysSinceLastActivity <= 7 &&
+          gapBeforeReturn !== null && gapBeforeReturn >= 7) {
+        observations.push({
+          type: 'return-after-gap',
+          confidence: 'recorded',
+          gapDays: gapBeforeReturn,
+          message: 'You have recorded meaningful activity again after a ' +
+            gapBeforeReturn + '-day gap.'
+        });
+      }
+
+      if (allDays.length >= 7) {
+        observations.push({
+          type: 'milestone',
+          milestone: 'seven-active-days',
+          value: 7,
+          confidence: 'recorded',
+          message: 'A milestone: 7 distinct days of meaningful activity are now in your recorded history.'
+        });
+      }
+      if (allDays.length >= 30) {
+        observations.push({
+          type: 'milestone',
+          milestone: 'thirty-active-days',
+          value: 30,
+          confidence: 'recorded',
+          message: 'A milestone: 30 distinct days of meaningful activity are now in your recorded history.'
+        });
+      }
+    }
+
+    return {
+      generatedAt: new Date().toISOString(),
+      referenceDate: todayKey,
+      baseline: baseline,
+      history: {
+        firstRecordedActivity: allDays.length ? allDays[0] : null,
+        lastRecordedActivity: lastActivity,
+        previousRecordedActivity: previousActivity,
+        daysSinceLastActivity: daysSinceLastActivity,
+        totalDistinctActiveDays: allDays.length
+      },
+      recent: {
+        sevenDayStart: sevenDayStart,
+        sevenDayEnd: todayKey,
+        sevenDayActiveDays: recentSeven.length,
+        thirtyDayStart: thirtyDayStart,
+        thirtyDayEnd: todayKey,
+        thirtyDayActiveDays: recentThirty.length
+      },
+      observations: observations
+    };
+  }
+
   root.PraxiGrowthIntelligence = Object.freeze({
     version: 1,
     previousWeekRange: previousWeekRange,
