@@ -2299,6 +2299,12 @@ if (confessionCategoryBackButton) {
 
                 break;
 
+              case 'Focus':
+
+                showPage('focus');
+
+                break;
+
 
               case 'Prayer':
 
@@ -6313,9 +6319,12 @@ async function loadDashboardStats() {
       await window.praxiAPI.getDailyGoals();
 
 
-    if (!saved || !saved.today) {
+    if (!saved) {
       return;
     }
+
+    // Keep the seven-day history visible even before today's record exists.
+    const todayRecord = saved.today || { goals: [] };
 
 
     /*
@@ -6323,8 +6332,8 @@ async function loadDashboardStats() {
      */
 
     const todayGoals =
-      Array.isArray(saved.today.goals)
-        ? saved.today.goals
+      Array.isArray(todayRecord.goals)
+        ? todayRecord.goals
         : [];
 
 
@@ -6533,7 +6542,7 @@ if (weeklyGoalDays || weeklyRhapsodyDays || weeklyInsight) {
   }
   const goalDays = new Map();
   const goalHistory = Array.isArray(saved.history) ? saved.history : [];
-  goalHistory.concat(saved.today ? [saved.today] : []).forEach((entry) => {
+  goalHistory.concat(todayRecord.date ? [todayRecord] : []).forEach((entry) => {
     if (entry && entry.date && Array.isArray(entry.goals)) goalDays.set(entry.date, entry.goals);
   });
   const goalProgressDays = weekKeys.filter((key) => (goalDays.get(key) || []).some((goal) => goal && goal.completed)).length;
