@@ -123,6 +123,7 @@ public class MainActivity extends BridgeActivity {
             PraxiWidgetProvider.refreshAll(MainActivity.this);
             PraxiGoalsWidgetProvider.refreshAll(MainActivity.this);
             PraxiStreakWidgetProvider.refreshAll(MainActivity.this);
+            PraxiQuickActionsWidgetProvider.refreshAll(MainActivity.this);
         }
 
         @JavascriptInterface
@@ -189,6 +190,8 @@ public class MainActivity extends BridgeActivity {
                     providerClass = PraxiGoalsWidgetProvider.class;
                 } else if ("streak".equals(widgetType)) {
                     providerClass = PraxiStreakWidgetProvider.class;
+                } else if ("quick".equals(widgetType) || "quickActions".equals(widgetType)) {
+                    providerClass = PraxiQuickActionsWidgetProvider.class;
                 } else {
                     providerClass = PraxiWidgetProvider.class;
                 }
