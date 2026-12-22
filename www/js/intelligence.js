@@ -43,7 +43,7 @@
       text: message,
       image: image,
       action: route ? {
-        label: route === 'rhapsody' ? 'Read Rhapsody' : 'Open Daily Goals',
+        label: route === 'rhapsody' ? 'Read Rhapsody' : route === 'focus' ? 'Return to Focus' : 'Open Daily Goals',
         page: route
       } : null,
       period: period
@@ -84,6 +84,23 @@
     var remaining = total - done;
     var pools = messages || {};
     var goalMessages = pools.dailyGoals || {};
+
+    // A running or paused Focus session takes priority over ordinary prompts.
+    // Praxi protects the user's chosen attention instead of competing for it.
+    var focusState = null;
+    try {
+      focusState = JSON.parse(root.localStorage.getItem('praxiFocusSessionV1') || 'null');
+    } catch (ignored) {}
+    if (focusState && (focusState.status === 'running' || focusState.status === 'paused')) {
+      var intention = typeof focusState.intention === 'string' ? focusState.intention.trim() : '';
+      var focusText = focusState.status === 'running'
+        ? (intention ? 'You are giving this time to ' + intention + '. Stay with it. I will keep things quiet. 💙'
+          : 'Your focus session is underway. Stay with the one thing in front of you. I will keep things quiet. 💙')
+        : 'Your focus session is paused. Take the time you need, then return when you are ready.';
+      return makeCard(focusState.status === 'running' ? 'focus.active' : 'focus.paused',
+        'FOCUS SESSION', '⏱️', focusText, 'focus', period,
+        focusState.status + ':' + intention);
+    }
 
     // Late night is deliberately quiet. Praxi does not turn an
     // unfinished checklist or unread devotional into a midnight scold.
