@@ -7522,3 +7522,19 @@ border: 1px solid var(--accent-soft);
   .quick-preview-action { padding: 8px 7px; font-size: 10px; }
   .quick-preview-sizes button { font-size: 9px; }
 }
+
+
+/* Four widget choices stay readable on narrow phone screens. */
+.widget-type-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.widget-type-option {
+  min-width: 0;
+  padding: 10px 7px;
+  white-space: normal;
+}
+@media (max-width: 520px) {
+  .widget-type-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
