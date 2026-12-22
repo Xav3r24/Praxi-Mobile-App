@@ -7,5 +7,5 @@
     <string name="widget_description">Praxi Greetings shows a changing time-of-day message.</string>
     <string name="widget_goals_description">Praxi Daily shows your next goal and progress for today.</string>
     <string name="widget_streak_description">Praxi Streak shows your Rhapsody reading streak.</string>
-    <string name="widget_quick_actions_description">Shortcuts to Praxi Daily Goals, Rhapsody, Focus and Home.</string>
+    <string name="widget_quick_actions_description">Two, four or six shortcuts to Praxi Daily Goals, Rhapsody, Focus, Quick Notes, Notifications and Home.</string>
 </resources>
