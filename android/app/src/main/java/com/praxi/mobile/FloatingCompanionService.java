@@ -593,10 +593,37 @@ public class FloatingCompanionService extends Service {
 
         try {
             windowManager.addView(companionView, params);
+            playCompanionSound(activeRoute);
             restartHoverAnimation();
             handler.removeCallbacks(returnToDormant);
             handler.postDelayed(returnToDormant, ACTIVE_TIMEOUT_MS);
         } catch (Exception ignored) { stopSelf(); }
+    }
+
+    /** Play an audible cue whenever the full-body companion appears. */
+    private void playCompanionSound(String route) {
+        android.content.SharedPreferences soundPrefs =
+            getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
+        if (!soundPrefs.getBoolean("rem_sound_enabled", true)) return;
+        int resource = "rhapsody".equals(route) ? R.raw.praxi_rhapsody_ring
+            : "daily-goals".equals(route) ? R.raw.praxi_celebration_ring
+            : R.raw.praxi_default_notification;
+        try {
+            AudioAttributes attributes = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+            MediaPlayer player = MediaPlayer.create(this, resource, attributes, 0);
+            if (player == null) return;
+            player.setOnCompletionListener(MediaPlayer::release);
+            player.setOnErrorListener((mediaPlayer, what, extra) -> {
+                mediaPlayer.release();
+                return true;
+            });
+            player.start();
+        } catch (Exception error) {
+            android.util.Log.w("PraxiCompanion", "Could not play companion appearance sound", error);
+        }
     }
 
     private void showNotYetResponse() {
