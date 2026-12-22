@@ -99,9 +99,13 @@ const tabButtons =
 let todayGoalsData = [];
 let historyData = [];
 let startedNewDay = false;
+let loadedGoalsDate = null;
 
-const currentDate =
-  new Date().toLocaleDateString('en-CA');
+// Resolve the local calendar date when needed, not once at script load.
+// Praxi can remain open across midnight on a phone.
+function getCurrentGoalsDate() {
+  return new Date().toLocaleDateString('en-CA');
+}
 
 /* =========================================================
    LOAD SAVED DATA
@@ -128,6 +132,8 @@ async function loadDailyGoals() {
     }
 
 
+    loadedGoalsDate = saved.today.date || getCurrentGoalsDate();
+
     historyData =
       Array.isArray(
         saved.history
@@ -142,7 +148,7 @@ async function loadDailyGoals() {
      */
     if (
   saved.today.date !==
-  currentDate
+  getCurrentGoalsDate()
 ) {
 
   startedNewDay = true;
@@ -181,7 +187,7 @@ async function loadDailyGoals() {
        */
       await window.praxiAPI.saveDailyGoals({
         today: {
-          date: currentDate,
+          date: getCurrentGoalsDate(),
           goals: []
         },
 
@@ -220,10 +226,32 @@ async function saveDailyGoals() {
 
   try {
 
+    const today = getCurrentGoalsDate();
+
+    // If Praxi stayed open overnight, archive the previous day's goals
+    // before saving. Replace an existing archive for that date rather
+    // than creating a duplicate if the store already rolled over.
+    if (loadedGoalsDate && loadedGoalsDate !== today) {
+      historyData = historyData.filter((entry) => entry && entry.date !== loadedGoalsDate);
+      if (todayGoalsData.length) {
+        historyData.unshift({
+          date: loadedGoalsDate,
+          goals: todayGoalsData.slice()
+        });
+      }
+      todayGoalsData = [];
+      loadedGoalsDate = today;
+      startedNewDay = true;
+      renderTodayGoals();
+      renderHistory();
+    } else if (!loadedGoalsDate) {
+      loadedGoalsDate = today;
+    }
+
     await window.praxiAPI.saveDailyGoals({
 
       today: {
-        date: currentDate,
+        date: today,
         goals: todayGoalsData
       },
 
