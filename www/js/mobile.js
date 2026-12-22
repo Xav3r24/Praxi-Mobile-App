@@ -203,8 +203,15 @@
     var completed = goals.filter(function (goal) {
       return goal && goal.completed;
     }).length;
+    var focusStatus = 'idle';
+    try {
+      var focus = JSON.parse(localStorage.getItem('praxiFocusSessionV1') || 'null');
+      if (focus && (focus.status === 'running' || focus.status === 'paused')) {
+        focusStatus = focus.status + ':' + (focus.intention || '');
+      }
+    } catch (ignored) {}
     return [period, today.date || '', status.read ? 'read' : 'unread',
-      goals.length, completed].join('|');
+      goals.length, completed, focusStatus].join('|');
   }
 
   function refreshDynamic() {
