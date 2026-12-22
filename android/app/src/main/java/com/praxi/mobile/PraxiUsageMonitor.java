@@ -156,6 +156,11 @@ public final class PraxiUsageMonitor {
         JSONObject config = getConfig(context);
         if (isQuietHours(config)) return;
         long now = System.currentTimeMillis();
+        // Device-awareness prompts are helpful while the day is active, but
+        // should never wake or interrupt someone overnight. This guard is
+        // independent of custom quiet hours, so disabling those hours cannot
+        // accidentally turn usage monitoring into a late-night notifier.
+        if (!isAwarenessWindowOpen(now)) return;
         Calendar start = Calendar.getInstance();
         start.set(Calendar.HOUR_OF_DAY, 0);
         start.set(Calendar.MINUTE, 0);
@@ -336,6 +341,14 @@ public final class PraxiUsageMonitor {
                 R.drawable.praxi_night_calm)) {
             state.edit().putString("dailyRecapDay", day).apply();
         }
+    }
+
+    private static boolean isAwarenessWindowOpen(long nowMillis) {
+        Calendar now = Calendar.getInstance();
+        now.setTimeInMillis(nowMillis);
+        int minuteOfDay = now.get(Calendar.HOUR_OF_DAY) * 60
+                + now.get(Calendar.MINUTE);
+        return minuteOfDay >= 7 * 60 && minuteOfDay < 22 * 60;
     }
 
     private static boolean isQuietHours(JSONObject config) {
