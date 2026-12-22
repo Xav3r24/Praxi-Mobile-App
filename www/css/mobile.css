@@ -1554,3 +1554,17 @@ body.reader-open {
 }
 .settings-heading-row { min-height:30px; }
 .settings-heading-row .settings-info-toggle { margin-left:1px; }
+
+/* Theme-aware Quick Notes tag controls */
+#page-new-note .new-note-page[data-note-theme="sage"] .new-note-tag,
+#page-new-note .new-note-page[data-note-theme="sage"] .new-note-tag-input { color:#20352b; background:#dce9df; border-color:#8da995; }
+#page-new-note .new-note-page[data-note-theme="sage"] .new-note-tag-remove { background:rgba(32,53,43,.12); }
+#page-new-note .new-note-page[data-note-theme="sage"] .new-note-tag-input::placeholder { color:#718779; }
+#page-new-note .new-note-page[data-note-theme="rose"] .new-note-tag,
+#page-new-note .new-note-page[data-note-theme="rose"] .new-note-tag-input { color:#482b36; background:#f0dce3; border-color:#c49aa8; }
+#page-new-note .new-note-page[data-note-theme="rose"] .new-note-tag-remove { background:rgba(72,43,54,.12); }
+#page-new-note .new-note-page[data-note-theme="rose"] .new-note-tag-input::placeholder { color:#9a7180; }
+#page-new-note .new-note-page[data-note-theme="lavender"] .new-note-tag,
+#page-new-note .new-note-page[data-note-theme="lavender"] .new-note-tag-input { color:#352d4c; background:#e3def1; border-color:#b5a9d2; }
+#page-new-note .new-note-page[data-note-theme="lavender"] .new-note-tag-remove { background:rgba(53,45,76,.12); }
+#page-new-note .new-note-page[data-note-theme="lavender"] .new-note-tag-input::placeholder { color:#82789d; }
