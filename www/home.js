@@ -6511,6 +6511,48 @@ const moments =
   await window.praxiAPI.getMoments();
 
 
+// Summarise the latest seven calendar days using locally stored goal
+// history and Rhapsody reading history. Missing days are simply quiet days.
+const weeklyGoalDays = document.getElementById('weekly-goal-days');
+const weeklyRhapsodyDays = document.getElementById('weekly-rhapsody-days');
+const weeklyInsight = document.getElementById('weekly-rhythm-insight');
+if (weeklyGoalDays || weeklyRhapsodyDays || weeklyInsight) {
+  const dateKey = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return year + '-' + month + '-' + day;
+  };
+  const weekKeys = [];
+  const cursor = new Date();
+  cursor.setHours(12, 0, 0, 0);
+  for (let offset = 0; offset < 7; offset += 1) {
+    const day = new Date(cursor);
+    day.setDate(cursor.getDate() - offset);
+    weekKeys.push(dateKey(day));
+  }
+  const goalDays = new Map();
+  const goalHistory = Array.isArray(saved.history) ? saved.history : [];
+  goalHistory.concat(saved.today ? [saved.today] : []).forEach((entry) => {
+    if (entry && entry.date && Array.isArray(entry.goals)) goalDays.set(entry.date, entry.goals);
+  });
+  const goalProgressDays = weekKeys.filter((key) => (goalDays.get(key) || []).some((goal) => goal && goal.completed)).length;
+  const rhapsodyHistory = Array.isArray(rhapsodyStatus && rhapsodyStatus.history) ? rhapsodyStatus.history : [];
+  const rhapsodyDates = new Set(rhapsodyHistory.map((entry) => entry && entry.date).filter(Boolean));
+  const rhapsodyDays = weekKeys.filter((key) => rhapsodyDates.has(key)).length;
+  if (weeklyGoalDays) weeklyGoalDays.textContent = goalProgressDays + ' of 7 days';
+  if (weeklyRhapsodyDays) weeklyRhapsodyDays.textContent = rhapsodyDays + ' of 7 days';
+  if (weeklyInsight) {
+    let insight = 'Your week is still unfolding. Every small step counts.';
+    if (goalProgressDays === 0 && rhapsodyDays === 0) insight = 'A fresh page. Choose one small thing that would make this week meaningful.';
+    else if (goalProgressDays >= 5 && rhapsodyDays >= 5) insight = 'You have been showing up consistently in both your goals and daily reading. Keep the rhythm gentle and sustainable. 💙';
+    else if (goalProgressDays > rhapsodyDays) insight = 'Your goals have had more attention this week. Make a little space for reflection, too.';
+    else if (rhapsodyDays > goalProgressDays) insight = 'Your reading rhythm is taking shape. Consider pairing that time with one practical goal.';
+    else if (goalProgressDays > 0 || rhapsodyDays > 0) insight = 'You are building a rhythm. Notice what helped, then carry one helpful step into tomorrow.';
+    weeklyInsight.textContent = insight;
+  }
+}
+
 const dashboardMoments =
   document.getElementById(
     'dashboard-moments'
