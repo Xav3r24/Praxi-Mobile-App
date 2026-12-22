@@ -3,20 +3,63 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="12dp"
+    android:padding="10dp"
     android:background="@drawable/widget_bg_1">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="PRAXI · QUICK ACTIONS"
-        android:textColor="#9db8ff"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:letterSpacing="0.10"
-        android:paddingBottom="9dp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:gravity="center"
+            android:background="@drawable/widget_action_background"
+            android:text="P"
+            android:textColor="#ffffff"
+            android:textStyle="bold"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingStart="8dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="QUICK ACTIONS"
+                android:textColor="#f4f6ff"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Your Praxi shortcuts"
+                android:textColor="#aeb9d5"
+                android:textSize="9sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✦"
+            android:textColor="#9db8ff"
+            android:textSize="15sp"
+            android:paddingEnd="3dp" />
+    </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/quick_actions_row_one"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -27,12 +70,12 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="5dp"
+            android:layout_marginEnd="4dp"
             android:gravity="center"
             android:background="@drawable/widget_action_background"
             android:text="🎯  Daily Goals"
             android:textColor="#ffffff"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:clickable="true"
             android:focusable="true" />
@@ -42,22 +85,23 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginStart="5dp"
+            android:layout_marginStart="4dp"
             android:gravity="center"
             android:background="@drawable/widget_action_background"
             android:text="📖  Rhapsody"
             android:textColor="#ffffff"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:clickable="true"
             android:focusable="true" />
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/quick_actions_row_two"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="9dp"
+        android:layout_marginTop="7dp"
         android:orientation="horizontal">
 
         <TextView
@@ -65,12 +109,51 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginEnd="5dp"
+            android:layout_marginEnd="4dp"
             android:gravity="center"
             android:background="@drawable/widget_action_background"
             android:text="⏱  Focus"
             android:textColor="#ffffff"
-            android:textSize="12sp"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/quick_action_notes"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:gravity="center"
+            android:background="@drawable/widget_action_background"
+            android:text="📝  Quick Notes"
+            android:textColor="#ffffff"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/quick_actions_row_three"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="7dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/quick_action_notifications"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:gravity="center"
+            android:background="@drawable/widget_action_background"
+            android:text="🔔  Notifications"
+            android:textColor="#ffffff"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:clickable="true"
             android:focusable="true" />
@@ -80,12 +163,12 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginStart="5dp"
+            android:layout_marginStart="4dp"
             android:gravity="center"
             android:background="@drawable/widget_action_background"
-            android:text="☁️  Open Praxi"
+            android:text="⌂  Open Praxi"
             android:textColor="#ffffff"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:clickable="true"
             android:focusable="true" />
