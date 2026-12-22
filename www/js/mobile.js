@@ -460,6 +460,13 @@
     return hours ? hours + 'h ' + remainder + 'm' : remainder + ' min';
   }
 
+  function formatActivityDuration(minutes) {
+    var value = Math.max(0, Math.floor(Number(minutes) || 0));
+    var hours = Math.floor(value / 60);
+    var remainder = value % 60;
+    return hours ? hours + 'h ' + remainder + 'm' : value + ' min';
+  }
+
   function renderMoments() {
     var lists = document.querySelectorAll('#moments-list, #moments-page-list');
     if (!lists.length) return;
@@ -468,12 +475,18 @@
       var data = m.data || {};
       var detail = typeof data === 'string' ? data :
         (data.title || data.topic || data.text || (data.goalId ? 'A daily goal was completed.' : ''));
+      var fullDetail = typeof data === 'string' ? data :
+        (data.detail || data.description || data.text || data.topic || data.title || detail);
       if (String(m.type || '').toLowerCase().indexOf('rhapsody') >= 0 && data.streak) {
         detail = (detail ? detail + ' · ' : '') + data.streak + '-day streak';
+        fullDetail = detail;
       }
-      return { title: label.title, icon: label.icon, type: String(m.type || 'Praxi activity'),
+      return {
+        title: label.title, icon: label.icon,
         detail: detail || 'A new moment in your Praxi journey.',
-        timestamp: new Date(m.timestamp).getTime() || 0 };
+        expandedDetail: fullDetail || 'Praxi recorded this moment in your activity history.',
+        timestamp: new Date(m.timestamp).getTime() || 0
+      };
     });
 
     try {
@@ -481,9 +494,12 @@
         var snapshot = JSON.parse(window.PraxiNative.getNotificationSchedule() || '{}');
         (snapshot.history || []).forEach(function (item) {
           var label = activityLabel(item.type);
-          entries.push({ title: item.title || label.title, icon: label.icon,
-            type: String(item.type || 'notification'),
-            detail: item.message || 'Praxi sent a reminder.', timestamp: Number(item.timestamp) || 0 });
+          entries.push({
+            title: item.title || label.title, icon: label.icon,
+            detail: item.message || 'Praxi sent a reminder.',
+            expandedDetail: item.message || 'A reminder was delivered by Praxi.',
+            timestamp: Number(item.timestamp) || 0
+          });
         });
       }
     } catch (e) { /* native notification history is optional */ }
@@ -494,10 +510,25 @@
         if (usage.available && Number(usage.totalMinutes) > 0) {
           var minutes = Number(usage.totalMinutes);
           var apps = Array.isArray(usage.topApps) ? usage.topApps.slice(0, 5) : [];
-          entries.push({ title: 'Screen time today', icon: '📱', type: 'screen-time',
+          var appRows = apps.map(function (app, index) {
+            var appMinutes = Math.max(0, Number(app.minutes) || 0);
+            var share = minutes > 0 ? Math.max(3, Math.min(100, Math.round(appMinutes / minutes * 100))) : 0;
+            return '<div class="screen-time-app">' +
+              '<div class="screen-time-app-top"><span class="screen-time-rank">' + (index + 1) + '</span>' +
+              '<strong>' + escapeHtml(app.name || 'App') + '</strong><span>' + formatActivityDuration(appMinutes) + '</span></div>' +
+              '<div class="screen-time-track"><span style="width:' + share + '%"></span></div></div>';
+          }).join('');
+          var expanded = '<div class="screen-time-expanded"><div class="screen-time-expanded-head"><strong>Top apps today</strong><span>Most used</span></div>' +
+            (appRows || '<p class="screen-time-empty">App-level usage is not available yet.</p>') +
+            '<p class="screen-time-footnote">Usage is based on Android app-activity records for today.</p></div>';
+          entries.push({
+            title: 'Screen time today', icon: '📱',
             detail: formatActivityDuration(minutes) + ' of device use so far today.',
-            totalMinutes: minutes, topApps: apps,
-            timestamp: Number(usage.timestamp) || Date.now() });
+            expandedHtml: expanded,
+            expandedDetail: 'Your total device use today is ' + formatActivityDuration(minutes) + '.',
+            timestamp: Number(usage.timestamp) || Date.now(),
+            screenTime: true
+          });
         }
       }
     } catch (e) { /* usage access is optional */ }
@@ -506,40 +537,18 @@
     var recent = entries.slice(0, 7);
     var markup;
     if (!recent.length) {
-      markup = '<div class="activity-item"><span class="activity-icon">🧠</span><div class="activity-content"><strong>Your activity will appear here</strong><span>Complete a goal, read Rhapsody or use Praxi to build your activity timeline.</span></div></div>';
+      markup = '<div class="activity-item activity-empty"><span class="activity-icon">🧠</span><div class="activity-content"><strong>Your activity will appear here</strong><span>Complete a goal, read Rhapsody or use Praxi to build your activity timeline.</span></div></div>';
     } else {
       markup = recent.map(function (item) {
-        var date = item.timestamp ? new Date(item.timestamp) : null;
-        var when = date ? date.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-        var expandedContent = '';
-        if (item.type === 'screen-time') {
-          var apps = item.topApps || [];
-          var maxMinutes = apps.reduce(function (max, app) {
-            return Math.max(max, Number(app.minutes) || 0);
-          }, 0) || 1;
-          var appRows = apps.length ? apps.map(function (app, index) {
-            var appMinutes = Number(app.minutes) || 0;
-            var width = Math.max(3, Math.min(100, appMinutes / maxMinutes * 100));
-            return '<div class="screen-time-app">' +
-              '<div class="screen-time-app-heading"><span class="screen-time-rank">' + (index + 1) + '</span>' +
-              '<strong>' + escapeHtml(app.name || 'App') + '</strong><span>' + escapeHtml(formatActivityDuration(appMinutes)) + '</span></div>' +
-              '<div class="screen-time-app-track"><span style="width:' + width + '%"></span></div></div>';
-          }).join('') : '<p class="activity-expanded-empty">App-by-app usage is not available yet. Check that Praxi has Usage Access in Android settings.</p>';
-          expandedContent = '<div class="activity-expanded screen-time-expanded">' +
-            '<div class="activity-expanded-heading">Your top apps today</div>' + appRows +
-            '<div class="screen-time-total"><span>Total device use</span><strong>' +
-            escapeHtml(formatActivityDuration(item.totalMinutes)) + '</strong></div></div>';
-        } else {
-          expandedContent = '<div class="activity-expanded"><div class="activity-expanded-heading">Activity details</div>' +
-            '<p>' + escapeHtml(item.detail) + '</p>' +
-            '<span class="activity-expanded-meta">' + escapeHtml(item.type.replace(/[-_.]/g, ' ')) +
-            (date ? ' · ' + escapeHtml(date.toLocaleString()) : '') + '</span></div>';
-        }
-        return '<details class="activity-item activity-expandable">' +
-          '<summary class="activity-summary"><span class="activity-icon">' + item.icon + '</span>' +
+        var when = item.timestamp ? new Date(item.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+        var expanded = item.expandedHtml ||
+          '<div class="activity-expanded-copy"><strong>Activity details</strong><p>' +
+          escapeHtml(item.expandedDetail || item.detail) + '</p></div>';
+        return '<details class="activity-entry' + (item.screenTime ? ' activity-entry-screen-time' : '') + '">' +
+          '<summary class="activity-item"><span class="activity-icon">' + item.icon + '</span>' +
           '<span class="activity-content"><strong>' + escapeHtml(item.title) + '</strong><span>' + escapeHtml(item.detail) + '</span></span>' +
-          '<span class="activity-meta"><time>' + escapeHtml(when) + '</time><span class="activity-expand-cue" aria-hidden="true">⌄</span></span></summary>' +
-          expandedContent + '</details>';
+          '<time>' + escapeHtml(when) + '</time><span class="activity-chevron" aria-hidden="true">⌄</span></summary>' +
+          '<div class="activity-expanded">' + expanded + '</div></details>';
       }).join('');
     }
     lists.forEach(function (list) { list.innerHTML = markup; });
