@@ -5443,9 +5443,6 @@ function fillPraxiSettings(
   getSettingsElement('enabled').checked =
     settings.enabled;
 
-  getSettingsElement('alwaysOnTop').checked =
-    settings.alwaysOnTop;
-
   getSettingsElement('soundEnabled').checked =
     settings.soundEnabled;
 
@@ -5784,12 +5781,6 @@ settings.theme =
   settings.enabled =
     getSettingsElement(
       'enabled'
-    ).checked;
-
-
-  settings.alwaysOnTop =
-    getSettingsElement(
-      'alwaysOnTop'
     ).checked;
 
 
