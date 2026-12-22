@@ -7,8 +7,11 @@ android {
         applicationId "com.praxi.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        def buildVersionCode = project.hasProperty("VERSION_CODE")
+                ? project.property("VERSION_CODE").toInteger()
+                : 1
+        versionCode buildVersionCode
+        versionName "1.0.${buildVersionCode}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,7 +19,27 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        def stableKeystore = file("praxi-upload.jks")
+        def stablePassword = System.getenv("PRAXI_KEYSTORE_PASSWORD")
+        if (stableKeystore.exists() && stablePassword) {
+            praxiStable {
+                storeFile stableKeystore
+                storePassword stablePassword
+                keyAlias "praxi-upload"
+                keyPassword stablePassword
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // Use the persistent Praxi key when GitHub Actions secrets are configured.
+            // Otherwise retain Android's normal debug signing for bootstrap builds.
+            if (file("praxi-upload.jks").exists() && System.getenv("PRAXI_KEYSTORE_PASSWORD")) {
+                signingConfig signingConfigs.praxiStable
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
