@@ -308,7 +308,16 @@
     var card = firstOpen ? {
       text: "Small steps still count. Let's make today worthwhile.",
       label: 'Praxi', emoji: '✨', image: 'assets/praxi-closeup.png', action: null
-    } : widgetCardFor(messages || {}, now || currentPeriod());
+    } : (
+      window.PraxiIntelligence &&
+      typeof window.PraxiIntelligence.createHomeCard === 'function'
+        ? (window.PraxiIntelligence.createHomeCard(
+            window.PraxiStore,
+            messages || {},
+            new Date()
+          ) || widgetCardFor(messages || {}, now || currentPeriod()))
+        : widgetCardFor(messages || {}, now || currentPeriod())
+    );
     if (!firstOpen && card.text === previousText) {
       for (var attempt = 0; attempt < 5 && card.text === previousText; attempt++) {
         card = widgetCardFor(messages || {}, now || currentPeriod());
