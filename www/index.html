@@ -173,6 +173,11 @@
           <span>Moments</span>
         </button>
 
+        <button class="nav-item" type="button">
+          <span aria-hidden="true">📈</span>
+          <span>Growth &amp; Insights</span>
+        </button>
+
         <button
           class="nav-item"
           type="button"
@@ -632,6 +637,60 @@
         </div>
       </section>
 
+  </div>
+
+  <!-- GROWTH & INSIGHTS -->
+  <div id="page-growth" class="app-page">
+    <section class="growth-page">
+      <header class="growth-header">
+        <div class="section-kicker">YOUR JOURNEY, IN CONTEXT</div>
+        <h1>Growth &amp; Insights</h1>
+        <p>A thoughtful look at the activity Praxi has actually recorded. No invented streaks, no guilt, no guesswork.</p>
+      </header>
+
+      <section class="growth-week-card">
+        <div class="growth-card-topline">
+          <span class="growth-kicker">WEEKLY REVIEW</span>
+          <span id="growth-period" class="growth-period">Preparing your report…</span>
+        </div>
+        <div class="growth-week-main">
+          <div class="growth-week-score">
+            <strong id="growth-active-days">0 / 7</strong>
+            <span>Recorded active days</span>
+          </div>
+          <div class="growth-week-breakdown">
+            <div><span>🎯 Daily Goals</span><strong id="growth-goal-days">0 days</strong></div>
+            <div><span>📖 Rhapsody</span><strong id="growth-rhapsody-days">0 days</strong></div>
+          </div>
+        </div>
+        <p id="growth-comparison" class="growth-comparison">Comparing available records…</p>
+      </section>
+
+      <section class="growth-metrics-grid" aria-label="Growth overview">
+        <article class="growth-metric-card"><span class="growth-metric-icon">🌱</span><strong id="growth-total-days">0</strong><span>Recorded active days</span></article>
+        <article class="growth-metric-card"><span class="growth-metric-icon">📅</span><strong id="growth-recent-days">0 / 7</strong><span>Active days in the last week</span></article>
+        <article class="growth-metric-card"><span class="growth-metric-icon">🕰️</span><strong id="growth-last-active">Not available</strong><span>Most recent recorded activity</span></article>
+      </section>
+
+      <section class="growth-observations-card">
+        <div class="growth-section-heading"><div class="section-kicker">WHAT THE RECORDS SAY</div><h2>Patterns &amp; milestones</h2></div>
+        <ul id="growth-observations" class="growth-observations">
+          <li>Praxi is preparing your recorded activity.</li>
+        </ul>
+      </section>
+
+      <section class="growth-praxiom-card">
+        <div class="growth-praxiom-art-wrap"><img id="growth-praxiom-art" src="assets/praxi-closeup.png" alt="Praxiom companion"></div>
+        <div class="growth-praxiom-copy">
+          <div class="growth-kicker">PRAXIOM'S REFLECTION</div>
+          <h2 id="growth-reflection-title">A clearer picture, one step at a time.</h2>
+          <p id="growth-reflection-message">Praxiom will reflect on the activity recorded on this device.</p>
+          <button id="growth-praxiom-summon" class="growth-praxiom-button" type="button">Bring Praxiom out</button>
+          <p id="growth-companion-status" class="growth-companion-status" aria-live="polite"></p>
+        </div>
+      </section>
+      <p id="growth-generated-at" class="growth-updated-at"></p>
+    </section>
   </div>
 
   <!-- FOCUS EXPERIENCE -->
@@ -3613,7 +3672,7 @@
 <script src="js/personality.js"></script>
 <script src="js/intelligence.js"></script>
 <script src="js/growth-intelligence.js"></script>
-<script src="js/bridge.js"></script>
+<script src="js/bridge.js"></script>\n<script src="js/growth-experience.js"></script>
 <script src="daily-goals.js"></script>
 <script src="home.js"></script>
 <script src="js/word-bank.js"></script>
