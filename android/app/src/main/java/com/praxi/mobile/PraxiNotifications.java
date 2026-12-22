@@ -483,8 +483,12 @@ public final class PraxiNotifications {
         JSONObject quiet = settings != null ? settings.optJSONObject("quietHours") : null;
 
         int breakMin = clamp(settings != null ? settings.optInt("breakIntervalMinutes", 20) : 20, 1, 240);
-        int workHrs = clamp(settings != null ? settings.optInt("workIntervalHours", 2) : 2, 1, 12);
-        int rhapsHrs = clamp(settings != null ? settings.optInt("rhapsodyIntervalHours", 1) : 1, 1, 12);
+        int workMin = settings != null && settings.has("workIntervalMinutes")
+                ? clamp(settings.optInt("workIntervalMinutes", 120), 1, 720)
+                : clamp(settings != null ? settings.optInt("workIntervalHours", 2) : 2, 1, 12) * 60;
+        int rhapsMin = settings != null && settings.has("rhapsodyIntervalMinutes")
+                ? clamp(settings.optInt("rhapsodyIntervalMinutes", 60), 1, 720)
+                : clamp(settings != null ? settings.optInt("rhapsodyIntervalHours", 1) : 1, 1, 12) * 60;
         String rhapsStart = settings != null
                 ? settings.optString("rhapsodyStartTime", "07:00")
                 : "07:00";
@@ -495,8 +499,8 @@ public final class PraxiNotifications {
 
         e.putString("rem_rhapsody_start", rhapsStart);
         e.putLong("rem_interval_" + TYPE_BREAKS, breakMin * 60_000L);
-        e.putLong("rem_interval_" + TYPE_WORK, workHrs * 3_600_000L);
-        e.putLong("rem_interval_" + TYPE_RHAPSODY, rhapsHrs * 3_600_000L);
+        e.putLong("rem_interval_" + TYPE_WORK, workMin * 60_000L);
+        e.putLong("rem_interval_" + TYPE_RHAPSODY, rhapsMin * 60_000L);
         e.putLong("rem_interval_" + TYPE_GREETINGS, 0L);
 
         long now = System.currentTimeMillis();
@@ -518,7 +522,7 @@ public final class PraxiNotifications {
             } else if (TYPE_GREETINGS.equals(type)) {
                 next = nextGreeting(now);
             } else if (TYPE_WORK.equals(type)) {
-                next = now + workHrs * 3_600_000L;
+                next = now + workMin * 60_000L;
             } else {
                 next = now + breakMin * 60_000L;
             }
@@ -531,9 +535,10 @@ public final class PraxiNotifications {
         boolean companionEnabled = settings != null
                 ? settings.optBoolean("floatingCompanionEnabled", false)
                 : p.getBoolean("floatingCompanionEnabled", false);
-        int companionHours = clamp(settings != null
-                ? settings.optInt("floatingCompanionIntervalHours", 4) : 4, 1, 12);
-        scheduleCasualCompanion(ctx, companionEnabled, companionHours);
+        int companionMinutes = settings != null && settings.has("floatingCompanionIntervalMinutes")
+                ? clamp(settings.optInt("floatingCompanionIntervalMinutes", 240), 1, 720)
+                : clamp(settings != null ? settings.optInt("floatingCompanionIntervalHours", 4) : 4, 1, 12) * 60;
+        scheduleCasualCompanion(ctx, companionEnabled, companionMinutes);
     }
 
     /** Called by {@link ReminderReceiver} when an alarm fires. */
@@ -547,7 +552,7 @@ public final class PraxiNotifications {
                 summonFloatingCompanion(ctx, greetingMessage(messages), "home", TYPE_GREETINGS);
             }
             long interval = p.getLong("companion_casual_interval_ms", 4L * 3_600_000L);
-            if (interval < 3_600_000L) interval = 3_600_000L;
+            if (interval < 60_000L) interval = 60_000L;
             long next = nextCasualCompanionAt(now, interval);
             p.edit().putLong("companion_casual_next", next).apply();
             setAlarm(ctx, TYPE_COMPANION_CASUAL, next);
@@ -938,7 +943,7 @@ public final class PraxiNotifications {
     }
 
     /** Schedule casual full-body greetings independently of notification reminders. */
-    private static void scheduleCasualCompanion(Context ctx, boolean enabled, int intervalHours) {
+    private static void scheduleCasualCompanion(Context ctx, boolean enabled, int intervalMinutes) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         PendingIntent pending = alarmIntent(ctx, TYPE_COMPANION_CASUAL);
@@ -947,7 +952,7 @@ public final class PraxiNotifications {
             prefs(ctx).edit().remove("companion_casual_next").apply();
             return;
         }
-        long interval = clamp(intervalHours, 1, 12) * 3_600_000L;
+        long interval = clamp(intervalMinutes, 1, 720) * 60_000L;
         long next = nextCasualCompanionAt(System.currentTimeMillis(), interval);
         prefs(ctx).edit().putLong("companion_casual_interval_ms", interval)
                 .putLong("companion_casual_next", next).apply();
