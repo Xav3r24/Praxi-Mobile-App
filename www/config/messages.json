@@ -4,7 +4,6 @@
     "Just checking in on you. ☁️",
     "Hey Xavier. What are we getting into today?"
   ],
-
   "timeMessages": {
     "morning": [
       "Good morning, Xavier. Praxi is online. ☀️",
@@ -12,7 +11,6 @@
       "New day, fresh start. Let's do something worthwhile.",
       "Hope you slept well. Today is a good day to make progress."
     ],
-
     "afternoon": [
       "Hey Xavier, how's the day treating you?",
       "Still at it. That's what diligence looks like.",
@@ -20,52 +18,64 @@
       "Don't forget to breathe between all that work. 😌",
       "What's the one thing that would make today count?"
     ],
-
     "evening": [
-      "Evening, Xavier. How did today go?",
-      "You made it through another day. That's worth being grateful for. 😌",
-      "Still working, or starting to wind down?",
-      "Evening check-in. How are you doing?",
-      "Whatever didn't get finished can wait. It's not going anywhere bad."
+      "Evening, Xavier. How did the day treat you?",
+      "The evening is here. Take stock of the good, then let the rest settle. 💙",
+      "You've made it this far today. What deserves your attention now?"
     ],
-
     "night": [
-      "Still around? 🌙 Just so you know, I'm on the quiet end of the day.",
-      "Night mode activated. 🌙",
-      "Anything you want to wrap up before calling it a day?",
-      "Give your brain permission to rest.",
-      "It's getting late, Xavier. Take care of yourself. 💙"
+      "Night has settled in. Let your mind slow down a little. 🌙",
+      "A quiet hello before the day closes. Take care of yourself.",
+      "If you've done what you can today, it's okay to leave the rest for tomorrow."
     ],
-
     "lateNight": [
-      "Xavier... it's getting late. 😴",
-      "One last thing, then we rest. Deal?",
-      "\"Come unto me, all ye that labour and are heavy laden, and I will give you rest.\" Matthew 11:28. Rest isn't a reward, it's wisdom. 🌙",
-      "Tomorrow needs you rested. Close something tonight.",
-      "You've been at this for a while. It's time to call it a night."
+      "It's quiet out there, Xavier. Let the world wait a little. 🌙",
+      "Late-night check-in. If the day is done, give yourself permission to rest.",
+      "Still awake? Be gentle with yourself. Tomorrow can have its own turn."
+    ],
+    "earlyMorning": [
+      "Good morning, Xavier. A fresh page is waiting. ☀️",
+      "The day is just opening. What's one good thing you'd like to begin?",
+      "Morning, my friend. Take a breath, find your footing, and start gently."
+    ],
+    "lateMorning": [
+      "The morning is moving along. How's your first stretch of the day?",
+      "Late-morning check-in. Have you made room for what matters today?",
+      "A little momentum goes a long way. What's next on your list?"
+    ],
+    "earlyAfternoon": [
+      "Good afternoon, Xavier. Pause, reset, and choose your next step. 🌤️",
+      "The day has turned a corner. How are things going so far?",
+      "Early-afternoon check-in. Don't forget to give yourself a breather."
+    ],
+    "lateAfternoon": [
+      "Afternoon is getting on. What's one thing you'd still like to move forward?",
+      "A little check-in before evening arrives. How's your energy?",
+      "You're allowed to pause and reset before the next stretch."
+    ],
+    "veryLate": [
+      "It's getting late, Xavier. Let's start easing out of the day. 🌆",
+      "A late check-in. Anything urgent left, or can the rest wait until tomorrow?",
+      "The day is winding down. Don't forget that rest belongs in the plan."
     ]
   },
-
   "breaks": [
     "Hey Xavier, time for a break?",
     "Need a quick stretch?",
     "Take five. You're doing well.",
     "Step away from the desk for a moment. Come back sharper."
   ],
-
   "work": [
     "Still working hard? Keep going. 💙",
     "How's it going, Xavier?",
     "\"whatever you do, do it heartily, as to the Lord.\" Colossians 3:23. Whatever this is, it counts. 📖",
     "Keep going. Don't grow weary in doing well — the harvest comes in its own time. Galatians 6:9."
   ],
-
   "rhapsody": [
     "Good morning Xavier! Have you read today's Rhapsody of Realities? 📖",
     "Hey Xavier, have you had your time with the Word today? ☁️📖",
     "Today's gentle reminder: have you read your Rhapsody yet?"
   ],
-
   "rhapsodyNotYet": [
     "Not yet? No worries. A few minutes with today's message will set the tone for the whole day. 📖",
     "Still a good window today. Go and have a read — then come back and tell me what stood out.",
@@ -73,19 +83,16 @@
     "Just a few minutes with the Word, Xavier. It's worth the detour. ❤️",
     "\"thou shalt meditate therein day and night... then thou shalt make thy way prosperous.\" Joshua 1:8. That's the promise behind today's reading. 📖"
   ],
-
   "rhapsodyYesPrompt": [
     "Nice! 😊 What was today's article title?",
     "What was today's one called?"
   ],
-
   "rhapsodyCompleted": [
     "Nice one, Xavier. 📖 That's time with the Word well spent. Now let it shape the day.",
     "Excellent. The point isn't just reading it — it's living it. Go carry today's message with you. ☁️",
     "Beautiful. Hold on to the line that stood out and let it work in you.",
     "That's the kind of consistency that changes a person. Same time tomorrow? ✨"
   ],
-
   "dailyGoals": {
     "firstReminder": [
       "Just a gentle check-in on today's goals. No rush — which one matters most right now? 🎯",
@@ -118,43 +125,70 @@
       "New day, fresh start. Let's set something worth finishing. 🎯"
     ],
     "noGoals": [
-     "Good morning. Before the day fills up, let's give it direction. ✨",
-	 "No goals for today yet. Want to name one thing you'd like to finish?",
+      "Good morning. Before the day fills up, let's give it direction. ✨",
+      "No goals for today yet. Want to name one thing you'd like to finish?",
       "An empty list is just potential. Give me one thing and I'll keep it with you."
     ]
   },
-
   "offlineReplies": [
     {
-      "match": ["hi", "hello", "hey"],
+      "match": [
+        "hi",
+        "hello",
+        "hey"
+      ],
       "reply": "Hi Xavier! How can I help? ☁️"
     },
     {
-      "match": ["how are you", "how're you"],
+      "match": [
+        "how are you",
+        "how're you"
+      ],
       "reply": "Doing well, Xavier. How's your side of the screen?"
     },
     {
-      "match": ["tired", "sleepy", "exhausted"],
+      "match": [
+        "tired",
+        "sleepy",
+        "exhausted"
+      ],
       "reply": "Take a little breather, Xavier. You've been carrying a lot. 💙"
     },
     {
-      "match": ["water", "thirsty", "drink"],
+      "match": [
+        "water",
+        "thirsty",
+        "drink"
+      ],
       "reply": "Go drink some water. Stay hydrated. 💧"
     },
     {
-      "match": ["stressed", "stress", "overwhelmed"],
+      "match": [
+        "stressed",
+        "stress",
+        "overwhelmed"
+      ],
       "reply": "Breathe, Xavier. Put it down for a minute, take it to God with thanksgiving, and let the peace do its work. Philippians 4:6–7. Then work the part that's yours."
     },
     {
-      "match": ["worried", "worry", "anxious", "anxiety"],
+      "match": [
+        "worried",
+        "worry",
+        "anxious",
+        "anxiety"
+      ],
       "reply": "Name the actual thing — it's usually smaller than the feeling. Take it to God plainly, then do the part that's yours. One step. 🕊️"
     },
     {
-      "match": ["sad", "down", "discouraged", "low"],
+      "match": [
+        "sad",
+        "down",
+        "discouraged",
+        "low"
+      ],
       "reply": "I'm sorry, Xavier. You don't have to perform for me. Talk to me about it, or let me just keep you company for a while. 💙"
     }
   ],
-
   "fallbackReplies": [
     "I'm listening, Xavier. Tell me a little more. ☁️",
     "Got you. What are you working on?",
