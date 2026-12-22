@@ -460,7 +460,7 @@ function renderTodayGoals() {
       window.PraxiNative.showFloatingCompanion(
         message,
         'daily-goals',
-        'praxi-happy.png',
+        'InShot_20261221_215139755.png',
         false
       );
     } catch (companionError) {
