@@ -29,6 +29,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Random;
+import java.io.InputStream;
 
 /**
  * Praxi's on-device reminders.
@@ -166,7 +167,7 @@ public final class PraxiNotifications {
         int safeStreak = Math.max(1, streak);
         String headline = "Rhapsody completed";
         String detail = "You're on a " + safeStreak + "-day reading streak.";
-        Bitmap artwork = decodeNotificationArtwork(ctx, R.drawable.praxi_excited);
+        Bitmap artwork = decodeNotificationAsset(ctx, "InShot_20261221_215139755.png");
         Bitmap card = createCompletionCard(artwork, safeStreak, topic);
 
         Intent open = new Intent(ctx, MainActivity.class);
@@ -200,7 +201,7 @@ public final class PraxiNotifications {
     public static void postDailyGoalCompletion(Context ctx, String goalTitle,
                                                int completed, int total, boolean allCompleted) {
         ensureChannel(ctx, "celebration");
-        Bitmap artwork = decodeNotificationArtwork(ctx, R.drawable.praxi_excited);
+        Bitmap artwork = decodeNotificationAsset(ctx, "InShot_20261221_215139755.png");
         String safeGoal = goalTitle == null || goalTitle.trim().isEmpty()
                 ? "Your daily goal" : goalTitle.trim();
 
@@ -748,6 +749,28 @@ public final class PraxiNotifications {
                 return R.drawable.praxi_evening_reflective;
             default:
                 return R.drawable.praxi_night_calm;
+        }
+    }
+
+    /** Decode the shared Praxi celebration PNG from the same bundled asset used by the WebView. */
+    private static Bitmap decodeNotificationAsset(Context ctx, String assetName) {
+        String path = "public/assets/" + assetName;
+        try (InputStream boundsStream = ctx.getAssets().open(path)) {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeStream(boundsStream, null, bounds);
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            int largest = Math.max(bounds.outWidth, bounds.outHeight);
+            int sample = 1;
+            while (largest / (sample * 2) >= 512) sample *= 2;
+            options.inSampleSize = sample;
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            try (InputStream imageStream = ctx.getAssets().open(path)) {
+                return BitmapFactory.decodeStream(imageStream, null, options);
+            }
+        } catch (Exception error) {
+            android.util.Log.w("PraxiNotifications", "Could not load shared celebration artwork: " + assetName, error);
+            return null;
         }
     }
 
