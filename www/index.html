@@ -549,7 +549,7 @@
               <h2 id="weekly-rhythm-title">Your rhythm, at a glance</h2>
               <button class="section-info-button" type="button" data-info-toggle="weekly-rhythm-info" aria-controls="weekly-rhythm-info" aria-expanded="false" aria-label="About your weekly rhythm">i</button>
             </div>
-            <div class="section-info-panel" id="weekly-rhythm-info" hidden>
+            <div class="section-info-panel" id="weekly-rhythm-info" aria-hidden="true">
               This view counts the days you completed at least one Daily Goal and the days you read Rhapsody during the last seven calendar days.
             </div>
           </div>
@@ -570,7 +570,7 @@
               <h2 id="device-rhythm-title">Your screen-time rhythm</h2>
               <button class="section-info-button" type="button" data-info-toggle="device-rhythm-info" aria-controls="device-rhythm-info" aria-expanded="false" aria-label="About your screen-time rhythm">i</button>
             </div>
-            <div class="section-info-panel" id="device-rhythm-info" hidden>
+            <div class="section-info-panel" id="device-rhythm-info" aria-hidden="true">
               A private, on-device view of your recent usage, helping you stay aware. Praxi uses Android's Usage Access to show today's screen time and the previous six days. Your usage details stay on this phone and are not uploaded by Praxi.
             </div>
           </div>
@@ -3130,7 +3130,7 @@
     </div>
 
     <p class="settings-muted widget-type-hint">
-      Choose a preview, then add it. Greetings, Daily, Streak and Quick Actions can each live on your home screen separately.
+      Choose a widget to see its appearance, then add it to your home screen.
     </p>
 
     <div
@@ -3222,43 +3222,35 @@
 
     </div>
 
-    <div
-      class="widget-preview widget-preview-daily hidden"
-      id="widgetPreviewStreak"
-    >
-      <div class="widget-preview-daily-head">
+    <div class="widget-preview widget-preview-streak hidden" id="widgetPreviewStreak">
+      <div class="widget-preview-streak-copy">
         <span class="widget-preview-daily-title">RHAPSODY STREAK</span>
-        <span class="widget-preview-daily-date">🔥</span>
+        <strong class="widget-preview-streak-value" id="widget-preview-streak-value">0</strong>
+        <span class="widget-preview-streak-caption" id="widget-preview-streak-caption">days of consistency</span>
+        <span class="widget-preview-streak-week">M&nbsp;&nbsp;T&nbsp;&nbsp;W&nbsp;&nbsp;T&nbsp;&nbsp;F&nbsp;&nbsp;S&nbsp;&nbsp;S</span>
+        <span class="widget-preview-streak-marks" id="widget-preview-streak-marks">• &nbsp;• &nbsp;• &nbsp;• &nbsp;• &nbsp;• &nbsp;•</span>
+        <span class="widget-preview-streak-status" id="widget-preview-streak-status">Today's reading is waiting</span>
       </div>
-      <div class="widget-preview-daily-row">
-        <span class="widget-preview-daily-key">Current streak</span>
-        <strong class="widget-preview-daily-value" id="widget-preview-streak-value">0 days</strong>
-      </div>
-      <div class="widget-preview-daily-row">
-        <span class="widget-preview-daily-key">Today</span>
-        <strong class="widget-preview-daily-value" id="widget-preview-streak-status">Not read yet</strong>
-      </div>
+      <span class="widget-preview-streak-flame" aria-hidden="true">🔥</span>
     </div>
 
     <div class="widget-preview quick-actions-preview hidden" id="widgetPreviewQuick">
       <div class="quick-preview-heading">
-        <div><span class="widget-preview-daily-title">PRAXI · QUICK ACTIONS</span><small>Your shortcuts, one tap away</small></div>
-        <span class="quick-preview-size-label" id="quick-preview-size-label">MEDIUM</span>
+        <span class="quick-preview-logo">P</span>
+        <div class="quick-preview-heading-copy">
+          <strong>QUICK ACTIONS</strong>
+          <small>Your Praxi shortcuts</small>
+        </div>
+        <span class="quick-preview-sparkle" aria-hidden="true">✦</span>
       </div>
       <div class="quick-preview-grid" id="quick-preview-grid">
-        <div class="quick-preview-action">🎯 <span>Daily Goals</span></div>
+        <div class="quick-preview-action">🎯 <span>Goals</span></div>
         <div class="quick-preview-action">📖 <span>Rhapsody</span></div>
         <div class="quick-preview-action">⏱ <span>Focus</span></div>
-        <div class="quick-preview-action">📝 <span>Quick Notes</span></div>
-        <div class="quick-preview-action">🔔 <span>Notifications</span></div>
+        <div class="quick-preview-action">📝 <span>Notes</span></div>
+        <div class="quick-preview-action">🎮 <span>Games</span></div>
         <div class="quick-preview-action">⌂ <span>Open Praxi</span></div>
       </div>
-      <div class="quick-preview-sizes" role="group" aria-label="Preview Quick Actions widget size">
-        <button type="button" data-quick-preview-size="small">Small · 2</button>
-        <button type="button" data-quick-preview-size="medium" class="active">Medium · 4</button>
-        <button type="button" data-quick-preview-size="large">Large · 6</button>
-      </div>
-      <p class="quick-preview-note">The widget adapts to the size you choose on your home screen.</p>
     </div>
 
     <p class="settings-tip">
