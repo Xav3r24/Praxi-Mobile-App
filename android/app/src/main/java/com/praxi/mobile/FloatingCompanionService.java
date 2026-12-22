@@ -79,12 +79,20 @@ public class FloatingCompanionService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         readCompanionSettings();
-        if (intent != null && "SHOW_SCHEDULED".equals(intent.getAction())
-                && getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
-                        .getBoolean("focusSessionActive", false)) {
-            // Keep the dormant companion available, but let an active Focus
-            // session remain interruption-free. Explicit events still pass.
-            return START_STICKY;
+        if (intent != null && "SHOW_SCHEDULED".equals(intent.getAction())) {
+            android.content.SharedPreferences focusPrefs =
+                    getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
+            boolean focusActive = focusPrefs.getBoolean("focusSessionActive", false);
+            long focusEndAt = focusPrefs.getLong("focusSessionEndAt", 0L);
+            if (focusActive && focusEndAt > System.currentTimeMillis()) {
+                // Keep the dormant companion available, but let an active Focus
+                // session remain interruption-free. Explicit events still pass.
+                return START_STICKY;
+            }
+            if (focusActive) {
+                focusPrefs.edit().putBoolean("focusSessionActive", false)
+                        .putLong("focusSessionEndAt", 0L).apply();
+            }
         }
         if (intent != null && "SUMMON".equals(intent.getAction())) {
             showManualCompanion();
