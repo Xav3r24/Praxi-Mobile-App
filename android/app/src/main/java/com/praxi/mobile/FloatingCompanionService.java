@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.MediaPlayer;
+import android.media.AudioAttributes;
 import android.graphics.Matrix;
 import android.graphics.PixelFormat;
 import android.os.Build;
@@ -446,9 +447,34 @@ public class FloatingCompanionService extends Service {
         showActiveCompanion(message, route, artwork, showRhapsodyAction);
     }
 
+    /** A full-body appearance is an audible interaction, not just a visual overlay. */
+    private void playAppearanceSound() {
+        android.content.SharedPreferences soundPrefs =
+            getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
+        if (!soundPrefs.getBoolean("rem_sound_enabled", true)) return;
+        try {
+            MediaPlayer player = MediaPlayer.create(this, R.raw.praxi_default_notification);
+            if (player == null) return;
+            player.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build());
+            player.setVolume(1f, 1f);
+            player.setOnCompletionListener(MediaPlayer::release);
+            player.setOnErrorListener((mediaPlayer, what, extra) -> {
+                mediaPlayer.release();
+                return true;
+            });
+            player.start();
+        } catch (Exception error) {
+            android.util.Log.w("FloatingCompanion", "Could not play companion appearance sound", error);
+        }
+    }
+
     private void showActiveCompanion(String message, String route, String artwork, boolean showRhapsodyAction) {
         if (windowManager == null || !Settings.canDrawOverlays(this)) return;
         active = true;
+        playAppearanceSound();
         activeRoute = route == null ? "home" : route;
         removeView();
 
