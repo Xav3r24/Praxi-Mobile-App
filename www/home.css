@@ -7538,9 +7538,9 @@ border: 1px solid var(--accent-soft);
   flex: 0 0 22px;
   width: 22px;
   height: 22px;
-  border-radius: 7px;
+  border-radius: 50%;
   color: #fff;
-  background: linear-gradient(135deg, #496de0, #2b438f);
+  background: linear-gradient(90deg, #496DE0, #2B438F);
   font-size: 13px;
   font-weight: 800;
 }
