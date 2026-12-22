@@ -15,6 +15,9 @@ jobs:
   android-debug-apk:
     name: Build installable Android test APK
     runs-on: ubuntu-latest
+    env:
+      PRAXI_KEYSTORE_BASE64: ${{ secrets.PRAXI_KEYSTORE_BASE64 }}
+      PRAXI_KEYSTORE_PASSWORD: ${{ secrets.PRAXI_KEYSTORE_PASSWORD }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -44,16 +47,13 @@ jobs:
         run: npx cap sync android
 
       - name: Prepare persistent Praxi signing key
-        if: ${{ secrets.PRAXI_KEYSTORE_BASE64 != '' && secrets.PRAXI_KEYSTORE_PASSWORD != '' }}
-        env:
-          PRAXI_KEYSTORE_BASE64: ${{ secrets.PRAXI_KEYSTORE_BASE64 }}
+        if: ${{ env.PRAXI_KEYSTORE_BASE64 != '' && env.PRAXI_KEYSTORE_PASSWORD != '' }}
         run: |
           echo "$PRAXI_KEYSTORE_BASE64" | base64 --decode > android/app/praxi-upload.jks
 
       - name: Build debug APK
         working-directory: android
         env:
-          PRAXI_KEYSTORE_PASSWORD: ${{ secrets.PRAXI_KEYSTORE_PASSWORD }}
           VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x ./gradlew
