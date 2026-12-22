@@ -441,6 +441,14 @@ public final class PraxiUsageMonitor {
         return false;
     }
 
+    /** Whether a user-enabled session-break reminder may be used for a manual check-in. */
+    public static boolean isManualBreakPromptEnabled(Context context) {
+        if (!hasUsageAccess(context)) return false;
+        JSONObject config = getConfig(context);
+        return config.optBoolean("enabled", false)
+                && config.optBoolean("sessionBreakEnabled", true);
+    }
+
     private static boolean isEnabled(Context context) {
         return getConfig(context).optBoolean("enabled", false);
     }
