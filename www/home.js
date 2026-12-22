@@ -6606,21 +6606,33 @@ if (deviceToday || deviceAverage || deviceInsight || deviceUsageWeek) {
         const apps = Array.isArray(usage.topApps) ? usage.topApps.slice(0, 3) : [];
         const appNames = apps.map((app) => app && app.name).filter(Boolean);
         deviceInsight.textContent = appNames.length
-          ? 'Your most-used apps today include ' + appNames.join(', ') + '. Use this snapshot to decide whether your time is going where you want it to go.'
-          : 'Your usage snapshot stays on this device. A little awareness can help you make intentional choices.';
+          ? 'Today, your most-used apps include ' + appNames.join(', ') + '. This snapshot can help you check whether your time is going where you want it to go.'
+          : 'Your screen-time summary is available on this device. Take a look and see whether the balance feels right.';
       }
     } else {
       if (deviceToday) deviceToday.textContent = 'Not available';
       if (deviceAverage) deviceAverage.textContent = 'Not available';
       if (deviceUsageWeek) deviceUsageWeek.innerHTML = '';
       if (deviceInsight) deviceInsight.textContent =
-        'Enable Device Awareness and grant Android Usage Access in Settings to see your private usage rhythm here.';
+        'Turn on Device Awareness and allow Usage Access in Android settings to see your screen-time rhythm here.';
     }
   } catch (usageError) {
     if (deviceInsight) deviceInsight.textContent =
       'Device usage details are temporarily unavailable. Your other Praxi features are unaffected.';
   }
 }
+
+// Small, accessible information toggles for the dashboard rhythm cards.
+document.querySelectorAll('[data-info-toggle]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const panelId = button.getAttribute('data-info-toggle');
+    const panel = panelId ? document.getElementById(panelId) : null;
+    if (!panel) return;
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    button.setAttribute('aria-expanded', String(opening));
+  });
+});
 
 const dashboardMoments =
   document.getElementById(
