@@ -190,6 +190,30 @@
     };
   }
 
+  // Keep one Quick Notes entry for each Rhapsody reading date.
+  // A stable ID makes edits/re-saves update the same note instead of duplicating it.
+  function syncRhapsodyQuickNote(entry) {
+    const notes = getQuickNotes();
+    const id = 'rhapsody-' + entry.date;
+    const now = new Date().toISOString();
+    const escapeHtml = (value) => String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const reflectionHtml = escapeHtml(entry.reflection || '').replace(/\\r?\\n/g, '<br>');
+    const content = reflectionHtml ? '<p>' + reflectionHtml + '</p>' : '<p></p>';
+    const existing = notes.find((note) => note && note.id === id);
+    if (existing) {
+      existing.title = entry.topic || 'Rhapsody reading';
+      existing.content = content;
+      existing.tags = Array.from(new Set([...(Array.isArray(existing.tags) ? existing.tags : []), 'Rhapsody']));
+      existing.updatedAt = now;
+      existing.archived = false;
+    } else {
+      notes.unshift({ id, title: entry.topic || 'Rhapsody reading', content, theme: 'praxi', tags: ['Rhapsody'], pinned: false, archived: false, createdAt: now, updatedAt: now });
+    }
+    saveQuickNotes(notes);
+  }
+
   // `reflection` is the optional "what stood out to you" note the user
   // writes after reading. Additive: old history entries without it are
   // untouched and simply report an empty string.
@@ -218,6 +242,8 @@
       });
     }
     writeJSON(KEYS.rhapsody, r);
+    const savedEntry = r.history.find((h) => h.date === today);
+    if (savedEntry) syncRhapsodyQuickNote(savedEntry);
     return {
       read: true,
       topic: finalTopic,
