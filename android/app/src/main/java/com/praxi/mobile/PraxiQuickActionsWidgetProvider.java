@@ -14,14 +14,14 @@ import android.widget.RemoteViews;
 public class PraxiQuickActionsWidgetProvider extends AppWidgetProvider {
     private static final String[] ROUTES = {
             "daily-goals", "rhapsody", "focus",
-            "quick-notes", "notifications", "home"
+            "quick-notes", "games", "home"
     };
     private static final int[] VIEW_IDS = {
             R.id.quick_action_goals,
             R.id.quick_action_rhapsody,
             R.id.quick_action_focus,
             R.id.quick_action_notes,
-            R.id.quick_action_notifications,
+            R.id.quick_action_games,
             R.id.quick_action_home
     };
 
