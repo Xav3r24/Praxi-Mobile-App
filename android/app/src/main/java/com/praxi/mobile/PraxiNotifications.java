@@ -247,7 +247,7 @@ public final class PraxiNotifications {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .addAction(new NotificationCompat.Action.Builder(
                         R.drawable.ic_praxi_notify, "View Daily Goals", content).build());
-        applyLegacyNotificationSound(builder, ctx, type);
+        applyLegacyNotificationSound(builder, ctx, "celebration");
         NotificationManager manager =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(notificationId, builder.build());
@@ -883,7 +883,7 @@ public final class PraxiNotifications {
                                 snoozeRequestIntent(ctx, type)
                         ).build());
 
-        applyLegacyNotificationSound(builder, ctx);
+        applyLegacyNotificationSound(builder, ctx, type);
         NotificationManager nm =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
