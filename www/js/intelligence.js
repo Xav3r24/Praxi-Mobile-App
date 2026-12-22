@@ -1,0 +1,128 @@
+/* =========================================================
+   PRAXI INTELLIGENCE — CONTEXTUAL HOME COMPANION
+   ---------------------------------------------------------
+   Turns existing goals, Rhapsody and time-of-day state into
+   one calm, useful home-card decision. No network, tracking,
+   or new permissions. The engine only reads app-owned state.
+   ========================================================= */
+(function (root) {
+  'use strict';
+
+  function safeArray(value) {
+    return Array.isArray(value) ? value.filter(function (item) {
+      return typeof item === 'string' && item.trim();
+    }) : [];
+  }
+
+  function choose(pool, fallback) {
+    var list = safeArray(pool);
+    if (!list.length) return fallback;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function currentPeriod(hour) {
+    if (hour < 5) return 'lateNight';
+    if (hour < 12) return 'morning';
+    if (hour < 17) return 'afternoon';
+    if (hour < 21) return 'evening';
+    return 'night';
+  }
+
+  function makeCard(eventId, label, emoji, message, route, period, seed) {
+    var personality = root.PraxiPersonality;
+    var image = personality && typeof personality.selectArtwork === 'function'
+      ? personality.selectArtwork(eventId, seed || eventId)
+      : 'assets/praxi-closeup.png';
+    return {
+      eventId: eventId,
+      label: label,
+      emoji: emoji,
+      text: message,
+      image: image,
+      action: route ? {
+        label: route === 'rhapsody' ? 'Read Rhapsody' : 'Open Daily Goals',
+        page: route
+      } : null,
+      period: period
+    };
+  }
+
+  function createHomeCard(store, messages, date) {
+    if (!store || typeof store.getRhapsodyStatus !== 'function') return null;
+
+    var now = date instanceof Date ? date : new Date();
+    var hour = now.getHours();
+    var period = currentPeriod(hour);
+    var status = store.getRhapsodyStatus() || {};
+    var goalsState = typeof store.ensureCurrentDay === 'function'
+      ? store.ensureCurrentDay() : store.getGoals();
+    var today = goalsState && goalsState.today ? goalsState.today : {};
+    var goals = Array.isArray(today.goals) ? today.goals : [];
+    var total = goals.length;
+    var done = goals.filter(function (goal) {
+      return goal && goal.completed;
+    }).length;
+    var remaining = total - done;
+    var pools = messages || {};
+    var goalMessages = pools.dailyGoals || {};
+
+    // Late night is deliberately quiet. Praxi does not turn an
+    // unfinished checklist or unread devotional into a midnight scold.
+    if (period === 'lateNight' || period === 'night') {
+      if (total > 0 && remaining === 0 && status.read) {
+        return makeCard('goals.allCompleted', 'A GOOD DAY', '🌙',
+          'You have made room for what mattered today. Let the day settle, and rest well. 💙',
+          null, period, today.date);
+      }
+      var nightPool = pools.timeMessages && pools.timeMessages[period];
+      var nightText = choose(nightPool, 'The day can rest now. Take care of yourself. 🌙');
+      return makeCard('greeting.time.' + period, 'WINDING DOWN', '🌙',
+        nightText, null, period, now.toDateString());
+    }
+
+    // Rhapsody gets a gentle morning-to-evening prompt only while unread.
+    if (!status.read && hour >= 7 && hour < 20) {
+      return makeCard('reminder.rhapsody', 'RHAPSODY', '📖',
+        choose(pools.rhapsody, 'Today’s Rhapsody is here whenever you are ready. 📖'),
+        'rhapsody', period, today.date || now.toDateString());
+    }
+
+    if (total > 0 && remaining === 0) {
+      return makeCard('goals.allCompleted', 'GOALS COMPLETE', '🎉',
+        choose(goalMessages.allCompleted, 'You completed every goal today. Take a moment to enjoy that progress. 🎉'),
+        null, period, today.date);
+    }
+
+    if (total > 0 && done > 0) {
+      var partial = choose(goalMessages.partialProgress,
+        done + ' of ' + total + ' goals completed. Keep the next step small and steady. 🎯');
+      partial = partial.replace(/\\{done\\}/g, String(done)).replace(/\\{total\\}/g, String(total));
+      return makeCard('goals.progress', 'DAILY PROGRESS', '🎯',
+        partial, 'daily-goals', period, today.date + ':' + done);
+    }
+
+    if (total > 0 && remaining > 0) {
+      return makeCard('goals.reminder', 'DAILY GOALS', '🎯',
+        choose(goalMessages.firstReminder, 'Your goals are ready when you are. Which one matters most right now? 🎯'),
+        'daily-goals', period, today.date);
+    }
+
+    if (total === 0 && hour >= 8 && hour < 19) {
+      return makeCard('goals.addPrompt', 'SET YOUR DIRECTION', '✨',
+        choose(goalMessages.noGoals, 'What is one thing you would like to make time for today? ✨'),
+        'daily-goals', period, today.date || now.toDateString());
+    }
+
+    var timePool = pools.timeMessages && pools.timeMessages[period];
+    return makeCard('greeting.time.' + period, 'A MOMENT WITH PRAXI',
+      period === 'morning' ? '☀️' : period === 'afternoon' ? '🌤️' : '🌆',
+      choose(timePool, 'Small steps still count. Let’s make today worthwhile.'),
+      null, period, now.toDateString());
+  }
+
+  root.PraxiIntelligence = Object.freeze({
+    version: 1,
+    createHomeCard: createHomeCard,
+    currentPeriod: currentPeriod
+  });
+})(typeof window !== 'undefined' ? window : this);
