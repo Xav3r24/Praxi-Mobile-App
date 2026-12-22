@@ -875,6 +875,13 @@
       });
     }
 
+    var quickActionsBtn = document.getElementById('add-quick-actions-widget-button');
+    if (quickActionsBtn) {
+      quickActionsBtn.addEventListener('click', function () {
+        requestPinWidget('quick');
+      });
+    }
+
     var shuffleBtn = document.getElementById('widget-preview-shuffle');
     if (shuffleBtn) {
       shuffleBtn.addEventListener('click', function () {
