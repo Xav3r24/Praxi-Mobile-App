@@ -435,7 +435,8 @@ public class FloatingCompanionService extends Service {
 
         // Break prompts are grounded in today's device-usage total and are
         // rate-limited. If Usage Access is unavailable, Praxi does not guess.
-        if (contextPromptAllowed && hour >= 8 && hour < 22) {
+        if (contextPromptAllowed && hour >= 8 && hour < 22
+                && PraxiUsageMonitor.isManualBreakPromptEnabled(this)) {
             try {
                 org.json.JSONObject usage =
                         new org.json.JSONObject(PraxiUsageMonitor.getUsageSummary(this));
