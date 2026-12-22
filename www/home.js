@@ -1927,10 +1927,20 @@ async function updateRhapsodyPageStatus() {
         );
 
         if (reflectionText) {
-
-          reflectionText.textContent =
-            todayReflection;
-
+          reflectionText.textContent = todayReflection;
+          reflectionText.classList.add('is-collapsed');
+        }
+        const reflectionToggle = document.getElementById('rhapsody-reflection-toggle');
+        if (reflectionToggle) {
+          reflectionToggle.classList.remove('hidden');
+          reflectionToggle.textContent = 'Show full note';
+          reflectionToggle.setAttribute('aria-expanded', 'false');
+          reflectionToggle.onclick = () => {
+            const expanded = reflectionText && !reflectionText.classList.contains('is-collapsed');
+            if (reflectionText) reflectionText.classList.toggle('is-collapsed', expanded);
+            reflectionToggle.textContent = expanded ? 'Show full note' : 'Show less';
+            reflectionToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+          };
         }
 
       } else {
@@ -1940,10 +1950,11 @@ async function updateRhapsodyPageStatus() {
         );
 
         if (reflectionText) {
-
           reflectionText.textContent = '';
-
+          reflectionText.classList.add('is-collapsed');
         }
+        const reflectionToggle = document.getElementById('rhapsody-reflection-toggle');
+        if (reflectionToggle) reflectionToggle.classList.add('hidden');
 
       }
 
@@ -2038,6 +2049,21 @@ function showRhapsodyStreakCelebration(
   );
 
 }
+
+// Pull-to-refresh asks each page module to re-read its persisted source of truth.
+window.addEventListener('praxi:refresh', async () => {
+  try {
+    await window.PraxiStore.ready();
+    await updateRhapsodyPageStatus();
+    const activePage = document.querySelector('.app-page.active, .app-page:not(.hidden)');
+    if (activePage && activePage.id === 'page-quick-notes') renderQuickNotes();
+    const dashboardRhapsody = document.getElementById('dashboard-rhapsody');
+    const status = await window.praxiAPI.getRhapsodyStatus();
+    if (dashboardRhapsody) dashboardRhapsody.textContent = status && status.read ? 'Read' : 'Unread';
+  } catch (refreshError) {
+    console.warn('[refresh] Could not refresh home data', refreshError);
+  }
+});
 
 window.praxiAPI.onNavigateHomePage(
   (pageName) => {
