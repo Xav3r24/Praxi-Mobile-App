@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.media.MediaPlayer;
+import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -263,6 +264,13 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        /** Keep native notification and companion playback in sync with the app setting. */
+        @JavascriptInterface
+        public void setSoundEnabled(boolean enabled) {
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().putBoolean("rem_sound_enabled", enabled).apply();
+        }
+
         /** Play one of Praxi's original local sound effects when sound is enabled. */
         @JavascriptInterface
         public void playPraxiSound(String kind) {
@@ -275,7 +283,11 @@ public class MainActivity extends BridgeActivity {
             else if ("sad".equals(kind)) resource = R.raw.praxi_sad_ring;
             else resource = R.raw.praxi_default_notification;
             try {
-                MediaPlayer player = MediaPlayer.create(MainActivity.this, resource);
+                AudioAttributes attributes = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                MediaPlayer player = MediaPlayer.create(MainActivity.this, resource, attributes, 0);
                 if (player == null) return;
                 player.setOnCompletionListener(MediaPlayer::release);
                 player.setOnErrorListener((mediaPlayer, what, extra) -> {
