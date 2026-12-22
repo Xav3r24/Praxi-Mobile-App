@@ -301,9 +301,12 @@ public class MainActivity extends BridgeActivity {
 
         /** Let the native companion avoid casual pop-ups during an active Focus session. */
         @JavascriptInterface
-        public void setFocusSessionActive(boolean active) {
+        public void setFocusSessionActive(boolean active, long endAtMillis) {
             getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .edit().putBoolean("focusSessionActive", active).apply();
+                    .edit()
+                    .putBoolean("focusSessionActive", active)
+                    .putLong("focusSessionEndAt", active ? Math.max(0L, endAtMillis) : 0L)
+                    .apply();
         }
 
         /** Return today's device usage totals for the home activity feed. */
