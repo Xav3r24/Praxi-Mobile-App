@@ -873,7 +873,11 @@ public final class PraxiNotifications {
         NotificationManager nm =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
-            nm.notify(requestCode(type), builder.build());
+            // Give each test its own ID so repeated taps are fresh alerts, not silent in-place updates.
+            int notificationId = "test".equals(type)
+                    ? 30_000 + (int) (System.currentTimeMillis() % 1_000_000L)
+                    : requestCode(type);
+            nm.notify(notificationId, builder.build());
             recordDelivery(ctx, type, title, text);
         }
     }
@@ -1138,6 +1142,7 @@ public final class PraxiNotifications {
         if (TYPE_RHAPSODY.equals(type)) return 2002;
         if (TYPE_GREETINGS.equals(type)) return 2003;
         if (TYPE_WORK.equals(type)) return 2004;
+        if (TYPE_COMPANION_CASUAL.equals(type)) return 2005;
         return 2099;
     }
 }
