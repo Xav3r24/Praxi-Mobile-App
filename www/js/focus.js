@@ -22,7 +22,7 @@
       if(!Number.isFinite(duration)||duration<60000||duration>3600000)return;
       state={status:v.status,durationMs:duration,remainingMs:Math.max(0,Math.min(duration,Number.isFinite(remaining)?remaining:duration)),endAt:v.endAt!=null&&Number.isFinite(Number(v.endAt))?Number(v.endAt):null,intention:typeof v.intention==='string'?v.intention.slice(0,100):''};
       selected=Math.round(duration/60000);
-      if(state.status==='running'&&state.endAt){state.remainingMs=Math.max(0,state.endAt-Date.now());if(!state.remainingMs)complete();}
+      if(state.status==='running'&&state.endAt){state.remainingMs=Math.max(0,Math.min(state.durationMs,state.endAt-Date.now()));if(!state.remainingMs)complete();}else if(state.status==='running'){state.status='paused';}
     }catch(e){console.warn('[Focus] Restore failed',e);}
   }
   function format(ms){const n=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
@@ -38,7 +38,7 @@
     options.forEach(b=>{const active=Number(b.dataset.minutes)===selected;b.classList.toggle('active',active);b.disabled=state.status==='running'||state.status==='paused';b.setAttribute('aria-pressed',String(active));});
     if(note)note.textContent=state.status==='completed'?'You gave this time to something that matters. Take a breath before your next step. 💙':state.status==='running'?(state.intention?'Stay with it: '+state.intention:'One thing at a time. You are doing enough by being here.'):state.status==='paused'?'Your session is safely paused. Resume when you are ready.':'No pressure to do everything. Just begin with one thing.';
   }
-  function tick(){if(state.status!=='running'||!state.endAt)return;state.remainingMs=Math.max(0,state.endAt-Date.now());if(!state.remainingMs)complete();else render();}
+  function tick(){if(state.status!=='running'||!state.endAt)return;state.remainingMs=Math.max(0,Math.min(state.durationMs,state.endAt-Date.now()));if(!state.remainingMs)complete();else render();}
   function start(){
     if(state.status==='running')return;
     if(state.status==='idle'||state.status==='completed'){state.durationMs=selected*60000;state.remainingMs=state.durationMs;state.intention=intention?intention.value.trim().slice(0,100):'';}
