@@ -39,6 +39,7 @@
       });
     });
 
+    initPullToRefresh();
     initWidgetSection();
     consumeLaunchRoute();
     pushRemindersToNative();
@@ -53,6 +54,53 @@
       if (!document.hidden) updateGreeting();
     });
     window.addEventListener('focus', updateGreeting);
+  }
+
+
+  function initPullToRefresh() {
+    if (document.getElementById('praxi-pull-refresh')) return;
+    var indicator = document.createElement('div');
+    indicator.id = 'praxi-pull-refresh';
+    indicator.className = 'praxi-pull-refresh';
+    indicator.innerHTML = '<span class="praxi-pull-refresh-spinner" aria-hidden="true"></span><span class="praxi-pull-refresh-label">Pull to refresh</span>';
+    document.body.appendChild(indicator);
+    var startY = 0, pullDistance = 0, tracking = false, refreshing = false;
+    var threshold = 82, label = indicator.querySelector('.praxi-pull-refresh-label');
+    document.addEventListener('touchstart', function (event) {
+      if (refreshing || !event.touches || event.touches.length !== 1) return;
+      var scrollTop = document.scrollingElement ? document.scrollingElement.scrollTop : window.pageYOffset;
+      if (scrollTop > 0) return;
+      startY = event.touches[0].clientY; pullDistance = 0; tracking = true;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (event) {
+      if (!tracking || refreshing || !event.touches || event.touches.length !== 1) return;
+      var delta = event.touches[0].clientY - startY;
+      if (delta <= 0) { tracking = false; indicator.classList.remove('visible'); return; }
+      pullDistance = Math.min(delta * 0.58, 112);
+      indicator.style.transform = 'translate(-50%, ' + Math.max(-48, -48 + pullDistance) + 'px)';
+      indicator.classList.add('visible');
+      label.textContent = pullDistance >= threshold ? 'Release to refresh' : 'Pull to refresh';
+    }, { passive: true });
+    document.addEventListener('touchend', function () {
+      if (!tracking) return; tracking = false;
+      if (pullDistance >= threshold && !refreshing) {
+        refreshing = true; indicator.classList.add('refreshing');
+        label.textContent = 'Refreshing Praxi…'; indicator.style.transform = 'translate(-50%, 12px)';
+        Promise.resolve(window.PraxiStore && window.PraxiStore.ready ? window.PraxiStore.ready() : null)
+          .then(function () {
+            if (typeof refreshDynamic === 'function') refreshDynamic();
+            window.dispatchEvent(new CustomEvent('praxi:refresh'));
+            if (window.PraxiWidgetSync && typeof window.PraxiWidgetSync.refresh === 'function') window.PraxiWidgetSync.refresh();
+            return new Promise(function (resolve) { setTimeout(resolve, 650); });
+          })
+          .catch(function (error) { console.warn('[refresh] Pull refresh failed', error); })
+          .then(function () {
+            refreshing = false; indicator.classList.remove('refreshing', 'visible');
+            indicator.style.transform = 'translate(-50%, -48px)'; label.textContent = 'Pull to refresh';
+          });
+      } else { indicator.classList.remove('visible'); indicator.style.transform = 'translate(-50%, -48px)'; }
+      pullDistance = 0;
+    }, { passive: true });
   }
 
   /* ---------------- helpers ---------------- */
