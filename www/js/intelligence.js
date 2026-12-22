@@ -50,6 +50,22 @@
     };
   }
 
+  // Keep the home card's language and visual cue aligned with the same
+  // eight-part day used by native tray reminders and floating greetings.
+  function greetingPresentation(period) {
+    var presentation = {
+      lateNight: { label: 'LATE NIGHT', emoji: '🌙' },
+      earlyMorning: { label: 'EARLY MORNING', emoji: '🌅' },
+      lateMorning: { label: 'LATE MORNING', emoji: '☀️' },
+      earlyAfternoon: { label: 'EARLY AFTERNOON', emoji: '🌤️' },
+      lateAfternoon: { label: 'LATE AFTERNOON', emoji: '🌤️' },
+      evening: { label: 'EVENING', emoji: '🌆' },
+      veryLate: { label: 'WINDING DOWN', emoji: '🌇' },
+      night: { label: 'NIGHT', emoji: '🌙' }
+    };
+    return presentation[period] || presentation.earlyMorning;
+  }
+
   function createHomeCard(store, messages, date) {
     if (!store || typeof store.getRhapsodyStatus !== 'function') return null;
 
@@ -117,8 +133,8 @@
     }
 
     var timePool = pools.timeMessages && pools.timeMessages[period];
-    return makeCard('greeting.time.' + period, 'A MOMENT WITH PRAXI',
-      period === 'morning' ? '☀️' : period === 'afternoon' ? '🌤️' : '🌆',
+    var greeting = greetingPresentation(period);
+    return makeCard('greeting.time.' + period, greeting.label, greeting.emoji,
       choose(timePool, 'Small steps still count. Let’s make today worthwhile.'),
       null, period, now.toDateString());
   }
