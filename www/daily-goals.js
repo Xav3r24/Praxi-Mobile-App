@@ -222,31 +222,46 @@ async function loadDailyGoals() {
    SAVE DATA
    ========================================================= */
 
+// Run before a user mutation so a goal added just after midnight is
+// correctly assigned to the new day, not archived with yesterday's goals.
+async function ensureCurrentGoalsDay() {
+  const today = getCurrentGoalsDate();
+  if (!loadedGoalsDate) {
+    loadedGoalsDate = today;
+    return false;
+  }
+  if (loadedGoalsDate === today) return false;
+
+  const previousDate = loadedGoalsDate;
+  historyData = historyData.filter((entry) => entry && entry.date !== previousDate);
+  if (todayGoalsData.length) {
+    historyData.unshift({
+      date: previousDate,
+      goals: todayGoalsData.slice()
+    });
+  }
+
+  todayGoalsData = [];
+  loadedGoalsDate = today;
+  startedNewDay = true;
+
+  await window.praxiAPI.saveDailyGoals({
+    today: { date: today, goals: [] },
+    history: historyData,
+    newDay: true
+  });
+
+  renderTodayGoals();
+  renderHistory();
+  return true;
+}
+
 async function saveDailyGoals() {
 
   try {
 
     const today = getCurrentGoalsDate();
-
-    // If Praxi stayed open overnight, archive the previous day's goals
-    // before saving. Replace an existing archive for that date rather
-    // than creating a duplicate if the store already rolled over.
-    if (loadedGoalsDate && loadedGoalsDate !== today) {
-      historyData = historyData.filter((entry) => entry && entry.date !== loadedGoalsDate);
-      if (todayGoalsData.length) {
-        historyData.unshift({
-          date: loadedGoalsDate,
-          goals: todayGoalsData.slice()
-        });
-      }
-      todayGoalsData = [];
-      loadedGoalsDate = today;
-      startedNewDay = true;
-      renderTodayGoals();
-      renderHistory();
-    } else if (!loadedGoalsDate) {
-      loadedGoalsDate = today;
-    }
+    loadedGoalsDate = today;
 
     await window.praxiAPI.saveDailyGoals({
 
@@ -404,6 +419,7 @@ function renderTodayGoals() {
       checkbox.addEventListener(
   'change',
   async () => {
+    if (await ensureCurrentGoalsDay()) return;
     goal.completed =
       checkbox.checked;
 
@@ -803,6 +819,11 @@ confirmGoalButton.addEventListener(
 
     if (editingGoal) {
 
+      if (await ensureCurrentGoalsDay()) {
+        closeAddGoalDialog();
+        return;
+      }
+
       editingGoal.title =
         title;
 
@@ -821,6 +842,8 @@ confirmGoalButton.addEventListener(
     /* -----------------------------------------------------
        ADD NEW GOAL
        ----------------------------------------------------- */
+
+    await ensureCurrentGoalsDay();
 
     const newGoal = {
   id: Date.now(),
