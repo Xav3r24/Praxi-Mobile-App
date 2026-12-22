@@ -2104,19 +2104,43 @@ function showRhapsodyStreakCelebration(
 
 }
 
-// Pull-to-refresh asks each page module to re-read its persisted source of truth.
+// Pull-to-refresh re-reads persisted data for every page module.
+// Quick Notes is refreshed even while hidden so Rhapsody entries are already
+// visible the moment the user opens the list. Keep each refresh independent:
+// a dashboard/Rhapsody rendering error must never prevent Notes from updating.
 window.addEventListener('praxi:refresh', async () => {
   try {
-    await window.PraxiStore.ready();
+    if (window.PraxiStore && typeof window.PraxiStore.ready === 'function') {
+      await window.PraxiStore.ready();
+    }
+  } catch (storeReadyError) {
+    console.warn('[refresh] Store readiness check failed:', storeReadyError);
+  }
+
+  try {
+    if (typeof renderQuickNotes === 'function') renderQuickNotes();
+  } catch (notesRefreshError) {
+    console.warn('[refresh] Could not refresh Quick Notes:', notesRefreshError);
+  }
+
+  try {
     await updateRhapsodyPageStatus();
+  } catch (rhapsodyRefreshError) {
+    console.warn('[refresh] Could not refresh Rhapsody:', rhapsodyRefreshError);
+  }
+
+  try {
     await loadDashboardStats();
-    const activePage = document.querySelector('.app-page.active, .app-page:not(.hidden)');
-    if (activePage && activePage.id === 'page-quick-notes') renderQuickNotes();
+  } catch (dashboardRefreshError) {
+    console.warn('[refresh] Could not refresh dashboard:', dashboardRefreshError);
+  }
+
+  try {
     const dashboardRhapsody = document.getElementById('dashboard-rhapsody');
     const status = await window.praxiAPI.getRhapsodyStatus();
     if (dashboardRhapsody) dashboardRhapsody.textContent = status && status.read ? 'Read' : 'Unread';
-  } catch (refreshError) {
-    console.warn('[refresh] Could not refresh home data', refreshError);
+  } catch (statusRefreshError) {
+    console.warn('[refresh] Could not refresh Rhapsody dashboard status:', statusRefreshError);
   }
 });
 
