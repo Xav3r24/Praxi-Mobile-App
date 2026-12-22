@@ -15,7 +15,7 @@
     try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn('[Focus] Save failed',e);}
     try {
       if (window.PraxiNative && typeof window.PraxiNative.setFocusSessionActive === 'function') {
-        window.PraxiNative.setFocusSessionActive(state.status === 'running');
+        window.PraxiNative.setFocusSessionActive(state.status === 'running', state.endAt || 0);
       }
     } catch (e) { /* Native companion integration is optional outside Android. */ }
   }
