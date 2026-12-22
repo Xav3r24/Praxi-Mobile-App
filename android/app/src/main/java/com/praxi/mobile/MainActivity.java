@@ -77,7 +77,7 @@ public class MainActivity extends BridgeActivity {
      * the app was alive (widget button, notification tap).
      */
     private void deliverPendingRoute() {
-        if (pendingRoute == null && pendingEventId == null) {
+        if (pendingRoute == null && pendingEventId == null && pendingAction == null) {
             return;
         }
         try {
