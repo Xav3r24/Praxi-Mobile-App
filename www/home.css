@@ -7252,3 +7252,14 @@ border: 1px solid var(--accent-soft);
   .praxi-message-pet { width: 70px; height: 70px; flex-basis: 70px; }
   .praxi-message .praxi-message-copy p { font-size: 13px; }
 }
+
+
+/* Rhapsody reflection: readable preview with an intentional expand affordance. */
+.rhapsody-reflection-text.is-collapsed { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.rhapsody-reflection-toggle { display: inline-flex; align-items: center; margin: 4px 0 10px; padding: 6px 0; border: 0; background: transparent; color: var(--accent, #8da8ff); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.rhapsody-reflection-toggle.hidden { display: none !important; }
+.praxi-pull-refresh { position: fixed; z-index: 9999; top: 0; left: 50%; transform: translate(-50%, -48px); display: flex; align-items: center; gap: 9px; padding: 9px 15px; border: 1px solid rgba(140,165,230,.22); border-radius: 999px; background: rgba(20,27,42,.96); color: #edf2ff; box-shadow: 0 8px 26px rgba(0,0,0,.22); font-size: 12px; font-weight: 650; opacity: 0; pointer-events: none; transition: transform .18s ease, opacity .18s ease; }
+.praxi-pull-refresh.visible { opacity: 1; }
+.praxi-pull-refresh-spinner { width: 14px; height: 14px; border: 2px solid rgba(220,230,255,.28); border-top-color: #9db5ff; border-radius: 50%; }
+.praxi-pull-refresh.refreshing .praxi-pull-refresh-spinner { animation: praxiPullSpin .7s linear infinite; }
+@keyframes praxiPullSpin { to { transform: rotate(360deg); } }
