@@ -2055,6 +2055,7 @@ window.addEventListener('praxi:refresh', async () => {
   try {
     await window.PraxiStore.ready();
     await updateRhapsodyPageStatus();
+    await loadDashboardStats();
     const activePage = document.querySelector('.app-page.active, .app-page:not(.hidden)');
     if (activePage && activePage.id === 'page-quick-notes') renderQuickNotes();
     const dashboardRhapsody = document.getElementById('dashboard-rhapsody');
