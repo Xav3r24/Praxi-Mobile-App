@@ -1,5 +1,6 @@
 name: Praxi Android test build
 # Single consolidated phone-test build for the current companion feature branch.
+# Signing-password whitespace normalization is included in the current build configuration.
 
 on:
   push:
