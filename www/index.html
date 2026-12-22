@@ -116,6 +116,11 @@
           <span>Daily Goals</span>
         </button>
 
+        <button class="nav-item" type="button">
+          <span aria-hidden="true">⏱️</span>
+          <span>Focus</span>
+        </button>
+
         <button
           class="nav-item"
           type="button"
@@ -594,6 +599,44 @@
         </div>
       </section>
 
+  </div>
+
+  <!-- FOCUS EXPERIENCE -->
+  <div id="page-focus" class="app-page">
+    <section class="focus-page">
+      <header class="focus-header">
+        <div class="section-kicker">FOCUS EXPERIENCE</div>
+        <h1>Make room for what matters.</h1>
+        <p>A quiet space to give one thing your full attention.</p>
+      </header>
+      <section class="focus-session-card" aria-labelledby="focus-session-title">
+        <div class="focus-session-topline">
+          <span class="focus-live-indicator"><span></span> YOUR FOCUS SPACE</span>
+          <span class="focus-session-status" id="focus-session-status">READY WHEN YOU ARE</span>
+        </div>
+        <label class="focus-intention-label" for="focus-intention">What would you like to focus on?</label>
+        <input id="focus-intention" class="focus-intention-input" type="text" maxlength="100" placeholder="One meaningful thing...">
+        <div class="focus-clock-wrap"><div class="focus-clock-ring" id="focus-clock-ring"><div class="focus-clock-inner"><strong id="focus-clock">25:00</strong><span id="focus-clock-caption">MINUTES OF FOCUS</span></div></div></div>
+        <div class="focus-duration-label">Choose your session</div>
+        <div class="focus-duration-options" role="group" aria-label="Focus session length">
+          <button type="button" class="focus-duration-option" data-minutes="15">15 min</button>
+          <button type="button" class="focus-duration-option active" data-minutes="25">25 min</button>
+          <button type="button" class="focus-duration-option" data-minutes="45">45 min</button>
+          <button type="button" class="focus-duration-option" data-minutes="60">60 min</button>
+        </div>
+        <div class="focus-session-actions">
+          <button type="button" class="focus-primary-button" id="focus-start">Start focusing</button>
+          <button type="button" class="focus-secondary-button" id="focus-pause" hidden>Pause</button>
+          <button type="button" class="focus-secondary-button" id="focus-reset">Reset</button>
+        </div>
+        <p class="focus-session-note" id="focus-session-note" aria-live="polite">No pressure to do everything. Just begin with one thing.</p>
+      </section>
+      <div class="focus-guidance-grid">
+        <article class="focus-guidance-card"><span>01</span><div><strong>Choose one thing</strong><p>Keep the intention small and clear. You can always choose again later.</p></div></article>
+        <article class="focus-guidance-card"><span>02</span><div><strong>Stay with it</strong><p>When the timer is running, let this be the one thing that has your attention.</p></div></article>
+        <article class="focus-guidance-card"><span>03</span><div><strong>Take a breath</strong><p>When you finish, pause and acknowledge the time you invested.</p></div></article>
+      </div>
+    </section>
   </div>
 
  <!-- =====================================================
@@ -3524,6 +3567,7 @@
 <script src="games.js"></script>
 <script src="js/mobile.js"></script>
 
+ <script src="js/focus.js"></script>
 </body>
 </html>
 
