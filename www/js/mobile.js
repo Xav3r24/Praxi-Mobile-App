@@ -593,7 +593,7 @@
           '<summary class="activity-item"><span class="activity-icon">' + item.icon + '</span>' +
           '<span class="activity-content"><strong>' + escapeHtml(item.title) + '</strong><span>' + escapeHtml(item.detail) + '</span></span>' +
           '<time>' + escapeHtml(when) + '</time><span class="activity-chevron" aria-hidden="true">⌄</span></summary>' +
-          '<div class="activity-expanded">' + expanded + '</div></details>';
+          '<div class="activity-expanded"><div class="activity-expanded-inner">' + expanded + '</div></div></details>';
       }).join('');
     }
     lists.forEach(function (list) { list.innerHTML = markup; });
@@ -745,24 +745,6 @@
     return (s.widgetType === 'daily' || s.widgetType === 'streak' || s.widgetType === 'quick') ? s.widgetType : 'greetings';
   }
 
-  var quickPreviewSize = 'medium';
-
-  function renderQuickActionsPreview() {
-    var counts = { small: 2, medium: 4, large: 6 };
-    var count = counts[quickPreviewSize] || 4;
-    var actions = document.querySelectorAll('#quick-preview-grid .quick-preview-action');
-    Array.prototype.forEach.call(actions, function (action, index) {
-      action.classList.toggle('hidden', index >= count);
-    });
-    var label = document.getElementById('quick-preview-size-label');
-    if (label) label.textContent = quickPreviewSize.toUpperCase();
-    var sizeButtons = document.querySelectorAll('[data-quick-preview-size]');
-    Array.prototype.forEach.call(sizeButtons, function (button) {
-      button.classList.toggle('active',
-        button.getAttribute('data-quick-preview-size') === quickPreviewSize);
-    });
-  }
-
   function applyWidgetTypeUI(type) {
     var buttons = document.querySelectorAll('.widget-type-option');
     Array.prototype.forEach.call(buttons, function (btn) {
@@ -778,7 +760,6 @@
     if (quickPreview) quickPreview.classList.toggle('hidden', type !== 'quick');
     if (type === 'daily') renderDailyWidgetPreview();
     if (type === 'streak') renderStreakWidgetPreview();
-    if (type === 'quick') renderQuickActionsPreview();
   }
 
   // Live mirror of the Daily widget: goals progress + Rhapsody status.
@@ -806,13 +787,33 @@
 
   function renderStreakWidgetPreview() {
     var valueEl = document.getElementById('widget-preview-streak-value');
+    var captionEl = document.getElementById('widget-preview-streak-caption');
     var statusEl = document.getElementById('widget-preview-streak-status');
-    if (!valueEl && !statusEl) return;
+    var marksEl = document.getElementById('widget-preview-streak-marks');
+    if (!valueEl && !statusEl && !marksEl) return;
     window.PraxiStore.ready().then(function () {
-      var status = window.PraxiStore.getRhapsodyStatus();
-      var streak = Number(status && status.streak) || 0;
-      if (valueEl) valueEl.textContent = streak + (streak === 1 ? ' day' : ' days');
-      if (statusEl) statusEl.textContent = status && status.read ? 'Completed today ✓' : 'Not read yet';
+      var status = window.PraxiStore.getRhapsodyStatus() || {};
+      var streak = Number(status.streak) || 0;
+      if (valueEl) valueEl.textContent = String(streak);
+      if (captionEl) captionEl.textContent = streak === 1 ? 'day of consistency' : 'days of consistency';
+      if (statusEl) statusEl.textContent = status.read
+        ? "Today's Rhapsody completed ✓" : "Today's reading is waiting";
+      if (marksEl) {
+        var history = Array.isArray(status.history) ? status.history : [];
+        var completed = new Set(history.map(function (entry) { return entry && entry.date; }).filter(Boolean));
+        var today = new Date();
+        var monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+        var marks = [];
+        for (var day = 0; day < 7; day++) {
+          var date = new Date(monday);
+          date.setDate(monday.getDate() + day);
+          var key = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0')
+            + '-' + String(date.getDate()).padStart(2, '0');
+          marks.push(completed.has(key) ? '✓' : '•');
+        }
+        marksEl.textContent = marks.join('  ');
+      }
     });
   }
 
@@ -902,14 +903,6 @@
         requestPinWidget(getWidgetTypePref());
       });
     }
-
-    var quickSizeButtons = document.querySelectorAll('[data-quick-preview-size]');
-    Array.prototype.forEach.call(quickSizeButtons, function (button) {
-      button.addEventListener('click', function () {
-        quickPreviewSize = button.getAttribute('data-quick-preview-size') || 'medium';
-        renderQuickActionsPreview();
-      });
-    });
 
     var shuffleBtn = document.getElementById('widget-preview-shuffle');
     if (shuffleBtn) {
