@@ -55,6 +55,7 @@ public final class PraxiNotifications {
     public static final String TYPE_RHAPSODY = "rhapsody";
     public static final String TYPE_GREETINGS = "greetings";
     public static final String TYPE_WORK = "work";
+    private static final String TYPE_COMPANION_CASUAL = "companion_casual";
 
     // Late enough that a wrap means "start again tomorrow".
     private static final int RHAPSODY_DAY_END_HOUR = 21;
@@ -116,9 +117,11 @@ public final class PraxiNotifications {
         try {
             JSONObject root = new JSONObject(payload == null ? "{}" : payload);
             JSONObject messages = root.optJSONObject("messages");
+            JSONObject settings = root.optJSONObject("settings");
             prefs(ctx).edit()
                     .putString("rem_payload", payload)
                     .putString("rem_messages", messages == null ? "{}" : messages.toString())
+                    .putBoolean("rem_sound_enabled", settings == null || settings.optBoolean("soundEnabled", true))
                     .apply();
         } catch (Exception ignored) {
             // Fall back to whatever messages we already had.
@@ -192,6 +195,7 @@ public final class PraxiNotifications {
                 .addAction(new NotificationCompat.Action.Builder(
                         R.drawable.ic_praxi_notify, "View Rhapsody", content).build());
 
+        applyLegacyNotificationSound(builder, ctx);
         NotificationManager manager =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(2601, builder.build());
@@ -243,6 +247,7 @@ public final class PraxiNotifications {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .addAction(new NotificationCompat.Action.Builder(
                         R.drawable.ic_praxi_notify, "View Daily Goals", content).build());
+        applyLegacyNotificationSound(builder, ctx);
         NotificationManager manager =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(notificationId, builder.build());
@@ -523,11 +528,31 @@ public final class PraxiNotifications {
         }
 
         e.apply();
+        boolean companionEnabled = settings != null
+                ? settings.optBoolean("floatingCompanionEnabled", false)
+                : p.getBoolean("floatingCompanionEnabled", false);
+        int companionHours = clamp(settings != null
+                ? settings.optInt("floatingCompanionIntervalHours", 4) : 4, 1, 12);
+        scheduleCasualCompanion(ctx, companionEnabled, companionHours);
     }
 
     /** Called by {@link ReminderReceiver} when an alarm fires. */
     public static void onFired(Context ctx, String type) {
         SharedPreferences p = prefs(ctx);
+        if (TYPE_COMPANION_CASUAL.equals(type)) {
+            if (!p.getBoolean("floatingCompanionEnabled", false)) return;
+            long now = System.currentTimeMillis();
+            if (!isQuietNow(p)) {
+                JSONObject messages = parseJson(p.getString("rem_messages", "{}"));
+                summonFloatingCompanion(ctx, greetingMessage(messages), "home", TYPE_GREETINGS);
+            }
+            long interval = p.getLong("companion_casual_interval_ms", 4L * 3_600_000L);
+            if (interval < 3_600_000L) interval = 3_600_000L;
+            long next = nextCasualCompanionAt(now, interval);
+            p.edit().putLong("companion_casual_next", next).apply();
+            setAlarm(ctx, TYPE_COMPANION_CASUAL, next);
+            return;
+        }
         if (type == null || !p.getBoolean("rem_enabled_" + type, false)) {
             return;
         }
@@ -575,6 +600,7 @@ public final class PraxiNotifications {
             am.cancel(alarmIntent(ctx, type));
             am.cancel(snoozeIntent(ctx, type));
         }
+        am.cancel(alarmIntent(ctx, TYPE_COMPANION_CASUAL));
     }
 
     /**
@@ -671,7 +697,9 @@ public final class PraxiNotifications {
         }
 
         show(ctx, type, title, text, route);
-        summonFloatingCompanion(ctx, text, route, type);
+        if (!TYPE_GREETINGS.equals(type)) {
+            summonFloatingCompanion(ctx, text, route, type);
+        }
     }
 
     private static int currentRhapsodyStreak(Context ctx) {
@@ -841,6 +869,7 @@ public final class PraxiNotifications {
                                 snoozeRequestIntent(ctx, type)
                         ).build());
 
+        applyLegacyNotificationSound(builder, ctx);
         NotificationManager nm =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
@@ -854,16 +883,20 @@ public final class PraxiNotifications {
     }
 
     private static int soundResourceForType(String type) {
-        if ("celebration".equals(type)) return R.raw.praxi_celebration_ring;
-        if (TYPE_RHAPSODY.equals(type)) return R.raw.praxi_rhapsody_ring;
-        if ("sad".equals(type)) return R.raw.praxi_sad_ring;
         return R.raw.praxi_default_notification;
+    }
+
+    private static void applyLegacyNotificationSound(NotificationCompat.Builder builder, Context ctx) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return;
+        Uri sound = Uri.parse("android.resource://" + ctx.getPackageName()
+                + "/" + R.raw.praxi_default_notification);
+        builder.setSound(sound).setVibrate(new long[] { 0, 250, 150, 250 });
     }
 
     private static String channelId(Context ctx, String type) {
         boolean enabled = prefs(ctx).getBoolean("rem_sound_enabled", true);
         String safeType = type == null ? "default" : type.replaceAll("[^a-zA-Z0-9_]", "_");
-        return "praxi_reminders_v2_" + safeType + (enabled ? "_sound" : "_silent");
+        return "praxi_reminders_v3_" + safeType + (enabled ? "_sound" : "_silent");
     }
 
     private static void ensureChannel(Context ctx, String type) {
@@ -885,6 +918,7 @@ public final class PraxiNotifications {
         );
         channel.setDescription("Praxi notifications with their matching sound effects.");
         channel.enableVibration(true);
+        channel.setVibrationPattern(new long[] { 0, 250, 150, 250 });
         if (enabled) {
             Uri sound = Uri.parse("android.resource://" + ctx.getPackageName()
                     + "/" + soundResourceForType(type));
@@ -897,6 +931,38 @@ public final class PraxiNotifications {
             channel.setSound(null, null);
         }
         nm.createNotificationChannel(channel);
+    }
+
+    /** Schedule casual full-body greetings independently of notification reminders. */
+    private static void scheduleCasualCompanion(Context ctx, boolean enabled, int intervalHours) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        PendingIntent pending = alarmIntent(ctx, TYPE_COMPANION_CASUAL);
+        if (!enabled) {
+            am.cancel(pending);
+            prefs(ctx).edit().remove("companion_casual_next").apply();
+            return;
+        }
+        long interval = clamp(intervalHours, 1, 12) * 3_600_000L;
+        long next = nextCasualCompanionAt(System.currentTimeMillis(), interval);
+        prefs(ctx).edit().putLong("companion_casual_interval_ms", interval)
+                .putLong("companion_casual_next", next).apply();
+        setAlarm(ctx, TYPE_COMPANION_CASUAL, next);
+    }
+
+    /** Keep casual pop-ups in the daytime window, 9 AM through 9 PM. */
+    private static long nextCasualCompanionAt(long now, long intervalMs) {
+        Calendar candidate = Calendar.getInstance();
+        candidate.setTimeInMillis(now + intervalMs);
+        int hour = candidate.get(Calendar.HOUR_OF_DAY);
+        if (hour >= 21 || hour < 9) {
+            if (hour >= 21) candidate.add(Calendar.DAY_OF_YEAR, 1);
+            candidate.set(Calendar.HOUR_OF_DAY, 9);
+            candidate.set(Calendar.MINUTE, 0);
+            candidate.set(Calendar.SECOND, 0);
+            candidate.set(Calendar.MILLISECOND, 0);
+        }
+        return candidate.getTimeInMillis();
     }
 
     // ---------------------------------------------------------------
