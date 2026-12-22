@@ -11,7 +11,14 @@
   const ring=$('focus-clock-ring'), status=$('focus-session-status'), caption=$('focus-clock-caption');
   const intention=$('focus-intention'), note=$('focus-session-note'), startBtn=$('focus-start'), pauseBtn=$('focus-pause'), resetBtn=$('focus-reset');
   const options=Array.from(document.querySelectorAll('.focus-duration-option'));
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn('[Focus] Save failed',e);}}
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn('[Focus] Save failed',e);}
+    try {
+      if (window.PraxiNative && typeof window.PraxiNative.setFocusSessionActive === 'function') {
+        window.PraxiNative.setFocusSessionActive(state.status === 'running');
+      }
+    } catch (e) { /* Native companion integration is optional outside Android. */ }
+  }
   function stopTicker(){if(ticker!==null)clearInterval(ticker);ticker=null;}
   function complete(){stopTicker();state.status='completed';state.remainingMs=0;state.endAt=null;save();render();}
   function restore(){
@@ -54,5 +61,5 @@
   if(intention)intention.addEventListener('input',()=>{if(state.status==='idle'||state.status==='completed'){state.intention=intention.value.trim().slice(0,100);save();}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.status==='running')tick();});
   window.addEventListener('beforeunload',save);
-  restore();if(state.status==='running')ticker=setInterval(tick,250);render();
+  restore();save();if(state.status==='running')ticker=setInterval(tick,250);render();
 })();
