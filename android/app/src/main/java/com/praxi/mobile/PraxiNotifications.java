@@ -195,7 +195,7 @@ public final class PraxiNotifications {
                 .addAction(new NotificationCompat.Action.Builder(
                         R.drawable.ic_praxi_notify, "View Rhapsody", content).build());
 
-        applyLegacyNotificationSound(builder, ctx);
+        applyLegacyNotificationSound(builder, ctx, "celebration");
         NotificationManager manager =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(2601, builder.build());
@@ -247,7 +247,7 @@ public final class PraxiNotifications {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .addAction(new NotificationCompat.Action.Builder(
                         R.drawable.ic_praxi_notify, "View Daily Goals", content).build());
-        applyLegacyNotificationSound(builder, ctx);
+        applyLegacyNotificationSound(builder, ctx, type);
         NotificationManager manager =
                 (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(notificationId, builder.build());
@@ -901,13 +901,20 @@ public final class PraxiNotifications {
     }
 
     private static int soundResourceForType(String type) {
+        if (TYPE_RHAPSODY.equals(type)) return R.raw.praxi_rhapsody_ring;
+        if ("celebration".equals(type)) return R.raw.praxi_celebration_ring;
         return R.raw.praxi_default_notification;
     }
 
-    private static void applyLegacyNotificationSound(NotificationCompat.Builder builder, Context ctx) {
+    private static void applyLegacyNotificationSound(NotificationCompat.Builder builder,
+                                                     Context ctx, String type) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return;
+        if (!prefs(ctx).getBoolean("rem_sound_enabled", true)) {
+            builder.setSound(null);
+            return;
+        }
         Uri sound = Uri.parse("android.resource://" + ctx.getPackageName()
-                + "/" + R.raw.praxi_default_notification);
+                + "/" + soundResourceForType(type));
         builder.setSound(sound).setVibrate(new long[] { 0, 250, 150, 250 });
     }
 
