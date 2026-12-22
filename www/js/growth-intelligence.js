@@ -416,6 +416,7 @@
       if (!store || !range) return null;
       return summarizeRange(collectSources(store), range);
     },
-    buildWeeklyAssessment: buildWeeklyAssessment
+    buildWeeklyAssessment: buildWeeklyAssessment,
+    buildGrowthSignals: buildGrowthSignals
   });
 })(typeof window !== 'undefined' ? window : this);
