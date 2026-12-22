@@ -439,7 +439,7 @@ public class FloatingCompanionService extends Service {
             artwork = "morningAwake2.png";
         } else if ("daily-goals".equals(route)) {
             artwork = goalsTotal == 0 ? "afternoonCurious.png"
-                : goalsDone < goalsTotal ? "afternoonFocused.png" : "praxi-happy.png";
+                : goalsDone < goalsTotal ? "afternoonFocused.png" : "InShot_20261221_215139755.png";
         } else {
             artwork = "nightCalm.png";
         }
