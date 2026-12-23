@@ -294,22 +294,18 @@
     const tierId = tiers.some(tier => tier.id === String(data.tier || '').toLowerCase())
       ? String(data.tier).toLowerCase() : 'bronze';
     const tier = tiers.find(item => item.id === tierId);
-    const collection = collections.find(item => item.id === data.collectionId);
     const medallion = document.getElementById('achievement-celebration-medallion');
     const title = document.getElementById('achievement-celebration-title');
     const name = document.getElementById('achievement-celebration-name');
     const description = document.getElementById('achievement-celebration-description');
     const tierLabel = document.getElementById('achievement-celebration-tier');
     const fallbackMedallion = 'assets/achievements/progression/progression-' + tierId + '.png';
-    const imagePath = typeof data.medallionSrc === 'string' && data.medallionSrc.startsWith('assets/')
-      ? data.medallionSrc
-      : (collection && collection.tierPath ? collection.tierPath(tierId) : fallbackMedallion);
+    const imagePath = badgeArtPath(tierId, { name: data.achievementName }) || fallbackMedallion;
 
     if (title) title.textContent = data.headline || 'You did it!';
     if (name) name.textContent = data.achievementName || 'A new achievement';
     if (description) description.textContent = data.description || 'A new milestone is yours.';
-    if (tierLabel) tierLabel.textContent = tier.label.toUpperCase() +
-      (collection ? ' · ' + collection.name.toUpperCase() : ' · NEW DISTINCTION');
+    if (tierLabel) tierLabel.textContent = tier.label.toUpperCase() + ' ACHIEVEMENT';
     if (medallion) {
       medallion.onerror = () => {
         medallion.onerror = null;
@@ -497,7 +493,7 @@
         description: achievement.description,
         tier: 'bronze',
         collectionId: definition.collectionId,
-        medallionSrc: collection.tierPath ? collection.tierPath('bronze') : ''
+        medallionSrc: badgeArtPath('bronze', achievement) || tierShieldPath('bronze')
       };
       state.unlocked.push(key);
       state.pending.push(event);
@@ -537,8 +533,7 @@
     evaluateUnlocks: evaluateUnlocks,
     render() {
       bindCelebrationControls();
-      renderCards();
-      renderDetail();
+      render();
     }
   };
 })();
