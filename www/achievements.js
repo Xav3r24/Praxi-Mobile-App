@@ -142,12 +142,12 @@
   function badgeArtPath(tierId, entry) {
     const artKey = badgeArtKeys[entry.name];
     return artKey
-      ? 'assets/achievements/badges/' + tierId + '/' + artKey + '.png'
+      ? 'assets/achievements/badges/' + tierId + '/' + artKey + '.webp'
       : '';
   }
 
   function tierShieldPath(tierId) {
-    return 'assets/achievements/progression/progression-' + tierId + '.png';
+    return 'assets/achievements/progression/progression-' + tierId + '.webp';
   }
 
   function isBadgeEarned(entry, tierId, unlocked) {
