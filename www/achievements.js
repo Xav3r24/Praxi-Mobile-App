@@ -152,14 +152,15 @@
 
     const achievementItems = collection.achievements.length
       ? collection.achievements.map((achievement, index) => `
-          <article class="achievement-entry">
+          <button class="achievement-entry" type="button" data-achievement-index="${index}" aria-expanded="false">
             <span class="achievement-entry-symbol" aria-hidden="true">${achievement.symbol}</span>
             <span class="achievement-entry-copy">
               <strong>${escapeHTML(achievement.name)}</strong>
               <span>${escapeHTML(achievement.description)}</span>
             </span>
+            <span class="achievement-entry-lock" aria-hidden="true">⌑</span>
             <span class="achievement-entry-number">${String(index + 1).padStart(2, '0')}</span>
-          </article>`).join('')
+          </button>`).join('')
       : '<div class="achievement-coming-soon"><span aria-hidden="true">✧</span><div><strong>This collection is taking shape.</strong><p>Its achievements will appear here as the collection is developed.</p></div></div>';
 
     detail.innerHTML = `
@@ -174,7 +175,39 @@
       <div class="achievement-tier-heading"><strong>Collection tiers</strong><span>Five stages</span></div>
       <div class="achievement-tier-grid">${tierItems}</div>
       <div class="achievement-list-heading"><div><span class="achievement-detail-eyebrow">THE BADGES</span><h4>Achievements in this collection</h4></div><span>${collection.achievements.length ? collection.achievements.length + ' badges' : 'In progress'}</span></div>
-      <div class="achievement-entries">${achievementItems}</div>`;
+      <div class="achievement-entries">${achievementItems}</div><div class="achievement-entry-detail" id="achievement-entry-detail" hidden></div>`;
+
+    detail.querySelectorAll('[data-achievement-index]').forEach(button => {
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.achievementIndex);
+        const achievement = collection.achievements[index];
+        const panel = detail.querySelector('#achievement-entry-detail');
+        if (!achievement || !panel) return;
+
+        const isOpen = button.getAttribute('aria-expanded') === 'true';
+        detail.querySelectorAll('[data-achievement-index]').forEach(item => {
+          item.setAttribute('aria-expanded', 'false');
+        });
+        if (isOpen) {
+          panel.hidden = true;
+          panel.innerHTML = '';
+          return;
+        }
+
+        button.setAttribute('aria-expanded', 'true');
+        panel.innerHTML = `
+          <div class="achievement-entry-detail-art" aria-hidden="true">${achievement.symbol}</div>
+          <div class="achievement-entry-detail-copy">
+            <span class="achievement-detail-eyebrow">BRONZE ACHIEVEMENT · ${String(index + 1).padStart(2, '0')}</span>
+            <h5>${escapeHTML(achievement.name)}</h5>
+            <p>${escapeHTML(achievement.description)}</p>
+            <div class="achievement-entry-condition"><span>AWARD CONDITION</span><strong>${escapeHTML(achievement.description)}</strong></div>
+            <span class="achievement-entry-state"><span aria-hidden="true">⌑</span> Not yet unlocked</span>
+          </div>`;
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
 
     const closeButton = detail.querySelector('.achievement-detail-close');
     if (closeButton) {

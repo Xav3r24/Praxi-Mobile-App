@@ -75,3 +75,23 @@
 .achievement-coming-soon strong{font-size:11px;color:var(--text-primary)}
 .achievement-coming-soon p{margin:4px 0 0;font-size:9px;line-height:1.5}
 @media(max-width:700px){.achievement-entries{grid-template-columns:1fr}.achievement-entry{padding:11px}.achievement-tier-grid{margin-bottom:19px}}
+
+/* Individual achievement cards and their detail view */
+.achievement-entry{position:relative;width:100%;font:inherit;color:var(--text-primary);text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.achievement-entry:hover,.achievement-entry[aria-expanded="true"]{border-color:rgba(124,151,255,.48);background:linear-gradient(120deg,rgba(82,115,232,.09),var(--surface))}
+.achievement-entry-symbol{border:1px solid rgba(139,158,220,.16);background:linear-gradient(145deg,rgba(82,115,232,.18),rgba(82,115,232,.045));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.achievement-entry-lock{margin-left:auto;color:var(--text-muted);font-size:15px;opacity:.7}
+.achievement-entry-number{margin-left:0}
+.achievement-entry-detail{display:flex;align-items:flex-start;gap:17px;margin-top:12px;padding:19px;border:1px solid rgba(117,143,235,.25);border-radius:16px;background:radial-gradient(ellipse at 8% 0%,rgba(82,115,232,.16),transparent 55%),var(--surface)}
+.achievement-entry-detail[hidden]{display:none}
+.achievement-entry-detail-art{width:76px;height:76px;display:grid;place-items:center;flex:0 0 76px;border:1px solid rgba(168,177,212,.28);border-radius:50%;background:radial-gradient(circle at 35% 25%,rgba(204,169,103,.24),rgba(82,115,232,.08) 72%);box-shadow:inset 0 0 0 5px rgba(255,255,255,.025),0 8px 24px rgba(0,0,0,.16);font-size:32px}
+.achievement-entry-detail-copy{min-width:0;flex:1}
+.achievement-entry-detail-copy h5{margin:0;font-size:16px;letter-spacing:-.02em}
+.achievement-entry-detail-copy>p{margin:6px 0 13px;color:var(--text-secondary);font-size:11px;line-height:1.55}
+.achievement-entry-condition{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:rgba(8,11,17,.2)}
+.achievement-entry-condition span{color:var(--text-muted);font-size:8px;font-weight:800;letter-spacing:.13em}
+.achievement-entry-condition strong{font-size:10px;font-weight:550;line-height:1.5}
+.achievement-entry-state{display:inline-flex;align-items:center;gap:6px;margin-top:11px;color:var(--text-muted);font-size:9px}
+.achievement-entry-state>span{font-size:13px}
+@media(max-width:700px){.achievement-entry-detail{gap:12px;padding:14px}.achievement-entry-detail-art{width:58px;height:58px;flex-basis:58px;font-size:25px}.achievement-entry-detail-copy h5{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.achievement-entry{transition:none}}
