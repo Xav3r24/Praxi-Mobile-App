@@ -268,6 +268,7 @@
     overlay.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('achievement-celebration-open');
     window.setTimeout(() => overlay.classList.add('hidden'), 260);
+    completeCurrentCelebration();
   }
 
   function bindCelebrationControls() {
@@ -461,7 +462,7 @@
       bindCelebrationControls();
       return showCelebration(data);
     },
-    dismissCelebration() { closeCelebration(); completeCurrentCelebration(); },
+    dismissCelebration() { closeCelebration(); },
     evaluateUnlocks: evaluateUnlocks,
     render() {
       bindCelebrationControls();
