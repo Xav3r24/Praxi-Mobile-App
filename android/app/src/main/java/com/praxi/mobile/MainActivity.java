@@ -311,6 +311,12 @@ public class MainActivity extends BridgeActivity {
                     MainActivity.this, title, completed, total, allCompleted);
         }
 
+        /** Post a rich notification for a newly unlocked achievement. */
+        @JavascriptInterface
+        public void postAchievementUnlock(String payload) {
+            PraxiNotifications.postAchievementUnlock(MainActivity.this, payload);
+        }
+
         /** Let the native companion avoid casual pop-ups during an active Focus session. */
         @JavascriptInterface
         public void setFocusSessionActive(boolean active, long endAtMillis) {
