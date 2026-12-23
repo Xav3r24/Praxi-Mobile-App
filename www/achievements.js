@@ -220,8 +220,76 @@
     detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
+
+  function showCelebration(data) {
+    const overlay = document.getElementById('achievement-celebration');
+    if (!overlay || !data) return false;
+    const tierId = tiers.some(tier => tier.id === String(data.tier || '').toLowerCase())
+      ? String(data.tier).toLowerCase() : 'bronze';
+    const tier = tiers.find(item => item.id === tierId);
+    const collection = collections.find(item => item.id === data.collectionId);
+    const medallion = document.getElementById('achievement-celebration-medallion');
+    const title = document.getElementById('achievement-celebration-title');
+    const name = document.getElementById('achievement-celebration-name');
+    const description = document.getElementById('achievement-celebration-description');
+    const tierLabel = document.getElementById('achievement-celebration-tier');
+    const fallbackMedallion = 'assets/achievements/progression/progression-' + tierId + '.png';
+    const imagePath = typeof data.medallionSrc === 'string' && data.medallionSrc.startsWith('assets/')
+      ? data.medallionSrc
+      : (collection && collection.tierPath ? collection.tierPath(tierId) : fallbackMedallion);
+
+    if (title) title.textContent = data.headline || 'You did it!';
+    if (name) name.textContent = data.achievementName || 'A new achievement';
+    if (description) description.textContent = data.description || 'A new milestone is yours.';
+    if (tierLabel) tierLabel.textContent = tier.label.toUpperCase() +
+      (collection ? ' · ' + collection.name.toUpperCase() : ' · NEW DISTINCTION');
+    if (medallion) {
+      medallion.onerror = () => {
+        medallion.onerror = null;
+        medallion.src = fallbackMedallion;
+      };
+      medallion.src = imagePath;
+      medallion.alt = tier.label + ' achievement medallion';
+    }
+
+    overlay.classList.remove('hidden');
+    overlay.classList.add('is-visible');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('achievement-celebration-open');
+    const continueButton = overlay.querySelector('.achievement-celebration-continue');
+    window.setTimeout(() => { if (continueButton) continueButton.focus(); }, 80);
+    return true;
+  }
+
+  function closeCelebration() {
+    const overlay = document.getElementById('achievement-celebration');
+    if (!overlay || overlay.classList.contains('hidden')) return;
+    overlay.classList.remove('is-visible');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('achievement-celebration-open');
+    window.setTimeout(() => overlay.classList.add('hidden'), 260);
+  }
+
+  function bindCelebrationControls() {
+    const overlay = document.getElementById('achievement-celebration');
+    if (!overlay || overlay.dataset.bound === 'true') return;
+    overlay.dataset.bound = 'true';
+    overlay.querySelectorAll('[data-achievement-dismiss]').forEach(button => {
+      button.addEventListener('click', closeCelebration);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeCelebration();
+    });
+  }
+
   window.PraxiAchievements = {
+    celebrate(data) {
+      bindCelebrationControls();
+      return showCelebration(data);
+    },
+    dismissCelebration() { closeCelebration(); },
     render() {
+      bindCelebrationControls();
       renderCards();
       renderDetail();
     }
