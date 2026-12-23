@@ -54,7 +54,7 @@ function rewriteReferences(dir) {
     try { content = fs.readFileSync(file, 'utf8'); } catch { continue; }
     if (content.includes('\u0000')) continue;
     const updated = content
-      .replace(/(achievements\/[A-Za-z0-9_./-]+)\.png/gi, '$1.webp')
+      .replace(/(achievements\/[^\s"']+)\.png/gi, '$1.webp')
       .replace(/InShot_20261221_215139755\.png/g, 'InShot_20261221_215139755.webp');
     if (updated !== content) fs.writeFileSync(file, updated);
   }
