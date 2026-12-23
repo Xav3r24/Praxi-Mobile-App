@@ -1327,10 +1327,6 @@ if (rhapsodyReaderBack) {
     renderNotificationSchedule();
   }
 
-  if (pageName === 'growth' && window.PraxiGrowthExperience) {
-    window.PraxiGrowthExperience.render();
-  }
-
   if (pageName === 'achievements' && window.PraxiAchievements) {
     window.PraxiAchievements.render();
   }
@@ -2387,12 +2383,6 @@ if (confessionCategoryBackButton) {
 
                 break;
 
-
-              case 'Growth & Insights':
-
-                showPage('growth');
-
-                break;
 
               case 'Achievements':
 
