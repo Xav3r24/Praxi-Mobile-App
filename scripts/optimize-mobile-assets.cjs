@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
 
-const root = process.cwd();
+// Only rewrite known text-based source/config files; binary artwork remains untouched.\nconst root = process.cwd();
 const assetRoot = path.join(root, 'www', 'assets');
 const targets = [];
 
@@ -48,7 +48,7 @@ function rewriteReferences(dir) {
       if (!ignored.has(entry.name)) rewriteReferences(path.join(dir, entry.name));
       continue;
     }
-    if (!entry.isFile() || /\.(png|jpe?g|webp|gif|ico|apk|aab|jks|zip)$/i.test(entry.name)) continue;
+    if (!entry.isFile() || !/\.(html|css|js|mjs|cjs|java|xml|json|gradle|properties|md|yml|yaml|txt)$/i.test(entry.name)) continue;
     const file = path.join(dir, entry.name);
     let content;
     try { content = fs.readFileSync(file, 'utf8'); } catch { continue; }
