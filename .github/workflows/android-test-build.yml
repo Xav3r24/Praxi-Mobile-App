@@ -53,7 +53,7 @@ jobs:
             [ -f "$file" ] && node --check "$file"
           done
 
-      - name: Run growth intelligence tests
+      - name: Run Praxi interface tests
         run: node --test tests/*.test.js
 
       - name: Sync Capacitor Android project
