@@ -524,6 +524,9 @@
       const wasReadToday = !!store.getRhapsodyStatus().read;
       const result = store.markRhapsodyRead(topic, reflection);
       pushWidgetData();
+      if (!wasReadToday && window.PraxiAchievements && typeof window.PraxiAchievements.evaluateUnlocks === 'function') {
+        window.PraxiAchievements.evaluateUnlocks();
+      }
       if (!wasReadToday && result && result.read) {
         try {
           store.recordMoment('rhapsody.completed', {
