@@ -1331,6 +1331,10 @@ if (rhapsodyReaderBack) {
     window.PraxiGrowthExperience.render();
   }
 
+  if (pageName === 'achievements' && window.PraxiAchievements) {
+    window.PraxiAchievements.render();
+  }
+
 }
 
 function showRhapsodyCompletionPopup() {
@@ -2387,6 +2391,12 @@ if (confessionCategoryBackButton) {
               case 'Growth & Insights':
 
                 showPage('growth');
+
+                break;
+
+              case 'Achievements':
+
+                showPage('achievements');
 
                 break;
 
