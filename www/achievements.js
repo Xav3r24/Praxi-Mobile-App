@@ -13,8 +13,7 @@
     {
       id: 'excellence-in-action', name: 'Excellence in Action',
       description: 'Small steps, kept promises and goals brought to life.',
-      icon: '🎯', preview: 'assets/achievements/badges/bronze/first-steps.png',
-      tierPath: tier => `assets/achievements/badges/${tier}/first-steps.png`,
+      icon: '🎯',
       achievements: [
         { name: 'First Steps', symbol: '✦', description: 'Your first completed goal. The beginning of a good habit.' },
         { name: 'Getting Things Done', symbol: '✓', description: 'Complete Daily Goals on three different days.' },
@@ -26,8 +25,7 @@
     {
       id: 'word-at-work', name: 'The Word at Work',
       description: 'A life shaped by the Word, one day and one reading at a time.',
-      icon: '📖', preview: 'assets/achievements/collections/word-at-work/bronze.png',
-      tierPath: tier => `assets/achievements/collections/word-at-work/${tier}.png`,
+      icon: '📖',
       achievements: [
         { name: 'First Encounter', symbol: '✧', description: 'Your first Rhapsody reading.' },
         { name: 'Daily Bread', symbol: '📖', description: 'Read on three different days within one week.' },
@@ -41,13 +39,12 @@
     {
       id: 'mind-of-excellence', name: 'Mind of Excellence',
       description: 'Focus, learning, clarity and the joy of a sharper mind.',
-      icon: '🧠', preview: '', tierPath: null, achievements: []
+      icon: '🧠', achievements: []
     },
     {
       id: 'life-of-devotion', name: 'Life of Devotion',
       description: 'A heart given to prayer, fellowship and time with God.',
-      icon: '🙏', preview: 'assets/achievements/collections/life-of-devotion/bronze.png',
-      tierPath: tier => `assets/achievements/collections/life-of-devotion/${tier}.png`,
+      icon: '🙏',
       achievements: [
         { name: 'First Devotion', symbol: '🙏', description: 'Your first prayer session.' },
         { name: 'Quiet Moments', symbol: '🕯️', description: 'Pray on three different days within one week.' },
@@ -61,8 +58,7 @@
     {
       id: 'digital-wisdom', name: 'Digital Wisdom',
       description: 'Make technology work for what matters most.',
-      icon: '📱', preview: 'assets/achievements/collections/digital-wisdom/bronze.png',
-      tierPath: tier => `assets/achievements/collections/digital-wisdom/${tier}.png`,
+      icon: '📱',
       achievements: [
         { name: 'Digital Awakening', symbol: '📱', description: 'Begin your digital wellbeing journey.' },
         { name: 'Time Keeper', symbol: '⌛', description: 'Complete three digital wellbeing check-ins within one week.' },
@@ -76,8 +72,7 @@
     {
       id: 'victors-arena', name: "Victors' Arena",
       description: 'Every round played, every record challenged, every victory earned.',
-      icon: '🏆', preview: 'assets/achievements/collections/victors-arena/bronze.png',
-      tierPath: tier => `assets/achievements/collections/victors-arena/${tier}.png`,
+      icon: '🏆',
       achievements: [
         { name: 'First Victory', symbol: '🏆', description: 'Win or complete your first qualifying game.' },
         { name: 'Game On', symbol: '🎮', description: 'Play three qualifying game rounds.' },
@@ -91,7 +86,7 @@
     {
       id: 'distinctions-of-honour', name: 'Distinctions of Honour',
       description: 'Special moments and rare achievements worth celebrating.',
-      icon: '🌟', preview: '', tierPath: null, achievements: []
+      icon: '🌟', achievements: []
     }
   ];
 
