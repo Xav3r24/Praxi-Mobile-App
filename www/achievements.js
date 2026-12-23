@@ -10,13 +10,89 @@
   ];
 
   const collections = [
-    { id: 'excellence-in-action', name: 'Excellence in Action', description: 'Daily goals, discipline and consistent action.', icon: '🎯', preview: 'assets/achievements/badges/bronze/first-steps.png', tierPath: tier => `assets/achievements/badges/${tier}/first-steps.png`, available: true },
-    { id: 'word-at-work', name: 'The Word at Work', description: 'Growing through Rhapsody reading and engagement.', icon: '📖', preview: 'assets/achievements/collections/word-at-work/bronze.png', tierPath: tier => `assets/achievements/collections/word-at-work/${tier}.png`, available: true },
-    { id: 'mind-of-excellence', name: 'Mind of Excellence', description: 'Focus, learning, clarity and mental development.', icon: '🧠', preview: '', tierPath: null, available: false },
-    { id: 'life-of-devotion', name: 'Life of Devotion', description: 'Prayer, fellowship and a steady walk with God.', icon: '🙏', preview: 'assets/achievements/collections/life-of-devotion/bronze.png', tierPath: tier => `assets/achievements/collections/life-of-devotion/${tier}.png`, available: true },
-    { id: 'digital-wisdom', name: 'Digital Wisdom', description: 'Intentional technology use and healthy digital habits.', icon: '📱', preview: 'assets/achievements/collections/digital-wisdom/bronze.png', tierPath: tier => `assets/achievements/collections/digital-wisdom/${tier}.png`, available: true },
-    { id: 'victors-arena', name: "Victors' Arena", description: 'Skill, personal records and victories in Praxi games.', icon: '🏆', preview: 'assets/achievements/collections/victors-arena/bronze.png', tierPath: tier => `assets/achievements/collections/victors-arena/${tier}.png`, available: true },
-    { id: 'distinctions-of-honour', name: 'Distinctions of Honour', description: 'Special recognition, rare milestones and seasonal awards.', icon: '🌟', preview: '', tierPath: null, available: false }
+    {
+      id: 'excellence-in-action', name: 'Excellence in Action',
+      description: 'Small steps, kept promises and goals brought to life.',
+      icon: '🎯', preview: 'assets/achievements/badges/bronze/first-steps.png',
+      tierPath: tier => `assets/achievements/badges/${tier}/first-steps.png`,
+      achievements: [
+        { name: 'First Steps', symbol: '✦', description: 'Your first completed goal. The beginning of a good habit.' },
+        { name: 'Getting Things Done', symbol: '✓', description: 'Complete Daily Goals on three different days.' },
+        { name: 'Building Momentum', symbol: '↻', description: 'Complete Daily Goals on five different days.' },
+        { name: 'Steadfast', symbol: '🌳', description: 'Keep showing up for your goals across two weeks.' },
+        { name: 'Action Taker', symbol: '◎', description: 'Complete every Daily Goal you set for a day.' }
+      ]
+    },
+    {
+      id: 'word-at-work', name: 'The Word at Work',
+      description: 'A life shaped by the Word, one day and one reading at a time.',
+      icon: '📖', preview: 'assets/achievements/collections/word-at-work/bronze.png',
+      tierPath: tier => `assets/achievements/collections/word-at-work/${tier}.png`,
+      achievements: [
+        { name: 'First Encounter', symbol: '✧', description: 'Your first Rhapsody reading.' },
+        { name: 'Daily Bread', symbol: '📖', description: 'Read on three different days within one week.' },
+        { name: 'Word Seeker', symbol: '🔎', description: 'Read on five different days within ten days.' },
+        { name: 'Rooted in the Word', symbol: '🌳', description: 'Read on fourteen different days within three weeks.' },
+        { name: 'Word Driven', symbol: '🔥', description: 'Keep your reading going for seven days in a row.' },
+        { name: 'Established in the Word', symbol: '📚', description: 'Read on ten different days within a fortnight.' },
+        { name: 'Abounding in the Word', symbol: '🌟', description: 'Read on twenty different days within a month.' }
+      ]
+    },
+    {
+      id: 'mind-of-excellence', name: 'Mind of Excellence',
+      description: 'Focus, learning, clarity and the joy of a sharper mind.',
+      icon: '🧠', preview: '', tierPath: null, achievements: []
+    },
+    {
+      id: 'life-of-devotion', name: 'Life of Devotion',
+      description: 'A heart given to prayer, fellowship and time with God.',
+      icon: '🙏', preview: 'assets/achievements/collections/life-of-devotion/bronze.png',
+      tierPath: tier => `assets/achievements/collections/life-of-devotion/${tier}.png`,
+      achievements: [
+        { name: 'First Devotion', symbol: '🙏', description: 'Your first prayer session.' },
+        { name: 'Quiet Moments', symbol: '🕯️', description: 'Pray on three different days within one week.' },
+        { name: 'Prayerful Heart', symbol: '♡', description: 'Make room for prayer on five different days within ten days.' },
+        { name: 'Faithful', symbol: '🌿', description: 'Keep up your devotional rhythm across fourteen days in a three-week period.' },
+        { name: 'Devoted Soul', symbol: '🔥', description: 'Spend time in devotion seven days in a row.' },
+        { name: 'Spirit of Fellowship', symbol: '✧', description: 'Take part in five qualifying fellowship activities.' },
+        { name: 'Life of Devotion', symbol: '🕊️', description: 'Return to your devotional activities on twenty days within a month.' }
+      ]
+    },
+    {
+      id: 'digital-wisdom', name: 'Digital Wisdom',
+      description: 'Make technology work for what matters most.',
+      icon: '📱', preview: 'assets/achievements/collections/digital-wisdom/bronze.png',
+      tierPath: tier => `assets/achievements/collections/digital-wisdom/${tier}.png`,
+      achievements: [
+        { name: 'Digital Awakening', symbol: '📱', description: 'Begin your digital wellbeing journey.' },
+        { name: 'Time Keeper', symbol: '⌛', description: 'Complete three digital wellbeing check-ins within one week.' },
+        { name: 'Mindful User', symbol: '◈', description: 'Complete five intentional digital wellbeing sessions.' },
+        { name: 'Digital Balance', symbol: '⚖️', description: 'Meet your personal digital balance goal on seven days within a fortnight.' },
+        { name: 'Focus Mode', symbol: '◎', description: 'Complete five qualifying focus sessions.' },
+        { name: 'Digital Guardian', symbol: '🛡️', description: 'Complete ten digital responsibility activities.' },
+        { name: 'Master of Balance', symbol: '🌐', description: 'Meet your personal digital wellbeing goals on twenty days within a month.' }
+      ]
+    },
+    {
+      id: 'victors-arena', name: "Victors' Arena",
+      description: 'Every round played, every record challenged, every victory earned.',
+      icon: '🏆', preview: 'assets/achievements/collections/victors-arena/bronze.png',
+      tierPath: tier => `assets/achievements/collections/victors-arena/${tier}.png`,
+      achievements: [
+        { name: 'First Victory', symbol: '🏆', description: 'Win or complete your first qualifying game.' },
+        { name: 'Game On', symbol: '🎮', description: 'Play three qualifying game rounds.' },
+        { name: 'Rising Challenger', symbol: '↗', description: 'Beat your personal best in a qualifying game.' },
+        { name: 'Sharpshooter', symbol: '🎯', description: 'Reach the accuracy target in five rounds.' },
+        { name: 'Unstoppable', symbol: '🔥', description: 'Complete ten qualifying game rounds.' },
+        { name: 'High Scorer', symbol: '★', description: 'Reach a qualifying score milestone.' },
+        { name: 'Arena Champion', symbol: '⚔️', description: 'Win five qualifying rounds or reach a game mastery milestone.' }
+      ]
+    },
+    {
+      id: 'distinctions-of-honour', name: 'Distinctions of Honour',
+      description: 'Special moments and rare achievements worth celebrating.',
+      icon: '🌟', preview: '', tierPath: null, achievements: []
+    }
   ];
 
   let selectedId = null;
@@ -60,8 +136,9 @@
     const detail = document.getElementById('achievement-detail');
     if (!detail) return;
     const collection = collections.find(item => item.id === selectedId);
+
     if (!collection) {
-      detail.innerHTML = '<div class="achievement-detail-empty"><span aria-hidden="true">✦</span><div><strong>Choose a collection</strong><p>Select any collection above to explore its medallion tiers and artwork.</p></div></div>';
+      detail.innerHTML = '<div class="achievement-detail-empty"><span aria-hidden="true">✦</span><div><strong>Pick a collection</strong><p>There is more to discover inside each one.</p></div></div>';
       return;
     }
 
@@ -70,15 +147,43 @@
       const art = src
         ? `<img src="${src}" alt="${tier.label} medallion" loading="lazy" onerror="this.outerHTML='<span class=&quot;tier-placeholder&quot; aria-hidden=&quot;true&quot;>✦</span>'">`
         : '<span class="tier-placeholder" aria-hidden="true">✦</span>';
-      return `<div class="achievement-tier-item">${art}<strong>${tier.label}</strong><small>${src ? 'Medallion artwork' : 'Artwork in progress'}</small></div>`;
+      return `<div class="achievement-tier-item">${art}<strong>${tier.label}</strong></div>`;
     }).join('');
+
+    const achievementItems = collection.achievements.length
+      ? collection.achievements.map((achievement, index) => `
+          <article class="achievement-entry">
+            <span class="achievement-entry-symbol" aria-hidden="true">${achievement.symbol}</span>
+            <span class="achievement-entry-copy">
+              <strong>${escapeHTML(achievement.name)}</strong>
+              <span>${escapeHTML(achievement.description)}</span>
+            </span>
+            <span class="achievement-entry-number">${String(index + 1).padStart(2, '0')}</span>
+          </article>`).join('')
+      : '<div class="achievement-coming-soon"><span aria-hidden="true">✧</span><div><strong>This collection is taking shape.</strong><p>Its achievements will appear here as the collection is developed.</p></div></div>';
 
     detail.innerHTML = `
       <div class="achievement-detail-header">
-        <div><h3>${escapeHTML(collection.name)}</h3><p>${escapeHTML(collection.description)} The five tiers are shown below. Achievement awards will appear here after their qualifying activity is implemented and recorded.</p></div>
-        <span class="achievement-detail-status">${collection.available ? 'Artwork available' : 'Artwork in progress'}</span>
+        <div>
+          <span class="achievement-detail-eyebrow">THE COLLECTION</span>
+          <h3>${escapeHTML(collection.name)}</h3>
+          <p>${escapeHTML(collection.description)}</p>
+        </div>
+        <button class="achievement-detail-close" type="button" aria-label="Close collection">×</button>
       </div>
-      <div class="achievement-tier-grid">${tierItems}</div>`;
+      <div class="achievement-tier-heading"><strong>Collection tiers</strong><span>Five stages</span></div>
+      <div class="achievement-tier-grid">${tierItems}</div>
+      <div class="achievement-list-heading"><div><span class="achievement-detail-eyebrow">THE BADGES</span><h4>Achievements in this collection</h4></div><span>${collection.achievements.length ? collection.achievements.length + ' badges' : 'In progress'}</span></div>
+      <div class="achievement-entries">${achievementItems}</div>`;
+
+    const closeButton = detail.querySelector('.achievement-detail-close');
+    if (closeButton) {
+      closeButton.addEventListener('click', () => {
+        selectedId = null;
+        renderCards();
+        renderDetail();
+      });
+    }
     detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
