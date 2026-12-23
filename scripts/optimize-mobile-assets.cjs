@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
 
-// Only rewrite known text-based source/config files; binary artwork remains untouched.\nconst root = process.cwd();
+// Only rewrite known text-based source/config files; binary artwork remains untouched.
+const root = process.cwd();
 const assetRoot = path.join(root, 'www', 'assets');
 const targets = [];
 
