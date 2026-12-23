@@ -648,44 +648,28 @@
     <section class="achievements-page">
       <header class="achievements-header">
         <div>
-          <div class="section-kicker">YOUR MILESTONES, YOUR STORY</div>
+          <div class="section-kicker">YOUR MILESTONES</div>
           <h1>Achievements</h1>
-          <p>Recognise the steps, habits and victories that shape your journey.</p>
+          <p>Every challenge completed adds another mark to your journey.</p>
         </div>
-        <div class="achievements-header-mark" aria-hidden="true">🏅</div>
       </header>
 
-      <section class="achievement-overview" aria-label="Achievement overview">
-        <div class="achievement-overview-main">
-          <span class="achievement-overview-kicker">THE PRAxi COLLECTIONS</span>
-          <h2>Every meaningful step deserves its moment.</h2>
-          <p>Explore the seven collections and their tier medallions. Achievements will be awarded when Praxi's activity tracking for each feature is connected.</p>
+      <nav id="achievement-tier-selector" class="achievement-tier-selector" aria-label="Achievement tiers"></nav>
+
+      <section id="achievement-tier-progress" class="achievement-tier-progress" aria-live="polite"></section>
+
+      <section class="achievement-badges-section" aria-labelledby="achievement-tier-heading">
+        <div class="achievement-badges-heading">
+          <div>
+            <div class="section-kicker">YOUR BADGES</div>
+            <h2 id="achievement-tier-heading">Bronze badges</h2>
+          </div>
+          <span id="achievement-badge-count" class="achievement-badge-count"></span>
         </div>
-        <div class="achievement-overview-stats">
-          <div><strong>07</strong><span>Collections</span></div>
-          <div><strong>05</strong><span>Achievement tiers</span></div>
-          <div><strong>—</strong><span>Awards recorded</span></div>
-        </div>
+        <div id="achievement-badge-grid" class="achievement-badge-grid" aria-label="Badges in selected tier"></div>
       </section>
 
-      <div class="achievements-section-heading">
-        <div>
-          <div class="section-kicker">EXPLORE</div>
-          <h2>Your collections</h2>
-        </div>
-        <span class="achievement-collection-count">7 collections</span>
-      </div>
-
-      <div id="achievement-collections" class="achievement-collections-grid" aria-label="Achievement collections"></div>
-
-      <section id="achievement-detail" class="achievement-detail" aria-live="polite">
-        <div class="achievement-detail-empty">
-          <span aria-hidden="true">✦</span>
-          <div><strong>Choose a collection</strong><p>Select any collection above to explore its medallion tiers and artwork.</p></div>
-        </div>
-      </section>
-
-      <p class="achievement-system-note"><span aria-hidden="true">ⓘ</span> Artwork is being organised separately from award logic. Praxi will only mark an achievement as earned when the relevant activity is actually recorded.</p>
+      <section id="achievement-badge-detail" class="achievement-badge-detail" aria-live="polite" hidden></section>
     </section>
   </div>
 
