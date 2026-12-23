@@ -201,37 +201,76 @@
       </div>`;
   }
 
+
+  function closeBadgeDetail() {
+    const detail = document.getElementById('achievement-badge-detail');
+    if (!detail || detail.hidden) return;
+    detail.hidden = true;
+    detail.innerHTML = '';
+    selectedBadgeKey = null;
+    document.body.classList.remove('achievement-badge-modal-open');
+    document.querySelectorAll('.achievement-badge-card').forEach(button => button.setAttribute('aria-pressed', 'false'));
+  }
+
+  function installBadgeModalStyles() {
+    if (document.getElementById('achievement-badge-modal-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'achievement-badge-modal-styles';
+    style.textContent = [
+      '#achievement-badge-detail.achievement-badge-detail{position:fixed;inset:0;z-index:11900;display:grid;place-items:center;margin:0;padding:18px;border:0;border-radius:0;background:transparent}',
+      '#achievement-badge-detail.achievement-badge-detail[hidden]{display:none}',
+      '.achievement-badge-detail-backdrop{position:absolute;inset:0;background:rgba(3,6,14,.8);backdrop-filter:blur(9px)}',
+      '.achievement-badge-detail-dialog{position:relative;z-index:1;display:flex;align-items:center;gap:20px;width:min(100%,480px);max-height:88dvh;overflow:auto;padding:22px;border:1px solid rgba(117,143,235,.3);border-radius:22px;background:linear-gradient(145deg,var(--surface),var(--surface-soft));box-shadow:0 24px 80px rgba(0,0,0,.48);animation:achievement-detail-arrive .22s ease-out}',
+      '.achievement-badge-detail-art{flex:0 0 112px;width:112px;height:112px}',
+      '.achievement-badge-detail-art img{display:block;width:100%;height:100%;object-fit:contain}',
+      '.achievement-badge-detail-copy{flex:1;min-width:0}',
+      '.achievement-badge-detail-topline{display:flex;align-items:center;justify-content:space-between;gap:12px}',
+      '.achievement-badge-detail-copy h3{margin:8px 0 14px;font-size:20px}',
+      '.achievement-badge-detail-close{flex:0 0 34px;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;background:var(--surface-soft);color:var(--text-primary);font-size:22px;cursor:pointer}',
+      '.achievement-badge-detail-copy p{margin:0;color:var(--text-secondary);font-size:13px;line-height:1.65}',
+      'body.achievement-badge-modal-open{overflow:hidden}',
+      '.achievement-badge-status{font-size:13px}',
+      '.achievement-badge-card.is-locked .achievement-badge-status{background:#343b4b;color:#e1e6f2}',
+      '.achievement-badge-card.is-earned .achievement-badge-status{background:#5273e8;color:#fff;box-shadow:0 0 0 2px rgba(82,115,232,.2)}',
+      '@keyframes achievement-detail-arrive{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}',
+      '@media(max-width:520px){#achievement-badge-detail.achievement-badge-detail{padding:14px}.achievement-badge-detail-dialog{align-items:flex-start;gap:13px;padding:16px;border-radius:19px}.achievement-badge-detail-art{flex-basis:82px;width:82px;height:82px}.achievement-badge-detail-copy h3{font-size:17px;margin:7px 0 11px}}',
+      '@media(prefers-reduced-motion:reduce){.achievement-badge-detail-dialog{animation:none}}'
+    ].join('');
+    document.head.appendChild(style);
+  }
+
   function renderBadgeDetail(entry, tierId, earned) {
     const detail = document.getElementById('achievement-badge-detail');
     if (!detail || !entry) return;
+    installBadgeModalStyles();
     const tier = tiers.find(item => item.id === tierId) || tiers[0];
     const art = badgeArtPath(tierId, entry);
-    detail.innerHTML = `
-      <div class="achievement-badge-detail-art">
-        ${art
-          ? `<img src="${art}" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false;"><span hidden>${escapeHTML(entry.symbol)}</span>`
-          : `<span>${escapeHTML(entry.symbol)}</span>`}
-      </div>
-      <div class="achievement-badge-detail-copy">
-        <div class="achievement-badge-detail-topline">
-          <span class="section-kicker">${tier.label.toUpperCase()} ACHIEVEMENT</span>
-          <button class="achievement-badge-detail-close" type="button" aria-label="Close badge details">×</button>
-        </div>
-        <h3>${escapeHTML(entry.name)}</h3>
-        <div class="achievement-challenge-label">HOW TO EARN</div>
-        <p>${escapeHTML(entry.description)}</p>
-        <span class="achievement-badge-state ${earned ? 'is-earned' : 'is-locked'}">
-          <span aria-hidden="true">${earned ? '✓' : '⌑'}</span>${earned ? 'Earned' : 'Challenge not yet completed'}
-        </span>
-      </div>`;
+    detail.innerHTML =
+      '<div class="achievement-badge-detail-backdrop" data-badge-detail-dismiss></div>' +
+      '<section class="achievement-badge-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="achievement-badge-detail-title" aria-describedby="achievement-badge-detail-description">' +
+        '<div class="achievement-badge-detail-art">' +
+          (art ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" onerror="this.hidden=true;this.nextElementSibling.hidden=false;"><span hidden>' + escapeHTML(entry.symbol) + '</span>' : '<span>' + escapeHTML(entry.symbol) + '</span>') +
+        '</div>' +
+        '<div class="achievement-badge-detail-copy">' +
+          '<div class="achievement-badge-detail-topline"><span class="section-kicker">' + tier.label.toUpperCase() + ' ACHIEVEMENT</span><button class="achievement-badge-detail-close" type="button" aria-label="Close badge details">×</button></div>' +
+          '<h3 id="achievement-badge-detail-title">' + escapeHTML(entry.name) + '</h3>' +
+          '<div class="achievement-challenge-label">HOW TO EARN</div>' +
+          '<p id="achievement-badge-detail-description">' + escapeHTML(entry.description) + '</p>' +
+          '<span class="achievement-badge-state ' + (earned ? 'is-earned' : 'is-locked') + '"><span aria-hidden="true">' + (earned ? '✓' : '🔒') + '</span>' + (earned ? 'Earned' : 'Not earned yet') + '</span>' +
+        '</div>' +
+      '</section>';
     detail.hidden = false;
-    const close = detail.querySelector('.achievement-badge-detail-close');
-    if (close) close.addEventListener('click', () => {
-      detail.hidden = true;
-      detail.innerHTML = '';
-      selectedBadgeKey = null;
-      document.querySelectorAll('.achievement-badge-card').forEach(button => button.setAttribute('aria-pressed', 'false'));
-    });
+    document.body.classList.add('achievement-badge-modal-open');
+    detail.querySelector('.achievement-badge-detail-close').addEventListener('click', closeBadgeDetail);
+    detail.querySelector('[data-badge-detail-dismiss]').addEventListener('click', closeBadgeDetail);
+    const onEscape = event => {
+      if (event.key === 'Escape' && !detail.hidden) {
+        closeBadgeDetail();
+        document.removeEventListener('keydown', onEscape);
+      }
+    };
+    document.addEventListener('keydown', onEscape);
+    detail.querySelector('.achievement-badge-detail-close').focus();
   }
 
   function renderBadgeGrid(entries, unlocked) {
@@ -244,7 +283,7 @@
     const tier = tiers.find(item => item.id === selectedTierId) || tiers[0];
     if (heading) heading.textContent = tier.label + ' badges';
     if (count) count.textContent = entries.length + (entries.length === 1 ? ' badge' : ' badges');
-    if (detail) { detail.hidden = true; detail.innerHTML = ''; }
+    if (detail) { detail.hidden = true; detail.innerHTML = ''; document.body.classList.remove('achievement-badge-modal-open'); }
 
     grid.innerHTML = entries.map((entry, index) => {
       const earned = isBadgeEarned(entry, tier.id, unlocked);
@@ -256,7 +295,7 @@
             ${art
               ? `<img src="${art}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;"><span class="achievement-badge-symbol" hidden>${escapeHTML(entry.symbol)}</span>`
               : `<span class="achievement-badge-symbol">${escapeHTML(entry.symbol)}</span>`}
-            <span class="achievement-badge-status" aria-hidden="true">${earned ? '✓' : '⌑'}</span>
+            <span class="achievement-badge-status" aria-hidden="true">${earned ? '✓' : '🔒'}</span>
           </span>
           <strong>${escapeHTML(entry.name)}</strong>
         </button>`;
