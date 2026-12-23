@@ -40,8 +40,8 @@ jobs:
 
       - name: Optimize large mobile artwork
         run: |
-          npm install --no-save --package-lock=false sharp@0.34.5
-          node scripts/optimize-mobile-assets.cjs
+          npm install --prefix /tmp/praxi-image-tools sharp@0.34.5
+          NODE_PATH=/tmp/praxi-image-tools/node_modules node scripts/optimize-mobile-assets.cjs
 
       - name: Check JavaScript syntax
         run: |
