@@ -282,12 +282,187 @@
     });
   }
 
+
+  // Persistent, idempotent achievement awards. Only criteria backed by
+  // saved Daily Goals and Rhapsody history are evaluated here.
+  const UNLOCK_KEY = 'praxi.achievementUnlocks';
+  let celebrationQueue = [];
+  let queueShowing = false;
+
+  function readUnlockState() {
+    try {
+      const value = JSON.parse(localStorage.getItem(UNLOCK_KEY) || '{}');
+      return {
+        unlocked: Array.isArray(value.unlocked) ? value.unlocked : [],
+        pending: Array.isArray(value.pending) ? value.pending : []
+      };
+    } catch (error) {
+      return { unlocked: [], pending: [] };
+    }
+  }
+
+  function writeUnlockState(state) {
+    try { localStorage.setItem(UNLOCK_KEY, JSON.stringify(state)); } catch (error) {
+      console.warn('[achievements] Could not save achievement state', error);
+    }
+  }
+
+  function dateKey(date) {
+    return String(date || '').slice(0, 10);
+  }
+
+  function dayDistance(from, to) {
+    const a = new Date(from + 'T12:00:00');
+    const b = new Date(to + 'T12:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+
+  function getAchievementEvidence() {
+    const store = window.PraxiStore;
+    if (!store) return null;
+    const goals = store.ensureCurrentDay ? store.ensureCurrentDay() : store.getGoals();
+    const goalDays = [];
+    const history = Array.isArray(goals.history) ? goals.history : [];
+    history.forEach(day => {
+      if (day && day.date && Array.isArray(day.goals)) {
+        goalDays.push({ date: dateKey(day.date), goals: day.goals });
+      }
+    });
+    if (goals.today && goals.today.date && Array.isArray(goals.today.goals)) {
+      goalDays.push({ date: dateKey(goals.today.date), goals: goals.today.goals });
+    }
+    const rhapsody = store.getRhapsodyStatus ? store.getRhapsodyStatus() : { history: [] };
+    const readingDates = Array.from(new Set((rhapsody.history || [])
+      .map(item => dateKey(item && item.date)).filter(Boolean))).sort();
+    const completedGoalDates = Array.from(new Set(goalDays
+      .filter(day => day.goals.some(goal => goal && goal.completed))
+      .map(day => day.date))).sort();
+    const fullyCompletedGoalDates = Array.from(new Set(goalDays
+      .filter(day => day.goals.length > 0 && day.goals.every(goal => goal && goal.completed))
+      .map(day => day.date))).sort();
+    const hasCompletedGoal = goalDays.some(day => day.goals.some(goal => goal && goal.completed));
+    return { readingDates, completedGoalDates, fullyCompletedGoalDates, hasCompletedGoal };
+  }
+
+  function countWithin(dates, days) {
+    const today = new Date().toLocaleDateString('en-CA');
+    return dates.filter(date => {
+      const distance = dayDistance(date, today);
+      return distance >= 0 && distance < days;
+    }).length;
+  }
+
+  function hasReadingStreak(dates, length) {
+    const set = new Set(dates);
+    const today = new Date();
+    const todayKey = today.toLocaleDateString('en-CA');
+    const start = set.has(todayKey) ? today : new Date(today.getTime() - 86400000);
+    for (let offset = 0; offset < length; offset++) {
+      const day = new Date(start);
+      day.setDate(start.getDate() - offset);
+      if (!set.has(day.toLocaleDateString('en-CA'))) return false;
+    }
+    return true;
+  }
+
+  function achievementDefinitions(evidence) {
+    const completedDays = evidence.fullyCompletedGoalDates;
+    const activeGoalWeeks = new Set(evidence.completedGoalDates.map(date => {
+      const d = new Date(date + 'T12:00:00');
+      const weekStart = new Date(d);
+      weekStart.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return weekStart.toLocaleDateString('en-CA');
+    }));
+    return [
+      { collectionId: 'excellence-in-action', name: 'First Steps', earned: evidence.hasCompletedGoal },
+      { collectionId: 'excellence-in-action', name: 'Getting Things Done', earned: completedDays.length >= 3 },
+      { collectionId: 'excellence-in-action', name: 'Building Momentum', earned: completedDays.length >= 5 },
+      { collectionId: 'excellence-in-action', name: 'Steadfast', earned: activeGoalWeeks.size >= 2 },
+      { collectionId: 'excellence-in-action', name: 'Action Taker', earned: completedDays.includes(new Date().toLocaleDateString('en-CA')) },
+      { collectionId: 'word-at-work', name: 'First Encounter', earned: evidence.readingDates.length >= 1 },
+      { collectionId: 'word-at-work', name: 'Daily Bread', earned: countWithin(evidence.readingDates, 7) >= 3 },
+      { collectionId: 'word-at-work', name: 'Word Seeker', earned: countWithin(evidence.readingDates, 10) >= 5 },
+      { collectionId: 'word-at-work', name: 'Rooted in the Word', earned: countWithin(evidence.readingDates, 21) >= 14 },
+      { collectionId: 'word-at-work', name: 'Word Driven', earned: hasReadingStreak(evidence.readingDates, 7) },
+      { collectionId: 'word-at-work', name: 'Established in the Word', earned: countWithin(evidence.readingDates, 14) >= 10 },
+      { collectionId: 'word-at-work', name: 'Abounding in the Word', earned: countWithin(evidence.readingDates, 30) >= 20 }
+    ];
+  }
+
+  function presentNextCelebration() {
+    if (queueShowing || !celebrationQueue.length) return;
+    const event = celebrationQueue[0];
+    queueShowing = showCelebration(event);
+  }
+
+  function completeCurrentCelebration() {
+    const state = readUnlockState();
+    const current = celebrationQueue.shift();
+    if (current) {
+      state.pending = state.pending.filter(item => item.id !== current.id);
+      writeUnlockState(state);
+    }
+    queueShowing = false;
+    window.setTimeout(presentNextCelebration, 320);
+  }
+
+  function evaluateUnlocks() {
+    const evidence = getAchievementEvidence();
+    if (!evidence) return [];
+    const state = readUnlockState();
+    const newlyEarned = [];
+    achievementDefinitions(evidence).forEach(definition => {
+      if (!definition.earned) return;
+      const collection = collections.find(item => item.id === definition.collectionId);
+      const achievement = collection && collection.achievements.find(item => item.name === definition.name);
+      if (!achievement) return;
+      const key = definition.collectionId + ':' + definition.name;
+      if (state.unlocked.includes(key)) return;
+      const event = {
+        id: key,
+        headline: 'Achievement unlocked!',
+        achievementName: achievement.name,
+        description: achievement.description,
+        tier: 'bronze',
+        collectionId: definition.collectionId,
+        medallionSrc: collection.tierPath ? collection.tierPath('bronze') : ''
+      };
+      state.unlocked.push(key);
+      state.pending.push(event);
+      newlyEarned.push(event);
+    });
+    if (newlyEarned.length) {
+      writeUnlockState(state);
+      celebrationQueue = celebrationQueue.concat(newlyEarned);
+      newlyEarned.forEach(event => {
+        try {
+          if (window.PraxiNative && typeof window.PraxiNative.postAchievementUnlock === 'function') {
+            window.PraxiNative.postAchievementUnlock(JSON.stringify(event));
+          }
+        } catch (error) {
+          console.warn('[achievements] Native unlock notification failed', error);
+        }
+      });
+      presentNextCelebration();
+    }
+    return newlyEarned;
+  }
+
+  function restorePendingCelebrations() {
+    const state = readUnlockState();
+    celebrationQueue = state.pending.slice();
+    presentNextCelebration();
+  }
+
+  document.addEventListener('DOMContentLoaded', restorePendingCelebrations);
+
   window.PraxiAchievements = {
     celebrate(data) {
       bindCelebrationControls();
       return showCelebration(data);
     },
-    dismissCelebration() { closeCelebration(); },
+    dismissCelebration() { closeCelebration(); completeCurrentCelebration(); },
+    evaluateUnlocks: evaluateUnlocks,
     render() {
       bindCelebrationControls();
       renderCards();
