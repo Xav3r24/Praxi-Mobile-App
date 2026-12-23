@@ -367,8 +367,12 @@
   }
 
   function achievementDefinitions(evidence) {
-    const completedDays = evidence.fullyCompletedGoalDates;
-    const activeGoalWeeks = new Set(evidence.completedGoalDates.map(date => {
+    const completedDays = evidence.completedGoalDates;
+    const recentGoalDates = evidence.completedGoalDates.filter(date => {
+      const distance = dayDistance(date, new Date().toLocaleDateString('en-CA'));
+      return distance >= 0 && distance < 14;
+    });
+    const activeGoalWeeks = new Set(recentGoalDates.map(date => {
       const d = new Date(date + 'T12:00:00');
       const weekStart = new Date(d);
       weekStart.setDate(d.getDate() - ((d.getDay() + 6) % 7));
