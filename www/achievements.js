@@ -383,7 +383,7 @@
       { collectionId: 'excellence-in-action', name: 'Getting Things Done', earned: completedDays.length >= 3 },
       { collectionId: 'excellence-in-action', name: 'Building Momentum', earned: completedDays.length >= 5 },
       { collectionId: 'excellence-in-action', name: 'Steadfast', earned: activeGoalWeeks.size >= 2 },
-      { collectionId: 'excellence-in-action', name: 'Action Taker', earned: completedDays.includes(new Date().toLocaleDateString('en-CA')) },
+      { collectionId: 'excellence-in-action', name: 'Action Taker', earned: evidence.fullyCompletedGoalDates.includes(new Date().toLocaleDateString('en-CA')) },
       { collectionId: 'word-at-work', name: 'First Encounter', earned: evidence.readingDates.length >= 1 },
       { collectionId: 'word-at-work', name: 'Daily Bread', earned: countWithin(evidence.readingDates, 7) >= 3 },
       { collectionId: 'word-at-work', name: 'Word Seeker', earned: countWithin(evidence.readingDates, 10) >= 5 },
