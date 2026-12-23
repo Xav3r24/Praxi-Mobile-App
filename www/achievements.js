@@ -95,131 +95,198 @@
     }
   ];
 
-  let selectedId = null;
+  let selectedTierId = 'bronze';
+  let selectedBadgeKey = null;
+
+  const badgeArtKeys = {
+    'First Steps': 'first-steps',
+    'Getting Things Done': 'getting-things-done',
+    'Building Momentum': 'building-momentum',
+    'Steadfast': 'growth-tree-symbol',
+    'Action Taker': 'circular-arrows-symbol',
+    'First Encounter': 'book-symbol',
+    'Daily Bread': 'book-symbol',
+    'Word Seeker': 'book-symbol',
+    'Rooted in the Word': 'growth-tree-symbol',
+    'Word Driven': 'flame-symbol',
+    'Established in the Word': 'book-symbol',
+    'Abounding in the Word': 'book-symbol',
+    'First Devotion': 'torch-symbol',
+    'Quiet Moments': 'torch-symbol',
+    'Prayerful Heart': 'flame-symbol',
+    'Faithful': 'growth-tree-symbol',
+    'Devoted Soul': 'torch-symbol',
+    'Spirit of Fellowship': 'circular-arrows-symbol',
+    'Life of Devotion': 'torch-symbol'
+  };
 
   function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
+    return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[char]);
   }
 
-  function renderCards() {
-    const grid = document.getElementById('achievement-collections');
+  function badgeEntries() {
+    return collections.flatMap(collection => (collection.achievements || []).map(achievement => ({
+      collectionId: collection.id,
+      name: achievement.name,
+      symbol: achievement.symbol || '✦',
+      description: achievement.description || 'Complete the challenge to earn this achievement.'
+    })));
+  }
+
+  function badgeKey(entry) {
+    return entry.collectionId + ':' + entry.name;
+  }
+
+  function badgeArtPath(tierId, entry) {
+    const artKey = badgeArtKeys[entry.name];
+    return artKey
+      ? 'assets/achievements/badges/' + tierId + '/' + artKey + '.png'
+      : '';
+  }
+
+  function tierShieldPath(tierId) {
+    return 'assets/achievements/progression/progression-' + tierId + '.png';
+  }
+
+  function isBadgeEarned(entry, tierId, unlocked) {
+    return tierId === 'bronze' && unlocked.has(badgeKey(entry));
+  }
+
+  function renderTierSelector() {
+    const selector = document.getElementById('achievement-tier-selector');
+    if (!selector) return;
+
+    selector.innerHTML = tiers.map(tier => `
+      <button class="achievement-tier-option ${selectedTierId === tier.id ? 'is-active' : ''}"
+        type="button" data-tier-id="${tier.id}" aria-pressed="${selectedTierId === tier.id ? 'true' : 'false'}">
+        <span class="achievement-tier-shield">
+          <img src="${tierShieldPath(tier.id)}" alt="" loading="lazy"
+            onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+          <span class="achievement-tier-shield-fallback" hidden aria-hidden="true">⬟</span>
+        </span>
+        <span class="achievement-tier-option-label">${tier.label}</span>
+      </button>`).join('');
+
+    selector.querySelectorAll('[data-tier-id]').forEach(button => {
+      button.addEventListener('click', () => {
+        const nextTier = button.dataset.tierId;
+        if (!tiers.some(tier => tier.id === nextTier)) return;
+        selectedTierId = nextTier;
+        selectedBadgeKey = null;
+        render();
+      });
+    });
+  }
+
+  function renderTierProgress(entries, unlocked) {
+    const panel = document.getElementById('achievement-tier-progress');
+    if (!panel) return;
+    const tier = tiers.find(item => item.id === selectedTierId) || tiers[0];
+    const tierIndex = tiers.findIndex(item => item.id === tier.id);
+    const earned = entries.filter(entry => isBadgeEarned(entry, tier.id, unlocked)).length;
+    const total = entries.length;
+    const percentage = total ? Math.round((earned / total) * 100) : 0;
+
+    panel.innerHTML = `
+      <div class="achievement-progress-shield">
+        <img src="${tierShieldPath(tier.id)}" alt="${tier.label} shield" loading="lazy">
+      </div>
+      <div class="achievement-progress-copy">
+        <div class="achievement-progress-topline">
+          <div><span class="achievement-progress-kicker">CURRENT TIER</span><h2>${tier.label}</h2></div>
+          <strong class="achievement-level">Level ${tierIndex + 1}</strong>
+        </div>
+        <div class="achievement-progress-track" role="progressbar"
+          aria-label="${tier.label} achievement progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentage}">
+          <span style="width:${percentage}%"></span>
+        </div>
+        <div class="achievement-progress-meta"><span>${earned} of ${total} badges earned</span><strong>${percentage}%</strong></div>
+      </div>`;
+  }
+
+  function renderBadgeDetail(entry, tierId, earned) {
+    const detail = document.getElementById('achievement-badge-detail');
+    if (!detail || !entry) return;
+    const tier = tiers.find(item => item.id === tierId) || tiers[0];
+    const art = badgeArtPath(tierId, entry);
+    detail.innerHTML = `
+      <div class="achievement-badge-detail-art">
+        ${art
+          ? `<img src="${art}" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false;"><span hidden>${escapeHTML(entry.symbol)}</span>`
+          : `<span>${escapeHTML(entry.symbol)}</span>`}
+      </div>
+      <div class="achievement-badge-detail-copy">
+        <div class="achievement-badge-detail-topline">
+          <span class="section-kicker">${tier.label.toUpperCase()} ACHIEVEMENT</span>
+          <button class="achievement-badge-detail-close" type="button" aria-label="Close badge details">×</button>
+        </div>
+        <h3>${escapeHTML(entry.name)}</h3>
+        <div class="achievement-challenge-label">HOW TO EARN</div>
+        <p>${escapeHTML(entry.description)}</p>
+        <span class="achievement-badge-state ${earned ? 'is-earned' : 'is-locked'}">
+          <span aria-hidden="true">${earned ? '✓' : '⌑'}</span>${earned ? 'Earned' : 'Challenge not yet completed'}
+        </span>
+      </div>`;
+    detail.hidden = false;
+    const close = detail.querySelector('.achievement-badge-detail-close');
+    if (close) close.addEventListener('click', () => {
+      detail.hidden = true;
+      detail.innerHTML = '';
+      selectedBadgeKey = null;
+      document.querySelectorAll('.achievement-badge-card').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    });
+  }
+
+  function renderBadgeGrid(entries, unlocked) {
+    const grid = document.getElementById('achievement-badge-grid');
+    const heading = document.getElementById('achievement-tier-heading');
+    const count = document.getElementById('achievement-badge-count');
+    const detail = document.getElementById('achievement-badge-detail');
     if (!grid) return;
 
-    grid.innerHTML = collections.map(collection => {
-      const art = collection.preview
-        ? `<img src="${collection.preview}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='<span>${collection.icon}</span>'">`
-        : `<span aria-hidden="true">${collection.icon}</span>`;
+    const tier = tiers.find(item => item.id === selectedTierId) || tiers[0];
+    if (heading) heading.textContent = tier.label + ' badges';
+    if (count) count.textContent = entries.length + (entries.length === 1 ? ' badge' : ' badges');
+    if (detail) { detail.hidden = true; detail.innerHTML = ''; }
+
+    grid.innerHTML = entries.map((entry, index) => {
+      const earned = isBadgeEarned(entry, tier.id, unlocked);
+      const art = badgeArtPath(tier.id, entry);
       return `
-        <button class="achievement-collection-card" type="button" data-collection="${collection.id}" aria-pressed="${selectedId === collection.id ? 'true' : 'false'}">
-          <span class="achievement-card-top">
-            <span class="achievement-card-art">${art}</span>
-            <span class="achievement-card-arrow" aria-hidden="true">↗</span>
+        <button class="achievement-badge-card ${earned ? 'is-earned' : 'is-locked'}" type="button"
+          data-badge-index="${index}" aria-pressed="false">
+          <span class="achievement-badge-art">
+            ${art
+              ? `<img src="${art}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;"><span class="achievement-badge-symbol" hidden>${escapeHTML(entry.symbol)}</span>`
+              : `<span class="achievement-badge-symbol">${escapeHTML(entry.symbol)}</span>`}
+            <span class="achievement-badge-status" aria-hidden="true">${earned ? '✓' : '⌑'}</span>
           </span>
-          <strong class="achievement-card-title">${escapeHTML(collection.name)}</strong>
-          <span class="achievement-card-description">${escapeHTML(collection.description)}</span>
-          <span class="achievement-card-tierline" aria-label="Five achievement tiers"><span></span><span></span><span></span><span></span><span></span></span>
+          <strong>${escapeHTML(entry.name)}</strong>
         </button>`;
     }).join('');
 
-    grid.querySelectorAll('[data-collection]').forEach(button => {
+    grid.querySelectorAll('[data-badge-index]').forEach(button => {
       button.addEventListener('click', () => {
-        selectedId = button.dataset.collection;
-        renderCards();
-        renderDetail();
+        const entry = entries[Number(button.dataset.badgeIndex)];
+        if (!entry) return;
+        selectedBadgeKey = badgeKey(entry);
+        grid.querySelectorAll('.achievement-badge-card').forEach(item => item.setAttribute('aria-pressed', 'false'));
+        button.setAttribute('aria-pressed', 'true');
+        renderBadgeDetail(entry, tier.id, isBadgeEarned(entry, tier.id, unlocked));
       });
     });
   }
 
-  function renderDetail() {
-    const detail = document.getElementById('achievement-detail');
-    if (!detail) return;
-    const collection = collections.find(item => item.id === selectedId);
-
-    if (!collection) {
-      detail.innerHTML = '<div class="achievement-detail-empty"><span aria-hidden="true">✦</span><div><strong>Pick a collection</strong><p>There is more to discover inside each one.</p></div></div>';
-      return;
-    }
-
-    const tierItems = tiers.map(tier => {
-      const src = collection.tierPath ? collection.tierPath(tier.id) : '';
-      const art = src
-        ? `<img src="${src}" alt="${tier.label} medallion" loading="lazy" onerror="this.outerHTML='<span class=&quot;tier-placeholder&quot; aria-hidden=&quot;true&quot;>✦</span>'">`
-        : '<span class="tier-placeholder" aria-hidden="true">✦</span>';
-      return `<div class="achievement-tier-item">${art}<strong>${tier.label}</strong></div>`;
-    }).join('');
-
-    const achievementItems = collection.achievements.length
-      ? collection.achievements.map((achievement, index) => `
-          <button class="achievement-entry" type="button" data-achievement-index="${index}" aria-expanded="false">
-            <span class="achievement-entry-symbol" aria-hidden="true">${achievement.symbol}</span>
-            <span class="achievement-entry-copy">
-              <strong>${escapeHTML(achievement.name)}</strong>
-              <span>${escapeHTML(achievement.description)}</span>
-            </span>
-            <span class="achievement-entry-lock" aria-hidden="true">⌑</span>
-            <span class="achievement-entry-number">${String(index + 1).padStart(2, '0')}</span>
-          </button>`).join('')
-      : '<div class="achievement-coming-soon"><span aria-hidden="true">✧</span><div><strong>This collection is taking shape.</strong><p>Its achievements will appear here as the collection is developed.</p></div></div>';
-
-    detail.innerHTML = `
-      <div class="achievement-detail-header">
-        <div>
-          <span class="achievement-detail-eyebrow">THE COLLECTION</span>
-          <h3>${escapeHTML(collection.name)}</h3>
-          <p>${escapeHTML(collection.description)}</p>
-        </div>
-        <button class="achievement-detail-close" type="button" aria-label="Close collection">×</button>
-      </div>
-      <div class="achievement-tier-heading"><strong>Collection tiers</strong><span>Five stages</span></div>
-      <div class="achievement-tier-grid">${tierItems}</div>
-      <div class="achievement-list-heading"><div><span class="achievement-detail-eyebrow">THE BADGES</span><h4>Achievements in this collection</h4></div><span>${collection.achievements.length ? collection.achievements.length + ' badges' : 'In progress'}</span></div>
-      <div class="achievement-entries">${achievementItems}</div><div class="achievement-entry-detail" id="achievement-entry-detail" hidden></div>`;
-
-    detail.querySelectorAll('[data-achievement-index]').forEach(button => {
-      button.addEventListener('click', () => {
-        const index = Number(button.dataset.achievementIndex);
-        const achievement = collection.achievements[index];
-        const panel = detail.querySelector('#achievement-entry-detail');
-        if (!achievement || !panel) return;
-
-        const isOpen = button.getAttribute('aria-expanded') === 'true';
-        detail.querySelectorAll('[data-achievement-index]').forEach(item => {
-          item.setAttribute('aria-expanded', 'false');
-        });
-        if (isOpen) {
-          panel.hidden = true;
-          panel.innerHTML = '';
-          return;
-        }
-
-        button.setAttribute('aria-expanded', 'true');
-        panel.innerHTML = `
-          <div class="achievement-entry-detail-art" aria-hidden="true">${achievement.symbol}</div>
-          <div class="achievement-entry-detail-copy">
-            <span class="achievement-detail-eyebrow">BRONZE ACHIEVEMENT · ${String(index + 1).padStart(2, '0')}</span>
-            <h5>${escapeHTML(achievement.name)}</h5>
-            <p>${escapeHTML(achievement.description)}</p>
-            <div class="achievement-entry-condition"><span>AWARD CONDITION</span><strong>${escapeHTML(achievement.description)}</strong></div>
-            <span class="achievement-entry-state"><span aria-hidden="true">⌑</span> Not yet unlocked</span>
-          </div>`;
-        panel.hidden = false;
-        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
-    });
-
-    const closeButton = detail.querySelector('.achievement-detail-close');
-    if (closeButton) {
-      closeButton.addEventListener('click', () => {
-        selectedId = null;
-        renderCards();
-        renderDetail();
-      });
-    }
-    detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  function render() {
+    const entries = badgeEntries();
+    const state = readUnlockState();
+    const unlocked = new Set(state.unlocked);
+    renderTierSelector();
+    renderTierProgress(entries, unlocked);
+    renderBadgeGrid(entries, unlocked);
   }
-
 
   function showCelebration(data) {
     const overlay = document.getElementById('achievement-celebration');
