@@ -254,6 +254,138 @@ public final class PraxiNotifications {
         if (manager != null) manager.notify(notificationId, builder.build());
     }
 
+
+    /** Post a one-time notification for a newly earned Praxi achievement. */
+    public static void postAchievementUnlock(Context ctx, String payload) {
+        try {
+            JSONObject event = new JSONObject(payload == null ? "{}" : payload);
+            String eventId = event.optString("id", "").trim();
+            if (eventId.isEmpty()) return;
+            String name = event.optString("achievementName", "A new achievement");
+            String detail = event.optString("description", "A new milestone is yours.");
+            String collectionId = event.optString("collectionId", "");
+            String medallionPath = event.optString("medallionSrc", "");
+            if (medallionPath.startsWith("assets/")) {
+                medallionPath = medallionPath.substring("assets/".length());
+            }
+            Bitmap character = decodeNotificationAsset(ctx, "praxi-excited.jpg");
+            Bitmap medallion = medallionPath.isEmpty()
+                    ? decodeNotificationAsset(ctx, "achievements/progression/progression-bronze.png")
+                    : decodeNotificationAsset(ctx, medallionPath);
+            Bitmap card = createAchievementCard(character, medallion, name, detail, collectionId);
+
+            int notificationId = 31000 + Math.abs(eventId.hashCode() % 10000);
+            Intent open = new Intent(ctx, MainActivity.class);
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            open.putExtra("praxi_route", "home");
+            open.putExtra("praxi_event_id", eventId);
+            PendingIntent content = PendingIntent.getActivity(
+                    ctx, notificationId, open,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+            String title = "Achievement unlocked!";
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(
+                    ctx, channelId(ctx, "celebration"))
+                    .setSmallIcon(R.drawable.ic_praxi_notify)
+                    .setLargeIcon(character)
+                    .setContentTitle(title)
+                    .setContentText(name)
+                    .setStyle(new NotificationCompat.BigPictureStyle()
+                            .bigPicture(card)
+                            .bigLargeIcon((Bitmap) null)
+                            .setSummaryText(detail))
+                    .setContentIntent(content)
+                    .setAutoCancel(true)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .addAction(new NotificationCompat.Action.Builder(
+                            R.drawable.ic_praxi_notify, "Celebrate", content).build());
+            applyLegacyNotificationSound(builder, ctx, "celebration");
+            NotificationManager manager =
+                    (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) manager.notify(notificationId, builder.build());
+        } catch (Exception error) {
+            android.util.Log.w("PraxiNotifications", "Could not post achievement notification", error);
+        }
+    }
+
+    private static Bitmap createAchievementCard(Bitmap character, Bitmap medallion,
+                                                String achievementName, String detail,
+                                                String collectionId) {
+        final int width = 960;
+        final int height = 540;
+        Bitmap card = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(card);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.rgb(12, 17, 31));
+        canvas.drawRoundRect(new RectF(0, 0, width, height), 34, 34, paint);
+        paint.setColor(Color.rgb(82, 115, 232));
+        canvas.drawRoundRect(new RectF(0, 0, 16, height), 8, 8, paint);
+        paint.setColor(Color.argb(28, 105, 137, 255));
+        canvas.drawCircle(785, 255, 250, paint);
+        if (character != null) {
+            drawBitmapContained(canvas, character, new Rect(565, 22, 940, 518), paint);
+            paint.setShader(new android.graphics.LinearGradient(
+                    500, 0, 660, 0,
+                    new int[] { Color.rgb(12, 17, 31), Color.TRANSPARENT },
+                    null, android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawRect(500, 0, 665, height, paint);
+            paint.setShader(null);
+        }
+
+        paint.setColor(Color.rgb(157, 184, 255));
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        paint.setTextSize(27);
+        canvas.drawText("PRAXI  /  NEW DISTINCTION", 58, 82, paint);
+
+        paint.setColor(Color.WHITE);
+        paint.setTextSize(48);
+        String heading = achievementName == null ? "Achievement unlocked" : achievementName;
+        while (heading.length() > 8 && paint.measureText(heading) > 455) {
+            heading = heading.substring(0, heading.length() - 1);
+        }
+        if (!heading.equals(achievementName)) heading += "…";
+        canvas.drawText(heading, 58, 190, paint);
+
+        paint.setColor(Color.rgb(220, 228, 245));
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        paint.setTextSize(31);
+        int y = 258;
+        int offset = 0;
+        String message = detail == null ? "" : detail;
+        while (offset < message.length() && y < 455) {
+            int count = paint.breakText(message, offset, message.length(), true, 455, null);
+            if (count <= 0) break;
+            int end = offset + count;
+            if (end < message.length()) {
+                int space = message.lastIndexOf(' ', end);
+                if (space > offset) end = space;
+            }
+            canvas.drawText(message.substring(offset, end).trim(), 58, y, paint);
+            offset = end;
+            while (offset < message.length() && message.charAt(offset) == ' ') offset++;
+            y += 44;
+        }
+
+        if (medallion != null) {
+            float cx = 500, cy = 410, radius = 72;
+            paint.setColor(Color.argb(80, 112, 145, 255));
+            canvas.drawCircle(cx, cy, radius + 12, paint);
+            paint.setColor(Color.rgb(208, 174, 91));
+            canvas.drawCircle(cx, cy, radius + 5, paint);
+            paint.setColor(Color.rgb(21, 28, 46));
+            canvas.drawCircle(cx, cy, radius, paint);
+            int save = canvas.save();
+            android.graphics.Path clip = new android.graphics.Path();
+            clip.addCircle(cx, cy, radius - 8, android.graphics.Path.Direction.CW);
+            canvas.clipPath(clip);
+            drawBitmapContained(canvas, medallion,
+                    new Rect((int) (cx - radius + 2), (int) (cy - radius + 2),
+                            (int) (cx + radius - 2), (int) (cy + radius - 2)), paint);
+            canvas.restoreToCount(save);
+        }
+        return card;
+    }
+
     /** Draw artwork inside a fixed region without changing its aspect ratio. */
     private static void drawBitmapContained(Canvas canvas, Bitmap bitmap, Rect area, Paint paint) {
         float scale = Math.min(area.width() / (float) bitmap.getWidth(),
