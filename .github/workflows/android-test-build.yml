@@ -38,6 +38,11 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci
 
+      - name: Optimize large mobile artwork
+        run: |
+          npm install --no-save --package-lock=false sharp@0.34.5
+          node scripts/optimize-mobile-assets.cjs
+
       - name: Check JavaScript syntax
         run: |
           for file in www/js/*.js www/*.js; do
