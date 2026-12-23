@@ -433,6 +433,9 @@ function renderTodayGoals() {
     await saveDailyGoals();
 
     if (goal.completed) {
+      if (window.PraxiAchievements && typeof window.PraxiAchievements.evaluateUnlocks === 'function') {
+        window.PraxiAchievements.evaluateUnlocks();
+      }
 
   const total =
     todayGoalsData.length;
