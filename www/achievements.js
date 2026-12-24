@@ -297,7 +297,7 @@
       '#achievement-badge-detail.achievement-badge-detail[hidden]{display:none}',
       '.achievement-badge-detail-backdrop{position:absolute;inset:0;background:rgba(3,6,14,.8);backdrop-filter:blur(9px)}',
       '.achievement-badge-detail-dialog{position:relative;z-index:1;display:flex;align-items:center;gap:20px;width:min(100%,480px);max-height:88dvh;overflow:auto;padding:22px;border:1px solid rgba(117,143,235,.3);border-radius:22px;background:linear-gradient(145deg,var(--surface),var(--surface-soft));box-shadow:0 24px 80px rgba(0,0,0,.48);animation:achievement-detail-arrive .22s ease-out}',
-      '.achievement-badge-detail-art{flex:0 0 112px;width:112px;height:112px}',
+      '.achievement-badge-detail-art{flex:0 0 112px;width:112px;height:112px;align-self:center;display:grid;place-items:center}',
       '.achievement-badge-detail-art img{display:block;width:100%;height:100%;object-fit:contain}',
       '.achievement-badge-detail-copy{flex:1;min-width:0}',
       '.achievement-badge-detail-topline{display:flex;align-items:center;justify-content:space-between;gap:12px}',
