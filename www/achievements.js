@@ -285,7 +285,7 @@
         '<div class="achievement-badge-detail-art">' +
           (art
             ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" data-png-webp-fallback>' +
-              '<span class="achievement-badge-art-placeholder" hidden data-image-fallback aria-hidden="true">' + escapeHTML(entry.symbol) + '</span>'
+              '<span class="achievement-badge-art-placeholder" hidden data-image-fallback aria-hidden="true">'</span>'
             : '<span class="achievement-badge-art-placeholder" aria-hidden="true"></span>') +
         '</div>' +
         '<div class="achievement-badge-detail-copy">' +
@@ -350,7 +350,6 @@
               const index = entries.indexOf(entry);
               const earned = isBadgeEarned(entry, tier.id, unlocked);
               const art = badgeArtPath(tier.id, entry);
-              const fallback = escapeHTML(entry.symbol);
               return `
                 <button class="achievement-badge-card ${earned ? 'is-earned' : 'is-locked'}" type="button"
                   data-badge-index="${index}" data-tier-id="${tier.id}" aria-pressed="false">
@@ -400,7 +399,8 @@
     const description = document.getElementById('achievement-celebration-description');
     const tierLabel = document.getElementById('achievement-celebration-tier');
     const fallbackMedallion = 'assets/achievements/progression/progression-' + tierId + '.png';
-    const imagePath = badgeArtPath(tierId, { name: data.achievementName }) || fallbackMedallion;
+    const achievementEntry = badgeEntries().find(entry => entry.name === data.achievementName);
+    const imagePath = badgeArtPath(tierId, achievementEntry) || fallbackMedallion;
 
     if (title) title.textContent = data.headline || 'You did it!';
     if (name) name.textContent = data.achievementName || 'A new achievement';

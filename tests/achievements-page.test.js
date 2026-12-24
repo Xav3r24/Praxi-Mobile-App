@@ -119,9 +119,10 @@ test('Tier selection has restrained tier-specific shield and badge highlights', 
 });
 
 test('Badge cards show artwork and names without emoji fallbacks', () => {
-  assert.doesNotMatch(achievements, /achievement-badge-symbol/);
+  assert.doesNotMatch(achievements, /achievement-badge-symbol|entry\.symbol/);
   assert.match(achievements, /achievement-badge-art-placeholder/);
   assert.match(achievements, /installPngWebpFallbacks/);
   assert.match(achievements, /setPngWebpImageSource/);
+  assert.match(achievements, /badgeEntries\(\)\.find\(entry => entry\.name === data\.achievementName\)/);
   assert.match(achievements, /webpAttempted/);
 });
