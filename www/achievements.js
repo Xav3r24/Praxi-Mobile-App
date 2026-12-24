@@ -39,7 +39,11 @@
     {
       id: 'mind-of-excellence', name: 'Mind of Excellence',
       description: 'Focus, learning, clarity and the joy of a sharper mind.',
-      icon: '🧠', achievements: []
+      icon: '🧠',
+      achievements: [
+        { name: 'Curious Mind', symbol: '💡', description: 'Explore, learn and discover something new.' },
+        { name: 'Deep Thinker', symbol: '⌛', description: 'Make time for thoughtful reflection and focused thinking.' }
+      ]
     },
     {
       id: 'life-of-devotion', name: 'Life of Devotion',
@@ -112,7 +116,9 @@
     'Prayerful Heart': 'flame-symbol',
     'Faithful': 'growth-tree-symbol',
     'Devoted Soul': 'torch-symbol',
-    'Spirit of Fellowship': 'circular-arrows-symbol',
+    'Spirit of Fellowship': 'spirit-of-fellowship',
+    'Curious Mind': 'curious-mind',
+    'Deep Thinker': 'deep-thinker',
     'Life of Devotion': 'torch-symbol',
     'Arena Champion': 'arena-champion'
   };
