@@ -44,8 +44,10 @@ test('Word Scramble contains setup, crossword play, and results flows', () => {
   assert.match(styles, /#page-word-scramble \.crossword-cell\.is-letter/);
   assert.match(styles, /\.scramble-theme\.is-selected/);
   assert.match(styles, /\.scramble-progress-fill/);
-  assert.match(styles, /prefers-reduced-motion/);;
-  assert.match(styles, /word-scramble-immersive/);\n  assert.match(html, /word-scramble-logo\.png/);\n  assert.match(html, /Word Scramble game/);
+  assert.match(styles, /prefers-reduced-motion/);
+  assert.match(styles, /word-scramble-immersive/);
+  assert.match(html, /word-scramble-logo\.png/);
+  assert.match(html, /Word Scramble game/);
 });
 
 test('Crossword gameplay supports connected paths, selection, and answer feedback', () => {
