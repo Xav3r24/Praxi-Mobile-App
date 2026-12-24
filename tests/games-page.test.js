@@ -21,7 +21,7 @@ test('Arcade keeps Word Scramble playable and SOAR clearly in development', () =
   assert.match(html, /id="open-soar"/);
 });
 
-test('Scramble Safe contains setup, crossword play, and results flows', () => {
+test('Word Scramble contains setup, crossword play, and results flows', () => {
   for (const id of [
     'page-word-scramble', 'word-scramble-back', 'scramble-progress',
     'scramble-score-label', 'scramble-setup', 'scramble-begin',
@@ -31,7 +31,7 @@ test('Scramble Safe contains setup, crossword play, and results flows', () => {
     'scramble-next', 'scramble-results', 'scramble-result-title',
     'scramble-replay', 'scramble-settings'
   ]) {
-    assert.ok(html.includes('id="' + id + '"'), 'missing Scramble Safe UI element: ' + id);
+    assert.ok(html.includes('id="' + id + '"'), 'missing Word Scramble UI element: ' + id);
   }
   for (const difficulty of ['easy', 'medium', 'hard']) {
     assert.ok(html.includes('data-difficulty="' + difficulty + '"'));
@@ -44,7 +44,7 @@ test('Scramble Safe contains setup, crossword play, and results flows', () => {
   assert.match(styles, /#page-word-scramble \.crossword-cell\.is-letter/);
   assert.match(styles, /\.scramble-theme\.is-selected/);
   assert.match(styles, /\.scramble-progress-fill/);
-  assert.match(styles, /prefers-reduced-motion/);
+  assert.match(styles, /prefers-reduced-motion/);\n  assert.match(styles, /word-scramble-immersive/);\n  assert.match(html, /word-scramble-logo\\.png/);\n  assert.match(html, /Word Scramble game/);
 });
 
 test('Crossword gameplay supports connected paths, selection, and answer feedback', () => {
