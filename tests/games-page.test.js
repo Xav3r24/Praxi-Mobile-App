@@ -51,7 +51,8 @@ test('Word Scramble contains setup, crossword play, and results flows', () => {
 });
 
 test('Crossword gameplay supports connected paths, selection, and answer feedback', () => {
-  assert.match(gameUi, /function makeBoard\(words\)/);\n  assert.match(gameUi, /placed.length<7/);
+  assert.match(gameUi, /function makeBoard\(words\)/);
+  assert.match(gameUi, /placed.length<7/);
   assert.match(gameUi, /function shuffleAt\(word,fixed\)/);
   assert.match(gameUi, /function displayLetter\(p,r,c\)/);
   assert.match(gameUi, /cell\.textContent=displayLetter\(p,r,c\)/);
@@ -61,7 +62,9 @@ test('Crossword gameplay supports connected paths, selection, and answer feedbac
   assert.match(gameUi, /function hint\(\)/);
   assert.match(gameUi, /function skip\(\)/);
   assert.match(gameUi, /document\.createElement\('button'\)/);
-  assert.match(gameUi, /crossword-cell/);\n  assert.doesNotMatch(html, /scramble-path-legend/);\n  assert.doesNotMatch(html, /ACROSS · WORD/);
+  assert.match(gameUi, /crossword-cell/);
+  assert.doesNotMatch(html, /scramble-path-legend/);
+  assert.doesNotMatch(html, /ACROSS · WORD/);
   assert.match(gameUi, /praxi-happy\.png/);
   assert.match(gameUi, /praxi-worried\.png/);
   assert.match(gameUi, /scramble-progress-fill/);
