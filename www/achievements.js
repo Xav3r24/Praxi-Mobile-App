@@ -252,7 +252,8 @@
     if (!panel) return;
     const tier = tiers.find(item => item.id === selectedTierId) || tiers[0];
     const tierIndex = tiers.findIndex(item => item.id === tier.id);
-    panel.className = 'achievement-tier-progress tier-' + tier.id;
+    panel.className = 'achievement-tier-progress tier-' + tier.id +
+      (panel.classList.contains('is-switching') ? ' is-switching' : '');
     const earned = entries.filter(entry => isBadgeEarned(entry, tier.id, unlocked)).length;
     const total = entries.length;
     const percentage = total ? Math.round((earned / total) * 100) : 0;
