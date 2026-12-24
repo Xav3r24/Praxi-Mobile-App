@@ -236,3 +236,6 @@ body.achievement-celebration-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce) {
   .achievement-tier-progress,.achievement-badge-grid { transition:none; }
 }
+
+/* Badge heading fit, placeholder cleanup and modal art alignment */
+.achievement-badges-heading{align-items:center;gap:10px}.achievement-badges-heading>div{min-width:0}.achievement-badges-heading h2{font-size:clamp(16px,2.1vw,19px);white-space:nowrap}.achievement-badge-count{flex:0 0 auto;text-align:right;white-space:nowrap;font-size:clamp(9px,1.5vw,11px)}.achievement-badge-detail-art{align-self:center;justify-self:center}.achievement-badge-art-placeholder{clip-path:none;border-radius:22px;background:linear-gradient(145deg,rgba(130,145,180,.13),rgba(130,145,180,.035))}@media(max-width:380px){.achievement-badges-heading{gap:7px}.achievement-badges-heading h2{font-size:16px}.achievement-badge-count{font-size:9px;letter-spacing:-.02em}}
