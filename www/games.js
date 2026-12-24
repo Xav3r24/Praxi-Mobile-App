@@ -141,6 +141,10 @@
     if (!el) return;
     el.textContent = text || '';
     el.className = 'scramble-feedback' + (kind ? ' scramble-feedback-' + kind : '');
+    var mascot = $('scramble-mascot');
+    if (mascot && kind === 'correct') mascot.src = 'assets/praxi-happy.png';
+    else if (mascot && kind === 'incorrect') mascot.src = 'assets/praxi-worried.png';
+    else if (mascot) mascot.src = 'assets/praxi-closeup.png';
   }
 
   function lockInput(locked) {
@@ -174,7 +178,18 @@
     if (results) results.hidden = true;
 
     var wordEl = $('scramble-word');
-    if (wordEl) wordEl.textContent = puzzle.scramble.split('').join(' ');
+    if (wordEl) {
+      wordEl.textContent = '';
+      puzzle.scramble.split('').forEach(function (letter, index) {
+        var tile = document.createElement('span');
+        tile.className = 'scramble-letter';
+        tile.textContent = letter;
+        tile.style.animationDelay = Math.min(index * 25, 250) + 'ms';
+        tile.setAttribute('aria-hidden', 'true');
+        wordEl.appendChild(tile);
+      });
+      wordEl.setAttribute('aria-label', 'Scrambled letters: ' + puzzle.scramble.split('').join(' '));
+    }
     var lenEl = $('scramble-length');
     if (lenEl) lenEl.textContent = puzzle.answer.length + ' letters';
     var catEl = $('scramble-category');
@@ -201,6 +216,10 @@
     if (progress) {
       progress.textContent = 'Question ' + (round.index + 1) + ' of ' + round.puzzles.length;
     }
+    var progressFill = $('scramble-progress-fill');
+    if (progressFill) progressFill.style.width = (((round.index + 1) / round.puzzles.length) * 100) + '%';
+    var mascot = $('scramble-mascot');
+    if (mascot) mascot.src = 'assets/praxi-closeup.png';
     updateScoreLabel();
 
     if (input) {
@@ -210,7 +229,7 @@
 
   function updateScoreLabel() {
     var el = $('scramble-score-label');
-    if (el) el.textContent = 'Score: ' + round.score;
+    if (el) el.textContent = round.score + ' pts';
   }
 
   function startRound() {
@@ -323,6 +342,11 @@
 
     var bestEl = $('result-best');
     if (bestEl) bestEl.textContent = String(best);
+    var resultTitle = $('scramble-result-title');
+    if (resultTitle) {
+      resultTitle.textContent = stats.accuracy === 100 ? 'Flawless round!' :
+        (stats.accuracy >= 70 ? 'Brilliant effort!' : (stats.accuracy >= 40 ? 'Keep building!' : 'Good practice!'));
+    }
     updateBestLabel();
   }
 

@@ -3268,260 +3268,112 @@
 <!-- =========================================================
      PRAXI ARCADE (GAMES)
      ========================================================= -->
-<section
-  class="app-page"
-  id="page-games"
->
+<!-- =========================================================
+     PRAXI ARCADE (GAMES)
+     ========================================================= -->
+<section class="app-page" id="page-games">
   <div class="arcade-section">
-    <h1 class="arcade-title">Praxi Arcade</h1>
-    <p class="arcade-subtitle">Play. Progress. Grow.</p>
-
+    <header class="arcade-heading">
+      <div class="arcade-heading-copy">
+        <span class="arcade-eyebrow">YOUR PLAYGROUND</span>
+        <h1 class="arcade-title">Praxi Arcade</h1>
+        <p class="arcade-subtitle">A little play. A sharper mind. A stronger you.</p>
+      </div>
+      <div class="arcade-heading-orbit" aria-hidden="true">
+        <span class="arcade-orbit-letter">P</span><i class="arcade-orbit-dot arcade-orbit-dot-one"></i><i class="arcade-orbit-dot arcade-orbit-dot-two"></i>
+      </div>
+    </header>
+    <div class="arcade-section-label"><span>READY TO PLAY</span><span class="arcade-section-line"></span></div>
     <div class="arcade-grid">
-
-      <article class="arcade-card">
-        <img
-          id="scramble-card-art"
-          class="arcade-card-art"
-          alt=""
-          hidden
-        >
-        <div
-          id="scramble-card-icon"
-          class="arcade-card-icon"
-        >🔤</div>
-        <div class="arcade-card-body">
-          <span class="arcade-card-tag">PLAYABLE</span>
-          <h2>Word Scramble</h2>
-          <p>Rhapsody Edition — unscramble devotional words, use a hint if you need one, and grow your vocabulary of faith.</p>
-          <p
-            id="arcade-scramble-best"
-            class="arcade-card-meta"
-          >No rounds played yet</p>
+      <article class="arcade-card arcade-card-featured">
+        <div class="arcade-feature-art" aria-hidden="true">
+          <div class="arcade-feature-glow"></div>
+          <div class="arcade-letter-stack">
+            <span class="arcade-letter-tile arcade-letter-tile-one">W</span><span class="arcade-letter-tile arcade-letter-tile-two">O</span><span class="arcade-letter-tile arcade-letter-tile-three">R</span><span class="arcade-letter-tile arcade-letter-tile-four">D</span>
+          </div>
+          <span class="arcade-art-spark arcade-art-spark-one">✦</span><span class="arcade-art-spark arcade-art-spark-two">✧</span>
         </div>
-        <button
-          id="start-word-scramble"
-          class="arcade-play-button"
-          type="button"
-        >
-          Play Word Scramble
-        </button>
+        <img id="scramble-card-art" class="arcade-card-art" alt="" hidden>
+        <div class="arcade-card-body">
+          <span class="arcade-card-tag">● PLAYABLE NOW</span>
+          <h2>Word Scramble</h2>
+          <p>Rhapsody Edition. Untangle meaningful words, uncover the clues, and put your knowledge to the test.</p>
+          <p id="arcade-scramble-best" class="arcade-card-meta">No rounds played yet</p>
+        </div>
+        <button id="start-word-scramble" class="arcade-play-button" type="button"><span>Play Word Scramble</span><span aria-hidden="true">↗</span></button>
       </article>
-
-      <article
-        id="arcade-soar-card"
-        class="arcade-card"
-      >
+      <article id="arcade-soar-card" class="arcade-card arcade-card-soar">
         <div class="arcade-soar-art">
           <span class="arcade-soar-badge">IN DEVELOPMENT</span>
-          <img
-            id="soar-art"
-            alt="SOAR"
-          >
-          <div
-            id="soar-card-icon"
-            class="arcade-card-icon"
-            hidden
-          >🚀</div>
+          <img id="soar-art" alt="SOAR">
+          <div id="soar-card-icon" class="arcade-card-icon" hidden>🚀</div>
+          <div class="arcade-soar-caption" aria-hidden="true"><span>THE NEXT ADVENTURE</span><strong>TAKE FLIGHT</strong></div>
         </div>
         <div class="arcade-card-body">
           <h2>SOAR</h2>
           <p>An endless-runner adventure with Praxi. Take flight, dodge the obstacles, and see how far you can go.</p>
         </div>
-        <button
-          id="open-soar"
-          class="arcade-play-button arcade-play-button-soon"
-          type="button"
-        >
-          Coming soon
-        </button>
+        <button id="open-soar" class="arcade-play-button arcade-play-button-soon" type="button"><span>Coming soon</span><span aria-hidden="true">⌁</span></button>
       </article>
-
     </div>
+    <div class="arcade-footer-note"><span class="arcade-footer-spark">✦</span><p>More experiences are taking shape. Keep an eye on this space.</p></div>
   </div>
 </section>
 
 <!-- =========================================================
      WORD SCRAMBLE
      ========================================================= -->
-<section
-  class="app-page games-game-page"
-  id="page-word-scramble"
->
+<section class="app-page games-game-page" id="page-word-scramble">
   <div class="games-game-header">
-    <button
-      id="word-scramble-back"
-      class="games-back-button"
-      type="button"
-    >
-      ← Arcade
-    </button>
+    <button id="word-scramble-back" class="games-back-button" type="button"><span aria-hidden="true">←</span> Arcade</button>
     <div class="games-progress">
-      <span id="scramble-progress">Question 1 of 10</span>
-      <span id="scramble-score-label">Score: 0</span>
+      <span class="games-progress-question" id="scramble-progress">Question 1 of 10</span>
+      <span class="games-progress-score" id="scramble-score-label">0 pts</span>
     </div>
   </div>
-
-  <div
-    id="scramble-play"
-    class="scramble-panel"
-  >
-    <div
-      id="scramble-word"
-      class="scramble-word"
-    ></div>
-    <div class="scramble-meta">
-      <span
-        id="scramble-length"
-        class="scramble-chip"
-      ></span>
-      <span
-        id="scramble-category"
-        class="scramble-chip"
-      ></span>
+  <div id="scramble-play" class="scramble-panel">
+    <div class="scramble-topline">
+      <div class="scramble-game-label"><span class="scramble-game-icon" aria-hidden="true">✦</span><span>WORD SCRAMBLE</span></div>
+      <span class="scramble-round-label">RHAPSODY EDITION</span>
     </div>
-
-    <p
-      id="scramble-hint"
-      class="scramble-hint"
-      hidden
-    ></p>
-    <p
-      id="scramble-answer"
-      class="scramble-answer"
-      hidden
-    ></p>
-
-    <input
-      id="scramble-input"
-      class="scramble-input"
-      type="text"
-      inputmode="text"
-      autocomplete="off"
-      autocorrect="off"
-      autocapitalize="characters"
-      spellcheck="false"
-      placeholder="Type your answer"
-      aria-label="Your answer"
-    >
-
-    <p
-      id="scramble-feedback"
-      class="scramble-feedback"
-    ></p>
-
+    <div class="scramble-progress-track" aria-label="Round progress"><span id="scramble-progress-fill" class="scramble-progress-fill"></span></div>
+    <div class="scramble-challenge-heading">
+      <div><span class="scramble-overline">UNSCRAMBLE THE WORD</span><h2>Find the word.</h2><p>Put the letters in the right order to reveal it.</p></div>
+      <div class="scramble-mascot-wrap"><img id="scramble-mascot" src="assets/praxi-closeup.png" alt=""></div>
+    </div>
+    <div class="scramble-board">
+      <div id="scramble-word" class="scramble-word" aria-label="Scrambled letters"></div>
+      <div class="scramble-meta"><span id="scramble-length" class="scramble-chip"></span><span id="scramble-category" class="scramble-chip"></span></div>
+    </div>
+    <p id="scramble-hint" class="scramble-hint" hidden></p>
+    <p id="scramble-answer" class="scramble-answer" hidden></p>
+    <label class="scramble-answer-label" for="scramble-input">YOUR ANSWER</label>
+    <input id="scramble-input" class="scramble-input" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Type the word here" aria-label="Your answer">
+    <p id="scramble-feedback" class="scramble-feedback" aria-live="polite"></p>
     <div class="scramble-actions">
-      <button
-        id="scramble-hint-button"
-        class="scramble-secondary"
-        type="button"
-      >
-        💡 Hint
-      </button>
-      <button
-        id="scramble-submit"
-        class="scramble-primary"
-        type="button"
-      >
-        Submit
-      </button>
-      <button
-        id="scramble-skip"
-        class="scramble-secondary"
-        type="button"
-      >
-        Skip
-      </button>
+      <button id="scramble-hint-button" class="scramble-secondary" type="button"><span aria-hidden="true">✦</span> Hint</button>
+      <button id="scramble-submit" class="scramble-primary" type="button">Check answer <span aria-hidden="true">→</span></button>
+      <button id="scramble-skip" class="scramble-secondary scramble-skip-button" type="button">Skip</button>
     </div>
-    <div class="scramble-actions scramble-actions-advance">
-      <button
-        id="scramble-next"
-        class="scramble-primary"
-        type="button"
-        hidden
-      >
-        Next →
-      </button>
-    </div>
+    <div class="scramble-actions scramble-actions-advance"><button id="scramble-next" class="scramble-primary" type="button" hidden>Next puzzle <span aria-hidden="true">→</span></button></div>
   </div>
-
-  <div
-    id="scramble-results"
-    class="scramble-panel scramble-results"
-    hidden
-  >
+  <div id="scramble-results" class="scramble-panel scramble-results" hidden>
+    <div class="scramble-results-emblem" aria-hidden="true">✦</div>
     <span class="arcade-card-tag">ROUND COMPLETE</span>
-    <h2>Nicely done!</h2>
+    <h2 id="scramble-result-title">Nicely done!</h2>
+    <p class="scramble-results-intro">Every puzzle is a chance to learn something new.</p>
     <div class="scramble-results-grid">
-      <div class="scramble-result">
-        <strong id="result-score">0</strong>
-        <span>Score</span>
-      </div>
-      <div class="scramble-result">
-        <strong id="result-correct">0 / 10</strong>
-        <span>Correct</span>
-      </div>
-      <div class="scramble-result">
-        <strong id="result-accuracy">0%</strong>
-        <span>Accuracy</span>
-      </div>
-      <div class="scramble-result">
-        <strong id="result-best">0</strong>
-        <span>Best score</span>
-      </div>
+      <div class="scramble-result"><strong id="result-score">0</strong><span>Score</span></div>
+      <div class="scramble-result"><strong id="result-correct">0 / 10</strong><span>Correct</span></div>
+      <div class="scramble-result"><strong id="result-accuracy">0%</strong><span>Accuracy</span></div>
+      <div class="scramble-result"><strong id="result-best">0</strong><span>Best score</span></div>
     </div>
     <div class="scramble-actions">
-      <button
-        id="scramble-replay"
-        class="scramble-primary"
-        type="button"
-      >
-        Play again
-      </button>
-      <button
-        id="scramble-results-back"
-        class="scramble-secondary"
-        type="button"
-      >
-        Back to Arcade
-      </button>
+      <button id="scramble-replay" class="scramble-primary" type="button">Play again <span aria-hidden="true">↻</span></button>
+      <button id="scramble-results-back" class="scramble-secondary" type="button">Back to Arcade</button>
     </div>
   </div>
 </section>
-
-</main>
-
-</div>
-
-<!-- Achievement unlock celebration -->
-<div id="achievement-celebration" class="achievement-celebration hidden" aria-hidden="true">
-  <div class="achievement-celebration-backdrop" data-achievement-dismiss></div>
-  <section class="achievement-celebration-dialog" role="dialog" aria-modal="true"
-    aria-labelledby="achievement-celebration-title" aria-describedby="achievement-celebration-description">
-    <button class="achievement-celebration-close" type="button" aria-label="Close celebration" data-achievement-dismiss>×</button>
-    <div class="achievement-celebration-orbit achievement-orbit-one"></div>
-    <div class="achievement-celebration-orbit achievement-orbit-two"></div>
-    <div class="achievement-celebration-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="achievement-celebration-character" aria-hidden="true">
-      <img src="assets/praxi-excited.jpg" alt="" />
-    </div>
-    <div class="achievement-celebration-content">
-      <span class="achievement-celebration-kicker"><span></span> ACHIEVEMENT UNLOCKED <span></span></span>
-      <h2 id="achievement-celebration-title">You did it!</h2>
-      <p class="achievement-celebration-intro">A new milestone is yours.</p>
-      <div class="achievement-celebration-medallion-wrap">
-        <div class="achievement-celebration-halo"></div>
-        <img id="achievement-celebration-medallion" class="achievement-celebration-medallion"
-          src="assets/achievements/progression/progression-bronze.png" alt="Achievement medallion" />
-      </div>
-      <span id="achievement-celebration-tier" class="achievement-celebration-tier">BRONZE · NEW DISTINCTION</span>
-      <h3 id="achievement-celebration-name">First Steps</h3>
-      <p id="achievement-celebration-description">Your first Daily Goal is complete. That's one promise kept!</p>
-      <div class="achievement-celebration-divider"></div>
-      <p class="achievement-celebration-signoff">Praxi is celebrating with you.</p>
-      <button class="achievement-celebration-continue" type="button" data-achievement-dismiss>Continue <span>→</span></button>
-    </div>
-  </section>
-</div>
 
 <!-- =========================================================
      SOAR COMING-SOON MODAL
