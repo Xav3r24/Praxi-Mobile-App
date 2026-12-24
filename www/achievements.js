@@ -15,11 +15,11 @@
       description: 'Small steps, kept promises and goals brought to life.',
       icon: '🎯',
       achievements: [
-        { name: 'First Steps', symbol: '✦', description: 'Your first completed goal. The beginning of a good habit.' },
-        { name: 'Getting Things Done', symbol: '✓', description: 'Complete Daily Goals on three different days.' },
-        { name: 'Building Momentum', symbol: '↻', description: 'Complete Daily Goals on five different days.' },
+        { name: 'First Steps', artKey: 'first-steps', symbol: '✦', description: 'Your first completed goal. The beginning of a good habit.' },
+        { name: 'Getting Things Done', artKey: 'getting-things-done', symbol: '✦', description: 'Complete Daily Goals on three different days.' },
+        { name: 'Building Momentum', artKey: 'building-momentum', symbol: '✦', description: 'Complete Daily Goals on five different days.' },
         { name: 'Steadfast', symbol: '🌳', description: 'Keep showing up for your goals across two weeks.' },
-        { name: 'Action Taker', symbol: '◎', description: 'Complete every Daily Goal you set for a day.' }
+        { name: 'Action Taker', artKey: 'action-taker', symbol: '✦', description: 'Complete every Daily Goal you set for a day.' }
       ]
     },
     {
@@ -30,7 +30,7 @@
         { name: 'First Encounter', symbol: '✧', description: 'Your first Rhapsody reading.' },
         { name: 'Daily Bread', symbol: '📖', description: 'Read on three different days within one week.' },
         { name: 'Word Seeker', symbol: '🔎', description: 'Read on five different days within ten days.' },
-        { name: 'Rooted in the Word', symbol: '🌳', description: 'Read on fourteen different days within three weeks.' },
+        { name: 'Rooted in the Word', artKey: 'rooted-in-the-word', symbol: '✦', description: 'Read on fourteen different days within three weeks.' },
         { name: 'Word Driven', symbol: '🔥', description: 'Keep your reading going for seven days in a row.' },
         { name: 'Established in the Word', symbol: '📚', description: 'Read on ten different days within a fortnight.' },
         { name: 'Abounding in the Word', symbol: '🌟', description: 'Read on twenty different days within a month.' }
@@ -41,9 +41,9 @@
       description: 'Focus, learning, clarity and the joy of a sharper mind.',
       icon: '🧠',
       achievements: [
-        { name: 'Curious Mind', symbol: '💡', description: 'Explore, learn and discover something new.' },
-        { name: 'Deep Thinker', symbol: '⌛', description: 'Make time for thoughtful reflection and focused thinking.' },
-        { name: 'Pattern Finder', symbol: '🧩', description: 'Recognise patterns and make connections through focused problem-solving.' }
+        { name: 'Curious Mind', artKey: 'curious-mind', symbol: '✦', description: 'Explore, learn and discover something new.' },
+        { name: 'Deep Thinker', artKey: 'deep-thinker', symbol: '✦', description: 'Make time for thoughtful reflection and focused thinking.' },
+        { name: 'Pattern Finder', artKey: 'pattern-finder', symbol: '✦', description: 'Recognise patterns and make connections through focused problem-solving.' }
       ]
     },
     {
@@ -51,12 +51,12 @@
       description: 'A heart given to prayer, fellowship and time with God.',
       icon: '🙏',
       achievements: [
-        { name: 'First Devotion', symbol: '🙏', description: 'Your first prayer session.' },
-        { name: 'Quiet Moments', symbol: '🕯️', description: 'Pray on three different days within one week.' },
+        { name: 'First Devotion', artKey: 'first-devotion', symbol: '✦', description: 'Your first prayer session.' },
+        { name: 'Quiet Moments', artKey: 'quiet-moments', symbol: '✦', description: 'Pray on three different days within one week.' },
         { name: 'Prayerful Heart', symbol: '♡', description: 'Make room for prayer on five different days within ten days.' },
-        { name: 'Faithful', symbol: '🌿', description: 'Keep up your devotional rhythm across fourteen days in a three-week period.' },
+        { name: 'Faithful', artKey: 'faithful', symbol: '✦', description: 'Keep up your devotional rhythm across fourteen days in a three-week period.' },
         { name: 'Devoted Soul', symbol: '🔥', description: 'Spend time in devotion seven days in a row.' },
-        { name: 'Spirit of Fellowship', symbol: '✧', description: 'Take part in five qualifying fellowship activities.' },
+        { name: 'Spirit of Fellowship', artKey: 'spirit-of-fellowship', symbol: '✦', description: 'Take part in five qualifying fellowship activities.' },
         { name: 'Life of Devotion', symbol: '🕊️', description: 'Return to your devotional activities on twenty days within a month.' }
       ]
     },
@@ -65,10 +65,10 @@
       description: 'Make technology work for what matters most.',
       icon: '📱',
       achievements: [
-        { name: 'Digital Awakening', symbol: '📱', description: 'Begin your digital wellbeing journey.' },
+        { name: 'Digital Awakening', artKey: 'digital-awakening', symbol: '✦', description: 'Begin your digital wellbeing journey.' },
         { name: 'Time Keeper', symbol: '⌛', description: 'Complete three digital wellbeing check-ins within one week.' },
         { name: 'Mindful User', symbol: '◈', description: 'Complete five intentional digital wellbeing sessions.' },
-        { name: 'Digital Balance', symbol: '⚖️', description: 'Meet your personal digital balance goal on seven days within a fortnight.' },
+        { name: 'Digital Balance', artKey: 'digital-balance', symbol: '✦', description: 'Meet your personal digital balance goal on seven days within a fortnight.' },
         { name: 'Focus Mode', symbol: '◎', description: 'Complete five qualifying focus sessions.' },
         { name: 'Digital Guardian', symbol: '🛡️', description: 'Complete ten digital responsibility activities.' },
         { name: 'Master of Balance', symbol: '🌐', description: 'Meet your personal digital wellbeing goals on twenty days within a month.' }
@@ -79,13 +79,13 @@
       description: 'Every round played, every record challenged, every victory earned.',
       icon: '🏆',
       achievements: [
-        { name: 'First Victory', symbol: '🏆', description: 'Win or complete your first qualifying game.' },
+        { name: 'First Victory', artKey: 'first-victory', symbol: '✦', description: 'Win or complete your first qualifying game.' },
         { name: 'Game On', symbol: '🎮', description: 'Play three qualifying game rounds.' },
-        { name: 'Rising Challenger', symbol: '↗', description: 'Beat your personal best in a qualifying game.' },
+        { name: 'Rising Challenger', artKey: 'rising-challenger', symbol: '✦', description: 'Beat your personal best in a qualifying game.' },
         { name: 'Sharpshooter', symbol: '🎯', description: 'Reach the accuracy target in five rounds.' },
         { name: 'Unstoppable', symbol: '🔥', description: 'Complete ten qualifying game rounds.' },
         { name: 'High Scorer', symbol: '★', description: 'Reach a qualifying score milestone.' },
-        { name: 'Arena Champion', symbol: '⚔️', description: 'Win five qualifying rounds or reach a game mastery milestone.' }
+        { name: 'Arena Champion', artKey: 'arena-champion', symbol: '✦', description: 'Win five qualifying rounds or reach a game mastery milestone.' }
       ]
     },
     {
@@ -98,25 +98,6 @@
   let selectedTierId = 'bronze';
   let selectedBadgeKey = null;
 
-  const badgeArtKeys = {
-    'First Steps': 'first-steps',
-    'Getting Things Done': 'getting-things-done',
-    'Building Momentum': 'building-momentum',
-    'Action Taker': 'action-taker',
-    'Rooted in the Word': 'rooted-in-the-word',
-    'First Devotion': 'first-devotion',
-    'Quiet Moments': 'quiet-moments',
-    'Faithful': 'faithful',
-    'Spirit of Fellowship': 'spirit-of-fellowship',
-    'Curious Mind': 'curious-mind',
-    'Deep Thinker': 'deep-thinker',
-    'Pattern Finder': 'pattern-finder',
-    'Digital Awakening': 'digital-awakening',
-    'Digital Balance': 'digital-balance',
-    'First Victory': 'first-victory',
-    'Rising Challenger': 'rising-challenger',
-    'Arena Champion': 'arena-champion'
-  };
 
   function escapeHTML(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
@@ -131,7 +112,7 @@
       collectionDescription: collection.description,
       collectionIcon: collection.icon || '✦',
       name: achievement.name,
-      symbol: achievement.symbol || '✦',
+      artKey: achievement.artKey || '',
       description: achievement.description || 'Complete the challenge to earn this achievement.'
     })));
   }
@@ -141,7 +122,7 @@
   }
 
   function badgeArtPath(tierId, entry) {
-    const artKey = badgeArtKeys[entry.name];
+    const artKey = entry && entry.artKey;
     return artKey
       ? 'assets/achievements/badges/' + tierId + '/' + artKey + '.png'
       : '';
@@ -304,8 +285,8 @@
         '<div class="achievement-badge-detail-art">' +
           (art
             ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" data-png-webp-fallback>' +
-              '<span class="achievement-badge-symbol" hidden data-image-fallback>' + escapeHTML(entry.symbol) + '</span>'
-            : '<span class="achievement-badge-symbol">' + escapeHTML(entry.symbol) + '</span>') +
+              '<span class="achievement-badge-art-placeholder" hidden data-image-fallback aria-hidden="true">' + escapeHTML(entry.symbol) + '</span>'
+            : '<span class="achievement-badge-art-placeholder" aria-hidden="true"></span>') +
         '</div>' +
         '<div class="achievement-badge-detail-copy">' +
           '<div class="achievement-badge-detail-topline"><span class="section-kicker">' + tier.label.toUpperCase() + ' ACHIEVEMENT</span><button class="achievement-badge-detail-close" type="button" aria-label="Close badge details">×</button></div>' +
@@ -375,8 +356,8 @@
                   data-badge-index="${index}" data-tier-id="${tier.id}" aria-pressed="false">
                   <span class="achievement-badge-art">
                     ${art
-                      ? `<img src="${art}" alt="" loading="lazy" data-png-webp-fallback><span class="achievement-badge-symbol" hidden data-image-fallback>${fallback}</span>`
-                      : `<span class="achievement-badge-symbol">${fallback}</span>`}
+                      ? `<img src="${art}" alt="" loading="lazy" data-png-webp-fallback><span class="achievement-badge-art-placeholder" hidden data-image-fallback aria-hidden="true"></span>`
+                      : `<span class="achievement-badge-art-placeholder" aria-hidden="true"></span>`}
                   </span>
                   <strong>${escapeHTML(entry.name)}</strong>
                 </button>`;

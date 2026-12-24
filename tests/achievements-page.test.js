@@ -10,6 +10,12 @@ const html = fs.readFileSync(path.join(root, 'www', 'index.html'), 'utf8');
 const achievements = fs.readFileSync(path.join(root, 'www', 'achievements.js'), 'utf8');
 const styles = fs.readFileSync(path.join(root, 'www', 'achievements.css'), 'utf8');
 
+function readCollections() {
+  const match = achievements.match(/const collections = (\[[\s\S]*?\n  \]);/);
+  assert.ok(match, 'collection definitions should exist');
+  return Function('"use strict"; return (' + match[1] + ');')();
+}
+
 test('Growth and Insights page is absent from the mobile interface', () => {
   assert.doesNotMatch(html, /page-growth|Growth &amp; Insights|growth-experience\.js|growth-intelligence\.js/i);
 });
@@ -25,37 +31,82 @@ test('Achievements page provides all five progression tiers', () => {
   }
 });
 
-test('Badge artwork is mapped to the achievement with the matching identity', () => {
-  assert.match(achievements, /'First Steps': 'first-steps'/);
-  assert.match(achievements, /'Building Momentum': 'building-momentum'/);
-  assert.match(achievements, /'Word Seeker'/);
-  assert.match(achievements, /'Curious Mind': 'curious-mind'/);
-  assert.match(achievements, /'Deep Thinker': 'deep-thinker'/);
-  assert.match(achievements, /'Spirit of Fellowship': 'spirit-of-fellowship'/);
-  assert.doesNotMatch(achievements, /'Curious Mind': 'spirit-of-fellowship'/);
-  assert.doesNotMatch(achievements, /'Spirit of Fellowship': 'curious-mind'/);
+test('Every achievement appears in its intended collection and in the intended order', () => {
+  const actual = Object.fromEntries(readCollections().map(collection => [
+    collection.id,
+    collection.achievements.map(item => item.name)
+  ]));
+  assert.deepEqual(actual, {
+    'excellence-in-action': ['First Steps', 'Getting Things Done', 'Building Momentum', 'Steadfast', 'Action Taker'],
+    'word-at-work': ['First Encounter', 'Daily Bread', 'Word Seeker', 'Rooted in the Word', 'Word Driven', 'Established in the Word', 'Abounding in the Word'],
+    'mind-of-excellence': ['Curious Mind', 'Deep Thinker', 'Pattern Finder'],
+    'life-of-devotion': ['First Devotion', 'Quiet Moments', 'Prayerful Heart', 'Faithful', 'Devoted Soul', 'Spirit of Fellowship', 'Life of Devotion'],
+    'digital-wisdom': ['Digital Awakening', 'Time Keeper', 'Mindful User', 'Digital Balance', 'Focus Mode', 'Digital Guardian', 'Master of Balance'],
+    'victors-arena': ['First Victory', 'Game On', 'Rising Challenger', 'Sharpshooter', 'Unstoppable', 'High Scorer', 'Arena Champion'],
+    'distinctions-of-honour': []
+  });
+});
+
+test('Each available badge artwork is explicitly attached to its achievement inside its collection', () => {
+  const collections = readCollections();
+  const expected = {
+    'First Steps': 'first-steps',
+    'Getting Things Done': 'getting-things-done',
+    'Building Momentum': 'building-momentum',
+    'Action Taker': 'action-taker',
+    'Rooted in the Word': 'rooted-in-the-word',
+    'First Devotion': 'first-devotion',
+    'Quiet Moments': 'quiet-moments',
+    'Faithful': 'faithful',
+    'Spirit of Fellowship': 'spirit-of-fellowship',
+    'Curious Mind': 'curious-mind',
+    'Deep Thinker': 'deep-thinker',
+    'Pattern Finder': 'pattern-finder',
+    'Digital Awakening': 'digital-awakening',
+    'Digital Balance': 'digital-balance',
+    'First Victory': 'first-victory',
+    'Rising Challenger': 'rising-challenger',
+    'Arena Champion': 'arena-champion'
+  };
+  const assigned = {};
+  for (const collection of collections) {
+    for (const achievement of collection.achievements) {
+      if (achievement.artKey) {
+        assert.equal(achievement.artKey, expected[achievement.name], achievement.name + ' artwork assignment');
+        assigned[achievement.name] = achievement.artKey;
+      }
+    }
+  }
+  assert.deepEqual(assigned, expected);
+  assert.doesNotMatch(achievements, /const badgeArtKeys/);
 });
 
 test('Every configured artwork key exists in at least one tier folder', () => {
-  const match = achievements.match(/const badgeArtKeys = (\{[\s\S]*?\n  \});/);
-  assert.ok(match, 'badgeArtKeys mapping should exist');
-  const mapping = Function('"use strict"; return (' + match[1] + ');')();
+  const collections = readCollections();
   const tiers = ['bronze', 'silver', 'gold', 'diamond', 'legendary'];
-  for (const [achievement, artKey] of Object.entries(mapping)) {
-    const found = tiers.some(tier => {
-      const base = path.join(root, 'www', 'assets', 'achievements', 'badges', tier, artKey);
-      return fs.existsSync(base + '.png') || fs.existsSync(base + '.webp');
-    });
-    assert.ok(found, achievement + ' points to missing artwork key ' + artKey);
+  for (const collection of collections) {
+    for (const achievement of collection.achievements) {
+      if (!achievement.artKey) continue;
+      const found = tiers.some(tier => {
+        const base = path.join(root, 'www', 'assets', 'achievements', 'badges', tier, achievement.artKey);
+        return fs.existsSync(base + '.png') || fs.existsSync(base + '.webp');
+      });
+      assert.ok(found, achievement.name + ' points to missing artwork key ' + achievement.artKey);
+    }
   }
 });
 
-test('Achievements are rendered in their own named collection sections', () => {
-  assert.match(achievements, /collectionName: collection\.name/);
-  assert.match(achievements, /collections\.map\(collection =>/);
-  assert.match(achievements, /class="achievement-collection-section"/);
-  assert.match(achievements, /data-collection-id=/);
-  assert.match(achievements, /achievement-collection-badges/);
+test('Every image in a tier folder belongs to a configured achievement', () => {
+  const keys = new Set(readCollections().flatMap(collection =>
+    collection.achievements.map(item => item.artKey).filter(Boolean)
+  ));
+  for (const tier of ['bronze', 'silver', 'gold', 'diamond', 'legendary']) {
+    const folder = path.join(root, 'www', 'assets', 'achievements', 'badges', tier);
+    for (const filename of fs.readdirSync(folder)) {
+      if (!/\.(png|webp)$/i.test(filename)) continue;
+      assert.ok(keys.has(filename.replace(/\.(png|webp)$/i, '')), tier + '/' + filename + ' is not assigned to an achievement');
+    }
+  }
 });
 
 test('Tier selection has restrained tier-specific shield and badge highlights', () => {
@@ -63,11 +114,13 @@ test('Tier selection has restrained tier-specific shield and badge highlights', 
     assert.match(styles, new RegExp('achievement-tier-option\\.is-active\\[data-tier-id="' + tier + '"\\]'));
     assert.match(styles, new RegExp('achievement-tier-progress\\.tier-' + tier));
     assert.match(styles, new RegExp('achievement-badge-grid\\[data-tier-id="' + tier + '"\\]'));
+    assert.match(styles, new RegExp('achievement-tier-option\\.is-active\\[data-tier-id="' + tier + '"\\] \\.achievement-tier-shield::after'));
   }
 });
 
-test('Badge artwork failures and achievements without custom art receive their own symbol fallback', () => {
-  assert.match(achievements, /achievement-badge-symbol/);
+test('Badge cards show artwork and names without emoji fallbacks', () => {
+  assert.doesNotMatch(achievements, /achievement-badge-symbol/);
+  assert.match(achievements, /achievement-badge-art-placeholder/);
   assert.match(achievements, /installPngWebpFallbacks/);
   assert.match(achievements, /setPngWebpImageSource/);
   assert.match(achievements, /webpAttempted/);

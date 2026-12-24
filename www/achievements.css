@@ -10,7 +10,14 @@
 .achievement-tier-option:hover{background:var(--surface-soft);transform:translateY(-2px)}
 .achievement-tier-option.is-active{color:var(--text-primary);transform:translateY(-2px)}
 .achievement-tier-shield{display:grid;place-items:center;width:68px;height:72px;position:relative;transition:filter .22s ease,transform .22s ease}
-.achievement-tier-shield img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(0,0,0,.24));transition:filter .22s ease,transform .22s ease}
+.achievement-tier-shield img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(0,0,0,.24));transition:filter .22s ease,transform .22s ease}
+.achievement-tier-shield::after{content:"";position:absolute;z-index:0;inset:12px;border-radius:50%;opacity:0;filter:blur(13px);transform:scale(.78);transition:opacity .24s ease,transform .24s ease}
+.achievement-tier-option.is-active .achievement-tier-shield::after{opacity:.9;transform:scale(1.12)}
+.achievement-tier-option.is-active[data-tier-id="bronze"] .achievement-tier-shield::after{background:radial-gradient(circle,rgba(196,127,76,.62),transparent 72%)}
+.achievement-tier-option.is-active[data-tier-id="silver"] .achievement-tier-shield::after{background:radial-gradient(circle,rgba(215,226,241,.66),transparent 72%)}
+.achievement-tier-option.is-active[data-tier-id="gold"] .achievement-tier-shield::after{background:radial-gradient(circle,rgba(244,194,75,.62),transparent 72%)}
+.achievement-tier-option.is-active[data-tier-id="diamond"] .achievement-tier-shield::after{background:radial-gradient(circle,rgba(119,222,246,.64),transparent 72%)}
+.achievement-tier-option.is-active[data-tier-id="legendary"] .achievement-tier-shield::after{background:radial-gradient(circle,rgba(178,132,255,.72),transparent 72%)}
 .achievement-tier-option.is-active .achievement-tier-shield{transform:scale(1.035)}
 .achievement-tier-option.is-active[data-tier-id="bronze"]{border-color:rgba(190,126,75,.58);background:linear-gradient(145deg,rgba(153,91,49,.16),rgba(190,126,75,.045));box-shadow:0 5px 22px rgba(158,94,53,.13)}
 .achievement-tier-option.is-active[data-tier-id="bronze"] img{filter:drop-shadow(0 0 5px rgba(196,127,76,.48)) drop-shadow(0 6px 10px rgba(0,0,0,.24))}
@@ -75,14 +82,14 @@
 .achievement-badge-grid[data-tier-id="legendary"] .achievement-badge-card[aria-pressed="true"]{border-color:#a77af0;box-shadow:0 0 0 2px rgba(167,122,240,.18),0 0 20px rgba(167,122,240,.16)}
 .achievement-badge-art{position:relative;display:grid;place-items:center;width:min(100%,116px);aspect-ratio:1;border-radius:0;overflow:visible;background:transparent}
 .achievement-badge-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
-.achievement-badge-symbol{display:grid;place-items:center;width:100%;height:100%;font-size:35px;color:var(--text-secondary)}
+.achievement-badge-art-placeholder{display:block;width:58%;height:68%;border:1px dashed rgba(142,157,190,.3);border-radius:18px 18px 22px 22px;clip-path:polygon(50% 0,94% 15%,88% 68%,50% 100%,12% 68%,6% 15%);background:linear-gradient(145deg,rgba(130,145,180,.08),rgba(130,145,180,.015));opacity:.7}
 .achievement-badge-card.is-locked .achievement-badge-art img{filter:grayscale(.35) drop-shadow(0 4px 8px rgba(0,0,0,.2));opacity:.82}
 .achievement-badge-card>strong{max-width:100%;font-size:11px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
 .achievement-badge-detail{display:flex;align-items:center;gap:18px;margin-top:20px;padding:18px;border:1px solid rgba(82,115,232,.28);border-radius:18px;background:linear-gradient(115deg,var(--surface),var(--surface-soft))}
 .achievement-badge-detail[hidden]{display:none}
 .achievement-badge-detail-art{display:grid;place-items:center;flex:0 0 104px;width:104px;height:104px;border-radius:0;background:transparent}
 .achievement-badge-detail-art img{width:100%;height:100%;object-fit:contain}
-.achievement-badge-detail-art>span{font-size:40px}
+.achievement-badge-detail-art .achievement-badge-art-placeholder{width:54px;height:66px}
 .achievement-badge-detail-copy{flex:1;min-width:0}
 .achievement-badge-detail-topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .achievement-badge-detail-copy h3{margin:6px 0 12px;font-size:19px}
@@ -162,3 +169,5 @@ body.achievement-celebration-open{overflow:hidden}
 @keyframes achievement-particle-drift{0%,100%{opacity:.25;transform:translate3d(0,5px,0) scale(.7)}50%{opacity:1;transform:translate3d(0,-12px,0) scale(1.25)}}
 @media(max-width:520px){.achievement-celebration{padding:10px}.achievement-celebration-dialog{max-height:94dvh;border-radius:23px}.achievement-celebration-content{padding:28px 20px 22px}.achievement-celebration-character{top:40px;height:205px}.achievement-celebration-medallion-wrap{width:166px;height:166px;margin-top:9px}.achievement-celebration-medallion{width:132px;height:132px}.achievement-celebration-content h3{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.achievement-celebration,.achievement-celebration-dialog,.achievement-celebration-medallion,.achievement-celebration-halo,.achievement-celebration-particles i{transition:none;animation:none!important}}
+
+@media(prefers-reduced-motion:reduce){.achievement-tier-shield::after{transition:none}}
