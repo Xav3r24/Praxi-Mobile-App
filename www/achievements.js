@@ -42,7 +42,8 @@
       icon: '🧠',
       achievements: [
         { name: 'Curious Mind', symbol: '💡', description: 'Explore, learn and discover something new.' },
-        { name: 'Deep Thinker', symbol: '⌛', description: 'Make time for thoughtful reflection and focused thinking.' }
+        { name: 'Deep Thinker', symbol: '⌛', description: 'Make time for thoughtful reflection and focused thinking.' },
+        { name: 'Pattern Finder', symbol: '🧩', description: 'Recognise patterns and make connections through focused problem-solving.' }
       ]
     },
     {
@@ -119,6 +120,7 @@
     'Spirit of Fellowship': 'spirit-of-fellowship',
     'Curious Mind': 'curious-mind',
     'Deep Thinker': 'deep-thinker',
+    'Pattern Finder': 'pattern-finder',
     'Life of Devotion': 'torch-symbol',
     'Arena Champion': 'arena-champion'
   };
