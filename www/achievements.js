@@ -285,7 +285,7 @@
         '<div class="achievement-badge-detail-art">' +
           (art
             ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" data-png-webp-fallback>' +
-              '<span class="achievement-badge-art-placeholder" hidden data-image-fallback aria-hidden="true">'</span>'
+              '<span class="achievement-badge-art-placeholder" hidden data-image-fallback aria-hidden="true"></span>'
             : '<span class="achievement-badge-art-placeholder" aria-hidden="true"></span>') +
         '</div>' +
         '<div class="achievement-badge-detail-copy">' +
