@@ -464,7 +464,7 @@
 @media (max-width:390px) { .arcade-heading { min-height:130px;padding:19px 16px; }.arcade-heading-orbit { right:8px;width:88px;height:88px; }.arcade-heading-copy { max-width:80%; }.arcade-subtitle { max-width:230px;font-size:12px; }.arcade-letter-tile { width:41px;height:50px;font-size:23px; }.games-progress { gap:5px; }.games-progress-question,.games-progress-score { padding:7px 8px;font-size:10px; } }
 @media (prefers-reduced-motion:reduce) { .scramble-letter { animation:none; }.scramble-progress-fill { transition:none; } }
 
-/* SCRAMBLE SAFE connected crossword board */
+/* WORD SCRAMBLE connected crossword board */
 #page-word-scramble[data-theme="midnight"]{--cross-bg:#111a2c;--cross-cell:#253653;--cross-line:#4d6590;--cross-active:#7697f5;--cross-found:#376b62;--cross-ink:#f5f7ff}
 #page-word-scramble[data-theme="meadow"]{--cross-bg:#14271f;--cross-cell:#29483a;--cross-line:#537d65;--cross-active:#91c99c;--cross-found:#3d7656;--cross-ink:#f2fff4}
 #page-word-scramble[data-theme="sunrise"]{--cross-bg:#302019;--cross-cell:#593a2c;--cross-line:#98684c;--cross-active:#f0b56f;--cross-found:#81513c;--cross-ink:#fff7ed}
@@ -473,7 +473,7 @@
 @media(max-width:380px){.scramble-panel{padding:14px}.scramble-choice{font-size:11px;padding:10px 5px}.scramble-theme-row{grid-template-columns:repeat(2,minmax(0,1fr))}.scramble-crossword{gap:2px}.crossword-cell{border-radius:3px}.scramble-selected-word{align-items:flex-start;flex-direction:column;gap:4px}.scramble-utility-actions{gap:5px}.scramble-quiet-control{padding:8px 9px}}
 
 
-/* Scramble Safe: legible, lively letter tiles and reliable board palettes */
+/* Word Scramble: legible, lively letter tiles and reliable board palettes */
 #page-word-scramble[data-board-theme="midnight"]{--cross-bg:#111a2c;--cross-cell:#30466b;--cross-line:#617ba8;--cross-active:#91adff;--cross-found:#347563;--cross-ink:#f7f9ff}
 #page-word-scramble[data-board-theme="meadow"]{--cross-bg:#14271f;--cross-cell:#315b45;--cross-line:#6d9b79;--cross-active:#a8e0ad;--cross-found:#43835b;--cross-ink:#f2fff4}
 #page-word-scramble[data-board-theme="sunrise"]{--cross-bg:#302019;--cross-cell:#68432f;--cross-line:#b17b56;--cross-active:#ffd08d;--cross-found:#985b3e;--cross-ink:#fff7ed}
