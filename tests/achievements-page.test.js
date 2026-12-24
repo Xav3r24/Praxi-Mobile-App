@@ -11,7 +11,7 @@ const achievements = fs.readFileSync(path.join(root, 'www', 'achievements.js'), 
 const styles = fs.readFileSync(path.join(root, 'www', 'achievements.css'), 'utf8');
 
 test('Growth and Insights page is absent from the mobile interface', () => {
-  assert.doesNotMatch(html, /page-growth|Growth &amp; Insights|growth-experience\\.js|growth-intelligence\\.js/i);
+  assert.doesNotMatch(html, /page-growth|Growth &amp; Insights|growth-experience\.js|growth-intelligence\.js/i);
 });
 
 test('Achievements page provides all five progression tiers', () => {
