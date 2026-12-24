@@ -685,7 +685,6 @@ public final class PraxiNotifications {
         SharedPreferences p = prefs(ctx);
         if (TYPE_COMPANION_CASUAL.equals(type)) {
             if (!p.getBoolean("floatingCompanionEnabled", false)) return;
-        message = personalize(ctx, message);
             long now = System.currentTimeMillis();
             if (!isQuietNow(p)) {
                 JSONObject messages = parseJson(p.getString("rem_messages", "{}"));
