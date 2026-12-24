@@ -102,27 +102,19 @@
     'First Steps': 'first-steps',
     'Getting Things Done': 'getting-things-done',
     'Building Momentum': 'building-momentum',
-    'First Victory': 'first-victory',
-    'Steadfast': 'growth-tree-symbol',
     'Action Taker': 'action-taker',
-    'First Encounter': 'book-symbol',
-    'Daily Bread': 'book-symbol',
-    'Word Seeker': 'book-symbol',
-    'Rooted in the Word': 'growth-tree-symbol',
-    'Word Driven': 'flame-symbol',
-    'Established in the Word': 'book-symbol',
-    'Abounding in the Word': 'book-symbol',
-    'First Devotion': 'torch-symbol',
+    'Rooted in the Word': 'rooted-in-the-word',
+    'First Devotion': 'first-devotion',
     'Quiet Moments': 'quiet-moments',
-    'Digital Balance': 'digital-balance',
-    'Prayerful Heart': 'flame-symbol',
-    'Faithful': 'growth-tree-symbol',
-    'Devoted Soul': 'torch-symbol',
-    'Spirit of Fellowship': 'curious-mind',
-    'Curious Mind': 'spirit-of-fellowship',
+    'Faithful': 'faithful',
+    'Spirit of Fellowship': 'spirit-of-fellowship',
+    'Curious Mind': 'curious-mind',
     'Deep Thinker': 'deep-thinker',
     'Pattern Finder': 'pattern-finder',
-    'Life of Devotion': 'torch-symbol',
+    'Digital Awakening': 'digital-awakening',
+    'Digital Balance': 'digital-balance',
+    'First Victory': 'first-victory',
+    'Rising Challenger': 'rising-challenger',
     'Arena Champion': 'arena-champion'
   };
 
@@ -135,6 +127,9 @@
   function badgeEntries() {
     return collections.flatMap(collection => (collection.achievements || []).map(achievement => ({
       collectionId: collection.id,
+      collectionName: collection.name,
+      collectionDescription: collection.description,
+      collectionIcon: collection.icon || '✦',
       name: achievement.name,
       symbol: achievement.symbol || '✦',
       description: achievement.description || 'Complete the challenge to earn this achievement.'
@@ -191,6 +186,7 @@
     if (!panel) return;
     const tier = tiers.find(item => item.id === selectedTierId) || tiers[0];
     const tierIndex = tiers.findIndex(item => item.id === tier.id);
+    panel.className = 'achievement-tier-progress tier-' + tier.id;
     const earned = entries.filter(entry => isBadgeEarned(entry, tier.id, unlocked)).length;
     const total = entries.length;
     const percentage = total ? Math.round((earned / total) * 100) : 0;
@@ -260,7 +256,10 @@
       '<div class="achievement-badge-detail-backdrop" data-badge-detail-dismiss></div>' +
       '<section class="achievement-badge-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="achievement-badge-detail-title" aria-describedby="achievement-badge-detail-description">' +
         '<div class="achievement-badge-detail-art">' +
-          (art ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" onerror="this.hidden=true;">' : '') +
+          (art
+            ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">' +
+              '<span class="achievement-badge-symbol" hidden>' + escapeHTML(entry.symbol) + '</span>'
+            : '<span class="achievement-badge-symbol">' + escapeHTML(entry.symbol) + '</span>') +
         '</div>' +
         '<div class="achievement-badge-detail-copy">' +
           '<div class="achievement-badge-detail-topline"><span class="section-kicker">' + tier.label.toUpperCase() + ' ACHIEVEMENT</span><button class="achievement-badge-detail-close" type="button" aria-label="Close badge details">×</button></div>' +
@@ -292,21 +291,51 @@
     if (!grid) return;
 
     const tier = tiers.find(item => item.id === selectedTierId) || tiers[0];
-    if (heading) heading.textContent = tier.label + ' badges';
-    if (count) count.textContent = entries.length + (entries.length === 1 ? ' badge' : ' badges');
-    if (detail) { detail.hidden = true; detail.innerHTML = ''; document.body.classList.remove('achievement-badge-modal-open'); }
+    if (heading) heading.textContent = tier.label + ' collection badges';
+    if (count) count.textContent = entries.length + ' achievements across ' +
+      collections.filter(collection => (collection.achievements || []).length).length + ' collections';
+    if (detail) {
+      detail.hidden = true;
+      detail.innerHTML = '';
+      document.body.classList.remove('achievement-badge-modal-open');
+    }
 
-    grid.innerHTML = entries.map((entry, index) => {
-      const earned = isBadgeEarned(entry, tier.id, unlocked);
-      const art = badgeArtPath(tier.id, entry);
+    grid.dataset.tierId = tier.id;
+    grid.innerHTML = collections.map(collection => {
+      const collectionEntries = entries.filter(entry => entry.collectionId === collection.id);
+      if (!collectionEntries.length) return '';
       return `
-        <button class="achievement-badge-card ${earned ? 'is-earned' : 'is-locked'}" type="button"
-          data-badge-index="${index}" aria-pressed="false">
-          <span class="achievement-badge-art">
-            ${art ? `<img src="${art}" alt="" loading="lazy" onerror="this.hidden=true;">` : ''}
-          </span>
-          <strong>${escapeHTML(entry.name)}</strong>
-        </button>`;
+        <section class="achievement-collection-section" data-collection-id="${collection.id}"
+          aria-labelledby="achievement-collection-${collection.id}">
+          <header class="achievement-collection-heading">
+            <div class="achievement-collection-title-wrap">
+              <span class="achievement-collection-icon" aria-hidden="true">${escapeHTML(collection.icon || '✦')}</span>
+              <div>
+                <h3 id="achievement-collection-${collection.id}">${escapeHTML(collection.name)}</h3>
+                <p>${escapeHTML(collection.description || '')}</p>
+              </div>
+            </div>
+            <span class="achievement-collection-count">${collectionEntries.length} badges</span>
+          </header>
+          <div class="achievement-collection-badges">
+            ${collectionEntries.map(entry => {
+              const index = entries.indexOf(entry);
+              const earned = isBadgeEarned(entry, tier.id, unlocked);
+              const art = badgeArtPath(tier.id, entry);
+              const fallback = escapeHTML(entry.symbol);
+              return `
+                <button class="achievement-badge-card ${earned ? 'is-earned' : 'is-locked'}" type="button"
+                  data-badge-index="${index}" data-tier-id="${tier.id}" aria-pressed="false">
+                  <span class="achievement-badge-art">
+                    ${art
+                      ? `<img src="${art}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;"><span class="achievement-badge-symbol" hidden>${fallback}</span>`
+                      : `<span class="achievement-badge-symbol">${fallback}</span>`}
+                  </span>
+                  <strong>${escapeHTML(entry.name)}</strong>
+                </button>`;
+            }).join('')}
+          </div>
+        </section>`;
     }).join('');
 
     grid.querySelectorAll('[data-badge-index]').forEach(button => {
