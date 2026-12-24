@@ -68,5 +68,7 @@ test('Tier selection has restrained tier-specific shield and badge highlights', 
 
 test('Badge artwork failures and achievements without custom art receive their own symbol fallback', () => {
   assert.match(achievements, /achievement-badge-symbol/);
-  assert.match(achievements, /this\.nextElementSibling\.hidden=false/);
+  assert.match(achievements, /installPngWebpFallbacks/);
+  assert.match(achievements, /setPngWebpImageSource/);
+  assert.match(achievements, /webpAttempted/);
 });

@@ -151,6 +151,50 @@
     return 'assets/achievements/progression/progression-' + tierId + '.png';
   }
 
+  // Android optimizes achievement PNGs to WebP. Retry the optimized format
+  // when the original PNG path is unavailable in the packaged application.
+  function installPngWebpFallbacks(container) {
+    if (!container) return;
+    container.querySelectorAll('img[data-png-webp-fallback]').forEach(image => {
+      if (image.dataset.formatFallbackBound === 'true') return;
+      image.dataset.formatFallbackBound = 'true';
+      image.addEventListener('error', () => {
+        if (image.dataset.webpAttempted !== 'true') {
+          image.dataset.webpAttempted = 'true';
+          image.src = image.src.replace(/\\.png$/i, '.webp');
+          return;
+        }
+        image.hidden = true;
+        const fallback = image.nextElementSibling;
+        if (fallback && fallback.hasAttribute('data-image-fallback')) fallback.hidden = false;
+      });
+    });
+  }
+
+  function setPngWebpImageSource(image, source, fallbackSource) {
+    if (!image) return;
+    let activeSource = source;
+    let webpAttempted = false;
+    let fallbackUsed = false;
+    image.onerror = () => {
+      if (!webpAttempted) {
+        webpAttempted = true;
+        image.src = activeSource.replace(/\\.png$/i, '.webp');
+        return;
+      }
+      if (fallbackSource && activeSource !== fallbackSource && !fallbackUsed) {
+        activeSource = fallbackSource;
+        fallbackUsed = true;
+        webpAttempted = false;
+        image.src = activeSource;
+        return;
+      }
+      image.hidden = true;
+    };
+    image.hidden = false;
+    image.src = source;
+  }
+
   function isBadgeEarned(entry, tierId, unlocked) {
     return tierId === 'bronze' && unlocked.has(badgeKey(entry));
   }
@@ -163,13 +207,13 @@
       <button class="achievement-tier-option ${selectedTierId === tier.id ? 'is-active' : ''}"
         type="button" data-tier-id="${tier.id}" aria-pressed="${selectedTierId === tier.id ? 'true' : 'false'}">
         <span class="achievement-tier-shield">
-          <img src="${tierShieldPath(tier.id)}" alt="" loading="lazy"
-            onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
-          <span class="achievement-tier-shield-fallback" hidden aria-hidden="true">⬟</span>
+          <img src="${tierShieldPath(tier.id)}" alt="" loading="lazy" data-png-webp-fallback>
+          <span class="achievement-tier-shield-fallback" hidden aria-hidden="true" data-image-fallback>⬟</span>
         </span>
         <span class="achievement-tier-option-label">${tier.label}</span>
       </button>`).join('');
 
+    installPngWebpFallbacks(selector);
     selector.querySelectorAll('[data-tier-id]').forEach(button => {
       button.addEventListener('click', () => {
         const nextTier = button.dataset.tierId;
@@ -193,7 +237,8 @@
 
     panel.innerHTML = `
       <div class="achievement-progress-shield">
-        <img src="${tierShieldPath(tier.id)}" alt="${tier.label} shield" loading="lazy">
+        <img src="${tierShieldPath(tier.id)}" alt="${tier.label} shield" loading="lazy" data-png-webp-fallback>
+        <span class="achievement-progress-shield-fallback" hidden data-image-fallback aria-hidden="true">⬟</span>
       </div>
       <div class="achievement-progress-copy">
         <div class="achievement-progress-topline">
@@ -206,6 +251,7 @@
         </div>
         <div class="achievement-progress-meta"><span>${earned} of ${total} badges earned</span><strong>${percentage}%</strong></div>
       </div>`;
+    installPngWebpFallbacks(panel);
   }
 
 
@@ -257,8 +303,8 @@
       '<section class="achievement-badge-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="achievement-badge-detail-title" aria-describedby="achievement-badge-detail-description">' +
         '<div class="achievement-badge-detail-art">' +
           (art
-            ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">' +
-              '<span class="achievement-badge-symbol" hidden>' + escapeHTML(entry.symbol) + '</span>'
+            ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" data-png-webp-fallback>' +
+              '<span class="achievement-badge-symbol" hidden data-image-fallback>' + escapeHTML(entry.symbol) + '</span>'
             : '<span class="achievement-badge-symbol">' + escapeHTML(entry.symbol) + '</span>') +
         '</div>' +
         '<div class="achievement-badge-detail-copy">' +
@@ -269,6 +315,7 @@
           '<span class="achievement-badge-state ' + (earned ? 'is-earned' : 'is-locked') + '"><span aria-hidden="true">' + (earned ? '✓' : '🔒') + '</span>' + (earned ? 'Earned' : 'Not earned yet') + '</span>' +
         '</div>' +
       '</section>';
+    installPngWebpFallbacks(detail);
     detail.hidden = false;
     document.body.classList.add('achievement-badge-modal-open');
     detail.querySelector('.achievement-badge-detail-close').addEventListener('click', closeBadgeDetail);
@@ -328,7 +375,7 @@
                   data-badge-index="${index}" data-tier-id="${tier.id}" aria-pressed="false">
                   <span class="achievement-badge-art">
                     ${art
-                      ? `<img src="${art}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;"><span class="achievement-badge-symbol" hidden>${fallback}</span>`
+                      ? `<img src="${art}" alt="" loading="lazy" data-png-webp-fallback><span class="achievement-badge-symbol" hidden data-image-fallback>${fallback}</span>`
                       : `<span class="achievement-badge-symbol">${fallback}</span>`}
                   </span>
                   <strong>${escapeHTML(entry.name)}</strong>
@@ -337,6 +384,7 @@
           </div>
         </section>`;
     }).join('');
+    installPngWebpFallbacks(grid);
 
     grid.querySelectorAll('[data-badge-index]').forEach(button => {
       button.addEventListener('click', () => {
@@ -378,11 +426,7 @@
     if (description) description.textContent = data.description || 'A new milestone is yours.';
     if (tierLabel) tierLabel.textContent = tier.label.toUpperCase() + ' ACHIEVEMENT';
     if (medallion) {
-      medallion.onerror = () => {
-        medallion.onerror = null;
-        medallion.src = fallbackMedallion;
-      };
-      medallion.src = imagePath;
+      setPngWebpImageSource(medallion, imagePath, fallbackMedallion);
       medallion.alt = tier.label + ' achievement medallion';
     }
 
