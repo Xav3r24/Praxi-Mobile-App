@@ -98,7 +98,7 @@
     'Getting Things Done': 'getting-things-done',
     'Building Momentum': 'building-momentum',
     'Steadfast': 'growth-tree-symbol',
-    'Action Taker': 'circular-arrows-symbol',
+    'Action Taker': 'action-taker',
     'First Encounter': 'book-symbol',
     'Daily Bread': 'book-symbol',
     'Word Seeker': 'book-symbol',
@@ -107,12 +107,14 @@
     'Established in the Word': 'book-symbol',
     'Abounding in the Word': 'book-symbol',
     'First Devotion': 'torch-symbol',
-    'Quiet Moments': 'torch-symbol',
+    'Quiet Moments': 'quiet-moments',
+    'Digital Balance': 'digital-balance',
     'Prayerful Heart': 'flame-symbol',
     'Faithful': 'growth-tree-symbol',
     'Devoted Soul': 'torch-symbol',
     'Spirit of Fellowship': 'circular-arrows-symbol',
-    'Life of Devotion': 'torch-symbol'
+    'Life of Devotion': 'torch-symbol',
+    'Arena Champion': 'arena-champion'
   };
 
   function escapeHTML(value) {
