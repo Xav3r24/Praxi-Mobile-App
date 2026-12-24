@@ -10,6 +10,10 @@ const html = fs.readFileSync(path.join(root, 'www', 'index.html'), 'utf8');
 const achievements = fs.readFileSync(path.join(root, 'www', 'achievements.js'), 'utf8');
 const styles = fs.readFileSync(path.join(root, 'www', 'achievements.css'), 'utf8');
 
+test('Growth and Insights page is absent from the mobile interface', () => {
+  assert.doesNotMatch(html, /page-growth|Growth &amp; Insights|growth-experience\\.js|growth-intelligence\\.js/i);
+});
+
 test('Achievements page provides all five progression tiers', () => {
   assert.match(html, /id="achievement-tier-selector"/);
   assert.match(html, /id="achievement-tier-progress"/);
@@ -38,7 +42,10 @@ test('Every configured artwork key exists in at least one tier folder', () => {
   const mapping = Function('"use strict"; return (' + match[1] + ');')();
   const tiers = ['bronze', 'silver', 'gold', 'diamond', 'legendary'];
   for (const [achievement, artKey] of Object.entries(mapping)) {
-    const found = tiers.some(tier => fs.existsSync(path.join(root, 'www', 'assets', 'achievements', 'badges', tier, artKey + '.png')));
+    const found = tiers.some(tier => {
+      const base = path.join(root, 'www', 'assets', 'achievements', 'badges', tier, artKey);
+      return fs.existsSync(base + '.png') || fs.existsSync(base + '.webp');
+    });
     assert.ok(found, achievement + ' points to missing artwork key ' + artKey);
   }
 });
