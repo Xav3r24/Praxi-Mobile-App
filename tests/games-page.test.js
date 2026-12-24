@@ -38,15 +38,21 @@ test('Scramble Safe contains setup, crossword play, and results flows', () => {
   }
   for (const theme of ['midnight', 'meadow', 'sunrise', 'violet']) {
     assert.ok(html.includes('data-theme="' + theme + '"'));
-    assert.ok(styles.includes('#page-word-scramble[data-theme="' + theme + '"]'));
+    assert.ok(styles.includes('#page-word-scramble[data-board-theme="' + theme + '"]'));
   }
   assert.match(styles, /\.crossword-cell/);
+  assert.match(styles, /#page-word-scramble \.crossword-cell\.is-letter/);
+  assert.match(styles, /\.scramble-theme\.is-selected/);
   assert.match(styles, /\.scramble-progress-fill/);
   assert.match(styles, /prefers-reduced-motion/);
 });
 
 test('Crossword gameplay supports connected paths, selection, and answer feedback', () => {
   assert.match(gameUi, /function makeBoard\(words\)/);
+  assert.match(gameUi, /function shuffleAt\(word,fixed\)/);
+  assert.match(gameUi, /function displayLetter\(p,r,c\)/);
+  assert.match(gameUi, /cell\.textContent=displayLetter\(p,r,c\)/);
+  assert.match(gameUi, /dataset\.boardTheme=theme/);
   assert.match(gameUi, /function select\(i\)/);
   assert.match(gameUi, /function submit\(\)/);
   assert.match(gameUi, /function hint\(\)/);
