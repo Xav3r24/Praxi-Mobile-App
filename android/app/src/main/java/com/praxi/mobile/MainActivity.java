@@ -122,6 +122,7 @@ public class MainActivity extends BridgeActivity {
                     .apply();
             // Re-render any widgets already placed on the home screen.
             PraxiWidgetProvider.refreshAll(MainActivity.this);
+            PraxiWidgetProvider.refreshAll(MainActivity.this);
             PraxiGoalsWidgetProvider.refreshAll(MainActivity.this);
             PraxiStreakWidgetProvider.refreshAll(MainActivity.this);
             PraxiQuickActionsWidgetProvider.refreshAll(MainActivity.this);
@@ -168,6 +169,7 @@ public class MainActivity extends BridgeActivity {
                     .edit()
                     .putString(KEY_WIDGET_DATA, payload)
                     .apply();
+            PraxiWidgetProvider.refreshAll(MainActivity.this);
             PraxiGoalsWidgetProvider.refreshAll(MainActivity.this);
             PraxiStreakWidgetProvider.refreshAll(MainActivity.this);
         }

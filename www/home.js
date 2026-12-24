@@ -5528,7 +5528,7 @@ function fillPraxiSettings(
   setIntervalSettingControls('rhapsody', settings.rhapsodyIntervalMinutes
     ?? (Number(settings.rhapsodyIntervalHours ?? 1) * 60), 60);
 
-  getSettingsElement('userName').value = settings.userName ?? 'Xavier';
+  getSettingsElement('userName').value = settings.userName ?? '';
 
   getSettingsElement('breaksEnabled').checked =
     settings.reminders?.breaks?.enabled ?? false;
@@ -5795,10 +5795,9 @@ settings.theme =
   settings.rhapsodyIntervalHours = Math.max(1, Math.ceil(settings.rhapsodyIntervalMinutes / 60));
 
 
-  settings.userName =
-    getSettingsElement(
-      'userName'
-    ).value || 'Xavier';
+  settings.userName = getSettingsElement('userName').value.trim() ||
+    (window.PraxiStore && window.PraxiStore.getUserName ? window.PraxiStore.getUserName() : '');
+  settings.userNamePrompted = true;
 
 
   // Normalise the reminder flags. Older builds stored these as
@@ -5922,6 +5921,8 @@ applyPraxiTheme(
 // Push reminder and device-awareness settings to Android.
 const remindersScheduled =
   scheduleNativeReminders();
+try { if (window.PraxiWidgetSync && typeof window.PraxiWidgetSync.refresh === 'function') window.PraxiWidgetSync.refresh(); }
+catch (widgetSyncError) { console.warn('Could not refresh widgets after saving settings:', widgetSyncError); }
 try {
   if (window.PraxiNative &&
       typeof window.PraxiNative.setDeviceAwarenessSettings === 'function') {

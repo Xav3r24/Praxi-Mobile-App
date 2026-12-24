@@ -122,6 +122,7 @@ public final class PraxiNotifications {
             prefs(ctx).edit()
                     .putString("rem_payload", payload)
                     .putString("rem_messages", messages == null ? "{}" : messages.toString())
+                    .putString("user_name", settings == null ? "" : settings.optString("userName", "").trim())
                     .putBoolean("rem_sound_enabled", settings == null || settings.optBoolean("soundEnabled", true))
                     .apply();
         } catch (Exception ignored) {
@@ -609,6 +610,7 @@ public final class PraxiNotifications {
         SharedPreferences.Editor e = p.edit();
 
         e.putString("rem_messages", messages == null ? "{}" : messages.toString());
+        e.putString("user_name", settings == null ? "" : settings.optString("userName", "").trim());
         e.putBoolean("rem_sound_enabled",
                 settings == null || settings.optBoolean("soundEnabled", true));
 
@@ -683,6 +685,7 @@ public final class PraxiNotifications {
         SharedPreferences p = prefs(ctx);
         if (TYPE_COMPANION_CASUAL.equals(type)) {
             if (!p.getBoolean("floatingCompanionEnabled", false)) return;
+        message = personalize(ctx, message);
             long now = System.currentTimeMillis();
             if (!isQuietNow(p)) {
                 JSONObject messages = parseJson(p.getString("rem_messages", "{}"));
@@ -885,6 +888,14 @@ public final class PraxiNotifications {
         }
     }
 
+    private static String personalize(Context ctx, String value) {
+        String name = prefs(ctx).getString("user_name", "").trim();
+        if (name.isEmpty()) name = "there";
+        return String.valueOf(value == null ? "" : value)
+                .replace("{{name}}", name).replace("{name}", name)
+                .replaceAll("(?i)\\bXavier\\b", java.util.regex.Matcher.quoteReplacement(name));
+    }
+
     private static String companionArtworkForReminder(String type) {
         if (TYPE_RHAPSODY.equals(type)) return "morningAwake2.png";
         if (TYPE_BREAKS.equals(type)) return "afternoonChill.png";
@@ -995,6 +1006,8 @@ public final class PraxiNotifications {
     }
 
     private static void show(Context ctx, String type, String title, String text, String route) {
+        title = personalize(ctx, title);
+        text = personalize(ctx, text);
         ensureChannel(ctx, type);
 
         Intent open = new Intent(ctx, MainActivity.class);

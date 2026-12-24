@@ -34,5 +34,6 @@
   "summonButtonPosition": null,
   "messageLibrary": {},
   "dormantEyeSize": 90,
-  "userName": "Xavier"
+  "userName": "",
+  "userNamePrompted": false
 }

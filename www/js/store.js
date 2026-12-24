@@ -49,7 +49,7 @@
     pauseUntil: 0,
     summonButtonPosition: 'top-right',
     messageLibrary: {},
-    userName: 'Xavier',
+    userName: '',
     userNamePrompted: false
   };
 
@@ -89,9 +89,13 @@
     try {
       const res = await fetch('config/settings.json', { cache: 'no-store' });
       const fileSettings = await res.json();
-      settings = deepMerge(fileSettings, readJSON(KEYS.settings, null));
+      const savedSettings = readJSON(KEYS.settings, null);
+      settings = deepMerge(fileSettings, savedSettings);
+      if (savedSettings && typeof savedSettings.userName === 'string' && savedSettings.userName.trim()) settings.userNamePrompted = true;
     } catch (e) {
-      settings = deepMerge(FALLBACK_SETTINGS, readJSON(KEYS.settings, null));
+      const savedSettings = readJSON(KEYS.settings, null);
+      settings = deepMerge(FALLBACK_SETTINGS, savedSettings);
+      if (savedSettings && typeof savedSettings.userName === 'string' && savedSettings.userName.trim()) settings.userNamePrompted = true;
     }
     try {
       const res = await fetch('config/messages.json', { cache: 'no-store' });
@@ -102,6 +106,15 @@
   }
 
   function getSettings() { return settings; }
+
+  function getUserName() { return String(settings && settings.userName || '').trim(); }
+
+  function personalizeText(value) {
+    const name = getUserName() || 'there';
+    return String(value == null ? '' : value)
+      .replace(/\{\{?\s*name\s*\}?\}/gi, name)
+      .replace(/\bXavier\b/gi, name);
+  }
 
   // Guarantees init() (config fetch) has completed before a
   // caller reads settings/messages. The bridge awaits this.
@@ -354,6 +367,8 @@
     init: init,
     ready: ready,
     getSettings: getSettings,
+    getUserName: getUserName,
+    personalizeText: personalizeText,
     saveSettings: saveSettings,
     getMessages: getMessages,
     getGoals: getGoals,

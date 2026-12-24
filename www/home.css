@@ -7596,3 +7596,23 @@ border: 1px solid var(--accent-soft);
 @media (max-width: 520px) {
   .widget-type-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* First-launch preferred-name introduction */
+.name-onboarding[hidden] { display: none !important; }
+.name-onboarding { position: fixed; inset: 0; z-index: 12000; display: grid; place-items: center; padding: 22px; }
+.name-onboarding-backdrop { position: absolute; inset: 0; background: rgba(3, 6, 13, .78); backdrop-filter: blur(12px); }
+.name-onboarding-dialog { position: relative; width: min(100%, 430px); padding: 30px; border: 1px solid rgba(126,155,255,.25); border-radius: 24px; background: linear-gradient(155deg,#1a2234 0%,#11151e 72%); box-shadow: 0 28px 90px rgba(0,0,0,.55); text-align: center; animation: name-onboarding-enter .32s cubic-bezier(.2,.75,.25,1) both; }
+.name-onboarding-art { width: 76px; height: 76px; object-fit: contain; margin: 0 auto 12px; }
+.name-onboarding-eyebrow { display: block; color: #91a9ff; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.name-onboarding-dialog h2 { margin: 10px 0 9px; color: #f5f7ff; font-size: clamp(23px,6vw,29px); }
+.name-onboarding-dialog > p { margin: 0 auto 22px; max-width: 340px; color: #aeb7c9; font-size: 13px; line-height: 1.65; }
+.name-onboarding-label { display: block; margin: 0 0 8px; color: #dce4ff; text-align: left; font-size: 12px; font-weight: 700; }
+#name-onboarding-input { width: 100%; min-height: 50px; padding: 0 15px; border: 1px solid rgba(142,165,255,.32); border-radius: 13px; outline: none; background: rgba(7,11,20,.72); color: #fff; font: inherit; font-size: 16px; }
+#name-onboarding-input:focus { border-color: #7895ff; box-shadow: 0 0 0 3px rgba(82,115,232,.18); }
+.name-onboarding-status { min-height: 18px; margin: 9px 0 7px; color: #9ee4bc; font-size: 12px; }
+#name-onboarding-save { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; border: 0; border-radius: 13px; background: linear-gradient(110deg,#5273e8,#7895ff); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+#name-onboarding-save:disabled { opacity: .65; cursor: wait; }
+@keyframes name-onboarding-enter { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .name-onboarding-dialog { animation: none; } }
+@media (max-width: 480px) { .name-onboarding-dialog { padding: 25px 21px; } }

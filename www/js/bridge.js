@@ -479,6 +479,7 @@
           rhapsodyDate: rhapsody && rhapsody.date ? rhapsody.date : null,
           rhapsodyStreak: (rhapsody && rhapsody.streak) || 0,
           rhapsodyWeek: rhapsodyWeek,
+          userName: store.getUserName ? store.getUserName() : '',
           updatedAt: Date.now()
         }));
       });
@@ -493,6 +494,13 @@
     saveSettings: (s) => store.ready().then(() => {
       const saved = store.saveSettings(s);
       fire('settingsUpdated', saved);
+      pushWidgetData();
+      try {
+        if (window.PraxiNative && typeof window.PraxiNative.scheduleReminders === 'function') {
+          window.PraxiNative.scheduleReminders(JSON.stringify({ settings: saved, messages: store.getMessages() || {}, rhapsody: store.getRhapsodyStatus ? store.getRhapsodyStatus() : null }));
+        }
+      } catch (syncError) { console.warn('[bridge] Could not synchronize saved preferences with Android:', syncError); }
+      window.dispatchEvent(new CustomEvent('praxi:name-changed'));
       return saved;
     }),
     getDailyGoals: () => store.ready().then(() => store.ensureCurrentDay()),
@@ -559,11 +567,9 @@
           const library = store.getMessages() || {};
           const pool = Array.isArray(library.rhapsodyCompleted)
             ? library.rhapsodyCompleted : [];
-          const userName = (store.getSettings() && store.getSettings().userName) || 'Xavier';
           const fallback = "Rhapsody completed. That's another day of consistency. 📖";
-          const message = String(pool.length
-            ? pool[Math.floor(Math.random() * pool.length)] : fallback
-          ).replace(/Xavier/g, userName);
+          const template = pool.length ? pool[Math.floor(Math.random() * pool.length)] : fallback;
+          const message = store.personalizeText ? store.personalizeText(template) : String(template);
           try {
             window.PraxiNative.showFloatingCompanion(
               message,

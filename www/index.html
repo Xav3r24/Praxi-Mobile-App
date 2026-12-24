@@ -178,7 +178,7 @@
           </div>
 
           <h1 id="home-greeting">
-            Good afternoon, Xavier.
+            Good afternoon.
           </h1>
 
           <p>
@@ -2724,7 +2724,7 @@
           id="settings-userName"
           type="text"
           value=""
-          placeholder="Xavier"
+          placeholder="Your preferred name"
         >
       </div>
 
@@ -3401,10 +3401,27 @@
 </div>
 
 
+<div id="name-onboarding" class="name-onboarding" hidden>
+  <div class="name-onboarding-backdrop"></div>
+  <section class="name-onboarding-dialog" role="dialog" aria-modal="true" aria-labelledby="name-onboarding-title">
+    <img class="name-onboarding-art" src="assets/praxi-closeup.png" alt="">
+    <span class="name-onboarding-eyebrow">A QUICK INTRODUCTION</span>
+    <h2 id="name-onboarding-title">What should I call you?</h2>
+    <p>Choose the name Praxi should use when greeting you, cheering you on, and checking in. You can change it anytime in Settings.</p>
+    <form id="name-onboarding-form">
+      <label class="name-onboarding-label" for="name-onboarding-input">Your preferred name</label>
+      <input id="name-onboarding-input" type="text" maxlength="32" autocomplete="given-name" placeholder="Enter your name" required>
+      <p id="name-onboarding-status" class="name-onboarding-status" role="status" aria-live="polite"></p>
+      <button id="name-onboarding-save" type="submit">Save my name <span aria-hidden="true">↗</span></button>
+    </form>
+  </section>
+</div>
+
  <script src="js/store.js"></script>
 <script src="js/personality.js"></script>
 <script src="js/intelligence.js"></script>
 <script src="js/bridge.js"></script>
+<script src="js/name-personalization.js"></script>
 <script src="achievements.js"></script>
 <script src="daily-goals.js"></script>
 <script src="home.js"></script>

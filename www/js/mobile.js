@@ -54,6 +54,12 @@
       if (!document.hidden) updateGreeting();
     });
     window.addEventListener('focus', updateGreeting);
+    window.addEventListener('praxi:name-changed', function () {
+      lastHomeMessageContext = '';
+      updateGreeting();
+      refreshDynamic();
+      if (window.PraxiWidgetSync && typeof window.PraxiWidgetSync.refresh === 'function') window.PraxiWidgetSync.refresh();
+    });
   }
 
 
@@ -163,10 +169,8 @@
   function updateGreeting() {
     var el = document.getElementById('home-greeting');
     if (!el) return;
-    var userName = window.PraxiStore && window.PraxiStore.getSettings
-      ? (window.PraxiStore.getSettings().userName || 'Xavier')
-      : 'Xavier';
-    var text = greetingFor(currentPeriod().key) + ', ' + userName + '.';
+    var userName = window.PraxiStore && window.PraxiStore.getUserName ? window.PraxiStore.getUserName() : '';
+    var text = greetingFor(currentPeriod().key) + (userName ? ', ' + userName : '') + '.';
     if (el.textContent !== text) el.textContent = text;
   }
 
@@ -217,6 +221,7 @@
   function refreshDynamic() {
     if (!window.PraxiStore || !window.PraxiStore.ready) return;
     window.PraxiStore.ready().then(function () {
+      updateGreeting();
       renderNotifications();
       renderMoments();
       var contextKey = homeMessageContextKey();
@@ -369,7 +374,9 @@
       }
     }
     if (labelEl) labelEl.textContent = (card.emoji || '✨') + '  ' + (card.label || 'Praxi');
-    textEl.textContent = card.text || "Small steps still count. Let's make today worthwhile.";
+    textEl.textContent = window.PraxiStore && window.PraxiStore.personalizeText
+      ? window.PraxiStore.personalizeText(card.text || "Small steps still count. Let's make today worthwhile.")
+      : (card.text || "Small steps still count. Let's make today worthwhile.");
     if (imageEl) imageEl.src = card.image || 'assets/praxi-closeup.png';
     cardEl.style.background = WIDGET_STYLES[hashString(card.text) % WIDGET_STYLES.length];
     if (actionsEl) {
@@ -407,7 +414,8 @@
       icon.alt = 'Praxi';
     }
     if (period) period.textContent = card.emoji + ' ' + card.label;
-    if (msg) msg.textContent = card.text;
+    if (msg) msg.textContent = window.PraxiStore && window.PraxiStore.personalizeText
+      ? window.PraxiStore.personalizeText(card.text) : card.text;
 
     // Varied, message-specific background.
     preview.style.background =
@@ -440,6 +448,7 @@
     var msgEl = document.getElementById('notif-current-message');
 
     var current = pickMessage(messages, now.key);
+    if (window.PraxiStore && window.PraxiStore.personalizeText) current = window.PraxiStore.personalizeText(current);
     if (periodEl) periodEl.textContent = now.icon + ' ' + now.label;
     if (msgEl) msgEl.textContent = current;
 
@@ -451,6 +460,7 @@
     schedule.innerHTML = PERIODS.map(function (p) {
       var pool = poolFor(messages, p.key);
       var sample = pool.length ? pool[0] : '—';
+      if (window.PraxiStore && window.PraxiStore.personalizeText) sample = window.PraxiStore.personalizeText(sample);
       var isNow = p.key === now.key;
       return '' +
         '<article class="notif-slot' + (isNow ? ' notif-slot-now' : '') + '">' +

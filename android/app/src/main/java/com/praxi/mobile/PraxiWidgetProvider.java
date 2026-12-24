@@ -95,12 +95,21 @@ public class PraxiWidgetProvider extends AppWidgetProvider {
         }
 
         String message = null;
+        String preferredName = "";
+        try {
+            String widgetData = ctx.getSharedPreferences(MainActivity.WIDGET_DATA_PREFS, Context.MODE_PRIVATE)
+                    .getString(MainActivity.KEY_WIDGET_DATA, "{}");
+            preferredName = new JSONObject(widgetData).optString("userName", "").trim();
+        } catch (Exception ignored) { preferredName = ""; }
         if (root != null) {
             JSONObject timeMessages = root.optJSONObject("timeMessages");
             if (timeMessages != null) message = pick(timeMessages.optJSONArray(key));
             if (message == null) message = pick(root.optJSONArray("greetings"));
         }
-        if (message == null) message = "Hello from Praxi. Have a lovely " + periodLabel(key).toLowerCase() + ".";
+        if (message == null) message = "Hello there. Have a lovely " + periodLabel(key).toLowerCase() + ".";
+        String replacementName = preferredName.isEmpty() ? "there" : preferredName;
+        message = message.replace("{{name}}", replacementName).replace("{name}", replacementName)
+                .replaceAll("(?i)\\bXavier\\b", java.util.regex.Matcher.quoteReplacement(replacementName));
 
         int[] backgrounds = WIDGET_BACKGROUNDS;
         int bgIndex = hashString(message) % backgrounds.length;
