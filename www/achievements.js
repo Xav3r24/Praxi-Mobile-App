@@ -180,9 +180,49 @@
     return tierId === 'bronze' && unlocked.has(badgeKey(entry));
   }
 
+  function updateTierSelectorState() {
+    const selector = document.getElementById('achievement-tier-selector');
+    if (!selector) return;
+    selector.querySelectorAll('[data-tier-id]').forEach(button => {
+      const active = button.dataset.tierId === selectedTierId;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function renderTierContentWithTransition() {
+    const progress = document.getElementById('achievement-tier-progress');
+    const grid = document.getElementById('achievement-badge-grid');
+    [progress, grid].forEach(panel => {
+      if (panel) {
+        panel.classList.add('is-switching');
+        void panel.offsetWidth;
+      }
+    });
+    const entries = badgeEntries();
+    const unlocked = new Set(readUnlockState().unlocked);
+    renderTierProgress(entries, unlocked);
+    renderBadgeGrid(entries, unlocked);
+    requestAnimationFrame(() => {
+      [progress, grid].forEach(panel => {
+        if (panel) panel.classList.remove('is-switching');
+      });
+    });
+  }
+
   function renderTierSelector() {
     const selector = document.getElementById('achievement-tier-selector');
     if (!selector) return;
+
+    const existingButtons = selector.querySelectorAll('[data-tier-id]');
+    if (existingButtons.length === tiers.length) {
+      existingButtons.forEach(button => {
+        const active = button.dataset.tierId === selectedTierId;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      return;
+    }
 
     selector.innerHTML = tiers.map(tier => `
       <button class="achievement-tier-option ${selectedTierId === tier.id ? 'is-active' : ''}"
@@ -198,10 +238,11 @@
     selector.querySelectorAll('[data-tier-id]').forEach(button => {
       button.addEventListener('click', () => {
         const nextTier = button.dataset.tierId;
-        if (!tiers.some(tier => tier.id === nextTier)) return;
+        if (!tiers.some(tier => tier.id === nextTier) || nextTier === selectedTierId) return;
         selectedTierId = nextTier;
         selectedBadgeKey = null;
-        render();
+        updateTierSelectorState();
+        renderTierContentWithTransition();
       });
     });
   }
@@ -284,8 +325,7 @@
       '<section class="achievement-badge-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="achievement-badge-detail-title" aria-describedby="achievement-badge-detail-description">' +
         '<div class="achievement-badge-detail-art">' +
           (art
-            ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" data-png-webp-fallback>' +
-              '<span class="achievement-badge-art-placeholder" hidden data-image-fallback aria-hidden="true"></span>'
+            ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" data-png-webp-fallback>'
             : '<span class="achievement-badge-art-placeholder" aria-hidden="true"></span>') +
         '</div>' +
         '<div class="achievement-badge-detail-copy">' +
@@ -319,7 +359,7 @@
     if (!grid) return;
 
     const tier = tiers.find(item => item.id === selectedTierId) || tiers[0];
-    if (heading) heading.textContent = tier.label + ' collection badges';
+    if (heading) heading.textContent = 'Your Badges';
     if (count) count.textContent = entries.length + ' achievements across ' +
       collections.filter(collection => (collection.achievements || []).length).length + ' collections';
     if (detail) {
@@ -355,9 +395,10 @@
                   data-badge-index="${index}" data-tier-id="${tier.id}" aria-pressed="false">
                   <span class="achievement-badge-art">
                     ${art
-                      ? `<img src="${art}" alt="" loading="lazy" data-png-webp-fallback><span class="achievement-badge-art-placeholder" hidden data-image-fallback aria-hidden="true"></span>`
+                      ? `<img src="${art}" alt="" loading="lazy" data-png-webp-fallback>`
                       : `<span class="achievement-badge-art-placeholder" aria-hidden="true"></span>`}
                   </span>
+                  ${earned ? '' : '<span class="achievement-badge-lock" aria-hidden="true">🔒</span>'}
                   <strong>${escapeHTML(entry.name)}</strong>
                 </button>`;
             }).join('')}

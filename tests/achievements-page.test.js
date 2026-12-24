@@ -126,3 +126,30 @@ test('Badge cards show artwork and names without emoji fallbacks', () => {
   assert.match(achievements, /badgeEntries\(\)\.find\(entry => entry\.name === data\.achievementName\)/);
   assert.match(achievements, /webpAttempted/);
 });
+
+
+test('Tier changes preserve the existing shield selector and ease the changing content', () => {
+  assert.match(achievements, /existingButtons\.length === tiers\.length/);
+  assert.match(achievements, /updateTierSelectorState\(\)/);
+  assert.match(achievements, /renderTierContentWithTransition\(\)/);
+  assert.match(styles, /achievement-badge-grid\.is-switching/);
+  assert.match(styles, /cubic-bezier\(\.22,\.7,\.25,1\)/);
+});
+
+test('Badge heading is concise and count remains secondary', () => {
+  assert.match(html, /<h2 id="achievement-tier-heading">Your Badges<\/h2>/);
+  assert.match(achievements, /heading\.textContent = 'Your Badges'/);
+  assert.doesNotMatch(achievements, /tier\.label \+ ' collection badges'/);
+});
+
+test('Real badge artwork has no extra empty shield layer in the detail view', () => {
+  assert.match(achievements, /<img src="' \+ art \+ '" alt="' \+ escapeHTML\(entry\.name\) \+ ' medallion"/);
+  assert.doesNotMatch(achievements, /achievement-badge-detail-art[\s\S]{0,220}hidden data-image-fallback/);
+  assert.match(styles, /achievement-badge-detail-art \{[\s\S]*?place-items:center/);
+});
+
+test('Unearned badge cards display a corner lock icon', () => {
+  assert.match(achievements, /earned \? '' : '<span class="achievement-badge-lock"/);
+  assert.match(styles, /\.achievement-badge-lock\s*\{[\s\S]*?position:absolute/);
+  assert.match(styles, /\.achievement-badge-card \{ position:relative; \}/);
+});

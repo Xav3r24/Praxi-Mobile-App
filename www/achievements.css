@@ -171,3 +171,68 @@ body.achievement-celebration-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.achievement-celebration,.achievement-celebration-dialog,.achievement-celebration-medallion,.achievement-celebration-halo,.achievement-celebration-particles i{transition:none;animation:none!important}}
 
 @media(prefers-reduced-motion:reduce){.achievement-tier-shield::after{transition:none}}
+
+
+/* Achievements refinement: calm tier changes, centred artwork and clear lock states */
+.achievement-tier-progress,
+.achievement-badge-grid {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .28s cubic-bezier(.22,.7,.25,1), transform .28s cubic-bezier(.22,.7,.25,1);
+}
+.achievement-tier-progress.is-switching,
+.achievement-badge-grid.is-switching {
+  opacity: .22;
+  transform: translateY(5px);
+}
+.achievement-tier-option,
+.achievement-tier-shield,
+.achievement-tier-shield img,
+.achievement-tier-shield::after {
+  transition-duration: .3s;
+  transition-timing-function: cubic-bezier(.22,.7,.25,1);
+}
+.achievement-badge-card { position:relative; }
+.achievement-badge-lock {
+  position:absolute;
+  top:7px;
+  right:7px;
+  z-index:2;
+  display:grid;
+  place-items:center;
+  width:23px;
+  height:23px;
+  border:1px solid rgba(160,174,200,.18);
+  border-radius:8px;
+  background:rgba(30,38,55,.88);
+  color:#e7ecf7;
+  font-size:11px;
+  line-height:1;
+  box-shadow:0 2px 7px rgba(0,0,0,.16);
+  pointer-events:none;
+}
+.achievement-badge-detail-art {
+  display:grid;
+  place-items:center;
+  flex:0 0 124px;
+  width:124px;
+  height:124px;
+  min-width:0;
+  overflow:visible;
+  background:transparent;
+}
+.achievement-badge-detail-art img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+}
+.achievement-badge-detail-art .achievement-badge-art-placeholder[hidden],
+.achievement-badge-art-placeholder[hidden] { display:none !important; }
+@media(max-width:520px) {
+  .achievement-badge-detail-art { flex-basis:88px;width:88px;height:88px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .achievement-tier-progress,.achievement-badge-grid { transition:none; }
+}
