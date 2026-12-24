@@ -1323,10 +1323,6 @@ if (rhapsodyReaderBack) {
 
   }
 
-  if (pageName === 'notifications') {
-    renderNotificationSchedule();
-  }
-
   if (pageName === 'achievements' && window.PraxiAchievements) {
     window.PraxiAchievements.render();
   }
@@ -2361,15 +2357,6 @@ if (confessionCategoryBackButton) {
 
                 showPage(
                   'quick-notes'
-                );
-
-                break;
-
-
-              case 'Notifications':
-
-                showPage(
-                  'notifications'
                 );
 
                 break;
@@ -5223,49 +5210,7 @@ loadConfessions()
     }
 
 
-    /*
-     * TOP-RIGHT NOTIFICATIONS BUTTON
-     */
-    const notificationButton =
-      document.querySelector(
-        '.topbar-actions .icon-button[title="Notifications"]'
-      );
-
-
-        if (notificationButton) {
-
-      notificationButton.addEventListener(
-        'click',
-        () => {
-
-          const notificationNav =
-            [...navItems].find(
-              item =>
-                item.querySelector(
-                  'span:last-child'
-                )?.textContent
-                  ?.trim() ===
-                'Notifications'
-            );
-
-          setActiveNavigation(
-            notificationNav
-          );
-
-          showPage(
-            'notifications'
-          );
-
-        }
-      );
-
-    }
-
-
-    /*
-     * SETTINGS SAVE BUTTON
-     */
-    const settingsSaveButton =
+const settingsSaveButton =
       document.getElementById(
         'settings-save-button'
       );
@@ -5684,112 +5629,6 @@ function scheduleNativeReminders() {
   }
 
   return false;
-}
-
-function notificationEscape(value) {
-  return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
-    return {
-      '&': '&amp;', '<': '&lt;', '>': '&gt;',
-      '"': '&quot;', "'": '&#39;'
-    }[character];
-  });
-}
-
-function formatNotificationTime(timestamp) {
-  const value = Number(timestamp) || 0;
-  if (!value) return 'No upcoming alarm recorded';
-  return new Date(value).toLocaleString([], {
-    weekday: 'short', month: 'short', day: 'numeric',
-    hour: 'numeric', minute: '2-digit'
-  });
-}
-
-function formatNotificationInterval(milliseconds) {
-  const minutes = Math.round((Number(milliseconds) || 0) / 60000);
-  if (minutes <= 0) return 'Time-based';
-  if (minutes < 60) return 'About every ' + minutes + ' minutes';
-  const hours = minutes / 60;
-  return 'About every ' + (Number.isInteger(hours) ? hours : hours.toFixed(1)) + ' hours';
-}
-
-function renderNotificationSchedule() {
-  const target = document.getElementById('notif-schedule');
-  if (!target) return;
-
-  const period = document.getElementById('notif-current-period');
-  const message = document.getElementById('notif-current-message');
-  if (period) period.textContent = 'Android scheduler';
-  if (message) message.textContent =
-    'This view reads the next alarms saved by Android and separates fixed reminders from device-awareness checks.';
-
-  try {
-    if (!window.PraxiNative ||
-        typeof window.PraxiNative.getNotificationSchedule !== 'function') {
-      target.innerHTML = '<div class="notification-empty">Live alarm details are available in the installed Android app.</div>';
-      return;
-    }
-
-    const snapshot = JSON.parse(window.PraxiNative.getNotificationSchedule() || '{}');
-    const items = Array.isArray(snapshot.items) ? snapshot.items : [];
-    const enabled = items.filter(function (item) { return item && item.enabled; });
-    const now = Date.now();
-
-    const scheduleCards = enabled.map(function (item) {
-      const due = Number(item.nextAt) || 0;
-      const state = due > now ? 'Scheduled' : 'Waiting for next alarm';
-      const detail = item.type === 'rhapsody' && snapshot.rhapsodyReadToday
-        ? 'Today’s reading is already marked complete.'
-        : formatNotificationInterval(item.intervalMs);
-      return '<article class="notification-schedule-card">' +
-        '<div class="notification-card-top"><strong>' + notificationEscape(item.title || item.type) +
-        '</strong><span class="notification-state">' + state + '</span></div>' +
-        '<div class="notification-next-label">Next alarm</div>' +
-        '<div class="notification-next-time">' + notificationEscape(formatNotificationTime(due)) + '</div>' +
-        '<div class="notification-card-detail">' + notificationEscape(detail) + '</div>' +
-        '</article>';
-    }).join('');
-
-    const quiet = snapshot.quietHours || {};
-    const quietText = quiet.enabled
-      ? 'Quiet hours: ' + notificationEscape(quiet.start || '22:00') + '–' + notificationEscape(quiet.end || '07:00') + '.'
-      : 'Quiet hours are off.';
-
-    const settings = window.PraxiStore && typeof window.PraxiStore.getSettings === 'function'
-      ? (window.PraxiStore.getSettings() || {}) : {};
-    const awareness = settings.deviceAwareness || {};
-    let usageAccess = false;
-    try {
-      usageAccess = !!(window.PraxiNative && window.PraxiNative.hasUsageAccess &&
-        window.PraxiNative.hasUsageAccess());
-    } catch (ignored) {}
-    const awarenessText = !awareness.enabled
-      ? 'Device awareness is turned off.'
-      : !usageAccess
-        ? 'Device awareness is enabled in settings, but Android Usage Access is not granted.'
-        : 'Device awareness checks usage patterns approximately every 30 minutes. Android may defer background checks; these are not fixed-time reminders.';
-
-    const history = Array.isArray(snapshot.history) ? snapshot.history.slice().reverse().slice(0, 8) : [];
-    const historyMarkup = history.length ? history.map(function (entry) {
-      return '<article class="notification-history-item">' +
-        '<div class="notification-card-top"><strong>' + notificationEscape(entry.title || 'Praxi') +
-        '</strong><span class="notification-history-time">' +
-        notificationEscape(formatNotificationTime(entry.timestamp)) + '</span></div>' +
-        '<p>' + notificationEscape(entry.message || '') + '</p>' +
-        '</article>';
-    }).join('') : '<div class="notification-empty">No delivered notifications have been recorded yet.</div>';
-
-    target.innerHTML =
-      '<section class="notification-group"><div class="notification-group-heading">Upcoming reminders</div>' +
-      (scheduleCards || '<div class="notification-empty">No recurring reminders are currently enabled.</div>') +
-      '<div class="notification-footnote">' + quietText + '</div></section>' +
-      '<section class="notification-group"><div class="notification-group-heading">Device awareness</div>' +
-      '<div class="notification-awareness-card">' + notificationEscape(awarenessText) + '</div></section>' +
-      '<section class="notification-group"><div class="notification-group-heading">Recently delivered</div>' +
-      historyMarkup + '</section>';
-  } catch (error) {
-    console.warn('Could not read the Android notification schedule:', error);
-    target.innerHTML = '<div class="notification-empty">Praxi could not read the current Android schedule. Reopen this page after the app has synchronized its reminders.</div>';
-  }
 }
 
 function setNotifStatus(message, kind) {
