@@ -102,6 +102,7 @@
     'First Steps': 'first-steps',
     'Getting Things Done': 'getting-things-done',
     'Building Momentum': 'building-momentum',
+    'First Victory': 'first-victory',
     'Steadfast': 'growth-tree-symbol',
     'Action Taker': 'action-taker',
     'First Encounter': 'book-symbol',
@@ -117,8 +118,8 @@
     'Prayerful Heart': 'flame-symbol',
     'Faithful': 'growth-tree-symbol',
     'Devoted Soul': 'torch-symbol',
-    'Spirit of Fellowship': 'spirit-of-fellowship',
-    'Curious Mind': 'curious-mind',
+    'Spirit of Fellowship': 'curious-mind',
+    'Curious Mind': 'spirit-of-fellowship',
     'Deep Thinker': 'deep-thinker',
     'Pattern Finder': 'pattern-finder',
     'Life of Devotion': 'torch-symbol',
@@ -147,12 +148,12 @@
   function badgeArtPath(tierId, entry) {
     const artKey = badgeArtKeys[entry.name];
     return artKey
-      ? 'assets/achievements/badges/' + tierId + '/' + artKey + '.webp'
+      ? 'assets/achievements/badges/' + tierId + '/' + artKey + '.png'
       : '';
   }
 
   function tierShieldPath(tierId) {
-    return 'assets/achievements/progression/progression-' + tierId + '.webp';
+    return 'assets/achievements/progression/progression-' + tierId + '.png';
   }
 
   function isBadgeEarned(entry, tierId, unlocked) {
@@ -259,7 +260,7 @@
       '<div class="achievement-badge-detail-backdrop" data-badge-detail-dismiss></div>' +
       '<section class="achievement-badge-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="achievement-badge-detail-title" aria-describedby="achievement-badge-detail-description">' +
         '<div class="achievement-badge-detail-art">' +
-          (art ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" onerror="this.hidden=true;this.nextElementSibling.hidden=false;"><span hidden>' + escapeHTML(entry.symbol) + '</span>' : '<span>' + escapeHTML(entry.symbol) + '</span>') +
+          (art ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" onerror="this.hidden=true;">' : '') +
         '</div>' +
         '<div class="achievement-badge-detail-copy">' +
           '<div class="achievement-badge-detail-topline"><span class="section-kicker">' + tier.label.toUpperCase() + ' ACHIEVEMENT</span><button class="achievement-badge-detail-close" type="button" aria-label="Close badge details">×</button></div>' +
@@ -302,10 +303,7 @@
         <button class="achievement-badge-card ${earned ? 'is-earned' : 'is-locked'}" type="button"
           data-badge-index="${index}" aria-pressed="false">
           <span class="achievement-badge-art">
-            ${art
-              ? `<img src="${art}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;"><span class="achievement-badge-symbol" hidden>${escapeHTML(entry.symbol)}</span>`
-              : `<span class="achievement-badge-symbol">${escapeHTML(entry.symbol)}</span>`}
-            <span class="achievement-badge-status" aria-hidden="true">${earned ? '✓' : '🔒'}</span>
+            ${art ? `<img src="${art}" alt="" loading="lazy" onerror="this.hidden=true;">` : ''}
           </span>
           <strong>${escapeHTML(entry.name)}</strong>
         </button>`;
