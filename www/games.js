@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id);},CORE=window.PraxiScramble,ROUND_SIZE=10;
-var difficulty='easy',theme='midnight',boards=[],boardIndex=0,selected=0,found=0,score=0,finished=false;
+var difficulty='easy',theme='meadow',boards=[],boardIndex=0,selected=0,found=0,score=0,finished=false;
 var SOAR_IMAGE=(window.PRAXI_SOAR_IMAGE||'assets/soar.png'),SOAR_FALLBACK='assets/praxi-closeup.png',SCRAMBLE_IMAGE=window.PRAXI_SCRAMBLE_IMAGE||'';
 function goTo(name){if(typeof window.PraxiNav==='function')window.PraxiNav(name);else{document.querySelectorAll('.app-page').forEach(function(p){p.classList.remove('active');});var p=$('page-'+name);if(p)p.classList.add('active');}}
 function nav(label){document.querySelectorAll('.nav-item').forEach(function(b){var s=b.querySelector('span:last-child');b.classList.toggle('active',!!s&&s.textContent.trim()===label);});}
