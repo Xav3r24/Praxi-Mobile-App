@@ -527,3 +527,44 @@
 @media(prefers-reduced-motion:reduce){#page-word-scramble *{scroll-behavior:auto!important;transition:none!important}}
 
 body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-word-scramble{display:block}
+
+/* Word Scramble visual rebuild: immersive board, no nested green card */
+#page-word-scramble{--ws-bg:#082a23;--ws-panel:rgba(5,37,31,.66);--ws-panel2:rgba(8,55,44,.78);--ws-tile:#0e634a;--ws-tile-edge:#d2a64f;--ws-tile-text:#fff0bd;--ws-accent:#e5b95e;--ws-accent-ink:#30200c;--ws-muted:#e8dfc5;--ws-selected:rgba(217,165,74,.24);--ws-border:#c99a45}
+#page-word-scramble[data-board-theme="meadow"]{--ws-bg:#082a23;--ws-panel:rgba(5,37,31,.66);--ws-panel2:rgba(8,55,44,.78);--ws-tile:#0e634a;--ws-tile-edge:#d2a64f;--ws-tile-text:#fff0bd;--ws-accent:#e5b95e;--ws-accent-ink:#30200c;--ws-muted:#f0e7ce;--ws-selected:rgba(217,165,74,.25);--ws-border:#c99a45}
+#page-word-scramble[data-board-theme="midnight"]{--ws-bg:#07182e;--ws-panel:rgba(5,19,43,.70);--ws-panel2:rgba(9,34,69,.82);--ws-tile:#123e70;--ws-tile-edge:#42c7ed;--ws-tile-text:#e6f8ff;--ws-accent:#42c7ed;--ws-accent-ink:#06223b;--ws-muted:#d8eaff;--ws-selected:rgba(48,174,225,.25);--ws-border:#329dc9}
+#page-word-scramble[data-board-theme="violet"]{--ws-bg:#251137;--ws-panel:rgba(39,17,58,.72);--ws-panel2:rgba(67,30,91,.82);--ws-tile:#673a86;--ws-tile-edge:#d4a5ff;--ws-tile-text:#fff0ff;--ws-accent:#d4a5ff;--ws-accent-ink:#321044;--ws-muted:#f0ddff;--ws-selected:rgba(191,123,235,.25);--ws-border:#b87be2}
+#page-word-scramble[data-board-theme="sunrise"]{--ws-bg:#3a1d17;--ws-panel:rgba(57,28,20,.70);--ws-panel2:rgba(91,44,25,.82);--ws-tile:#9b4d2d;--ws-tile-edge:#ffd08a;--ws-tile-text:#fff2d9;--ws-accent:#ffbd68;--ws-accent-ink:#4b2414;--ws-muted:#ffead3;--ws-selected:rgba(255,174,82,.24);--ws-border:#e99a4d}
+#page-word-scramble .scramble-panel{width:100%;max-width:720px;margin:0 auto 10px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;color:var(--ws-muted)}
+#page-word-scramble .scramble-topline{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+#page-word-scramble .scramble-round-label,#page-word-scramble .scramble-overline,#page-word-scramble .scramble-setting-group h3{color:var(--ws-accent)}
+#page-word-scramble .scramble-challenge-heading h2{color:#fff;text-shadow:0 2px 8px #0008}
+#page-word-scramble .scramble-challenge-heading p{color:var(--ws-muted)}
+#page-word-scramble .scramble-choice,#page-word-scramble .scramble-theme{background:var(--ws-panel);border:1px solid var(--ws-border);color:var(--ws-muted)}
+#page-word-scramble .scramble-choice span{color:var(--ws-muted);opacity:.78}
+#page-word-scramble .scramble-choice.is-selected,#page-word-scramble .scramble-theme.is-selected{background:var(--ws-selected);border:2px solid var(--ws-accent);color:#fff;box-shadow:0 0 14px color-mix(in srgb,var(--ws-accent) 24%,transparent)}
+#page-word-scramble .scramble-primary{border:1px solid var(--ws-accent);background:linear-gradient(180deg,color-mix(in srgb,var(--ws-accent) 92%,white),var(--ws-accent));color:var(--ws-accent-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--ws-accent) 55%,black)}
+#page-word-scramble .scramble-quiet-control,#page-word-scramble .scramble-secondary{border:1px solid var(--ws-border);background:var(--ws-panel);color:var(--ws-muted)}
+#page-word-scramble .scramble-board{width:100%;max-width:620px;margin:10px auto 12px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#page-word-scramble .scramble-board-top{display:none}
+#page-word-scramble .scramble-crossword{display:grid;width:min(100%,620px);max-width:620px;aspect-ratio:1/1;gap:clamp(3px,.8vw,7px);margin:0 auto;padding:clamp(3px,1vw,8px);background:transparent;border:0;grid-auto-rows:1fr}
+#page-word-scramble .crossword-cell{min-width:0;min-height:0;aspect-ratio:1;border-radius:clamp(5px,1.4vw,12px)}
+#page-word-scramble .crossword-cell.is-letter{border:2px solid var(--ws-tile-edge);background:linear-gradient(145deg,color-mix(in srgb,var(--ws-tile) 85%,white),var(--ws-tile));color:var(--ws-tile-text);font-size:clamp(13px,3.5vw,25px);font-weight:900;text-shadow:0 2px 3px #0008;box-shadow:inset 0 2px #ffffff30,0 3px 0 color-mix(in srgb,var(--ws-tile) 55%,black),0 5px 10px #0005}
+#page-word-scramble .crossword-cell.is-active{background:linear-gradient(145deg,var(--ws-accent),color-mix(in srgb,var(--ws-accent) 68%,black));border-color:#fff;color:var(--ws-accent-ink)}
+#page-word-scramble .crossword-cell.is-found{background:linear-gradient(145deg,#249d70,#116148);border-color:#a5edc7;color:#fff}
+#page-word-scramble .scramble-selected-word{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:620px;margin:6px auto;padding:8px 12px;border:1px solid var(--ws-border);border-radius:12px;background:var(--ws-panel);color:var(--ws-muted)}
+#page-word-scramble .scramble-selected-word strong{color:#fff}
+#page-word-scramble .scramble-answer-label{display:block;max-width:620px;margin:8px auto 5px;color:var(--ws-accent)}
+#page-word-scramble .scramble-entry-row{max-width:620px;margin:0 auto}
+#page-word-scramble .scramble-input{background:var(--ws-panel2);border:1px solid var(--ws-border);color:#fff}
+#page-word-scramble .scramble-input:focus{border-color:var(--ws-accent);box-shadow:0 0 0 3px var(--ws-selected)}
+#page-word-scramble .scramble-utility-actions{display:flex;justify-content:space-between;max-width:620px;margin:10px auto 0;gap:18px}
+#page-word-scramble .scramble-utility-actions #scramble-hint-button,#page-word-scramble .scramble-utility-actions #scramble-skip{flex:0 1 46%;min-height:42px}
+#page-word-scramble .scramble-hint{max-width:620px;margin:8px auto;padding:9px 12px;background:var(--ws-panel2);border:1px solid var(--ws-border);color:#fff}
+#page-word-scramble .scramble-feedback{color:var(--ws-muted)}
+#page-word-scramble .scramble-progress-track{background:var(--ws-panel2)}
+#page-word-scramble .scramble-progress-fill{background:var(--ws-accent)}
+#page-word-scramble .scramble-result{background:var(--ws-panel);border-color:var(--ws-border)}
+#page-word-scramble .scramble-result strong{color:var(--ws-accent)}
+#page-word-scramble .scramble-results h2{color:#fff}
+#page-word-scramble .scramble-actions{max-width:620px;margin:16px auto}
+@media(max-width:430px){#page-word-scramble .scramble-crossword{gap:2px;padding:0}#page-word-scramble .crossword-cell.is-letter{border-width:1px;font-size:clamp(11px,3.1vw,18px)}#page-word-scramble .scramble-panel{margin-bottom:4px}#page-word-scramble .scramble-challenge-heading{margin:8px 0}}
