@@ -568,3 +568,13 @@ body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-
 #page-word-scramble .scramble-results h2{color:#fff}
 #page-word-scramble .scramble-actions{max-width:620px;margin:16px auto}
 @media(max-width:430px){#page-word-scramble .scramble-crossword{gap:2px;padding:0}#page-word-scramble .crossword-cell.is-letter{border-width:1px;font-size:clamp(11px,3.1vw,18px)}#page-word-scramble .scramble-panel{margin-bottom:4px}#page-word-scramble .scramble-challenge-heading{margin:8px 0}}
+
+#page-word-scramble #scramble-play{padding-top:0}
+#page-word-scramble #scramble-play .scramble-topline{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:8px;margin:0 0 8px}
+#page-word-scramble #scramble-play .scramble-round-label{font-size:12px;font-weight:900;letter-spacing:.8px}
+#page-word-scramble #scramble-play #scramble-round-label{text-align:center;color:var(--ws-muted);font-size:12px;font-weight:800}
+#page-word-scramble #scramble-play #scramble-settings{width:40px;height:40px;padding:0;border-radius:12px;font-size:19px}
+#page-word-scramble #scramble-play .scramble-progress-track{height:5px;margin:0 auto 12px;max-width:620px}
+#page-word-scramble .scramble-board{margin-top:6px}
+#page-word-scramble .scramble-crossword{aspect-ratio:auto}
+#page-word-scramble .scramble-panel .scramble-challenge-heading{margin-top:14px}
