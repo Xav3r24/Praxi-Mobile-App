@@ -3323,55 +3323,26 @@
      WORD SCRAMBLE
      ========================================================= -->
 <section class="app-page games-game-page" id="page-word-scramble">
-  <div class="games-game-header">
-    <button id="word-scramble-back" class="games-back-button" type="button"><span aria-hidden="true">←</span> Arcade</button>
-    <div class="games-progress">
-      <span class="games-progress-question" id="scramble-progress">Question 1 of 10</span>
-      <span class="games-progress-score" id="scramble-score-label">0 pts</span>
-    </div>
+  <div class="games-game-header"><button id="word-scramble-back" class="games-back-button" type="button">← Arcade</button><div class="games-progress"><span class="games-progress-question" id="scramble-progress">Puzzle 1 of 10</span><span class="games-progress-score" id="scramble-score-label">0 pts</span></div></div>
+  <div id="scramble-setup" class="scramble-panel scramble-setup">
+    <div class="scramble-topline"><div class="scramble-game-label"><span class="scramble-game-icon">✦</span><span>SCRAMBLE SAFE</span></div><span class="scramble-round-label">RHAPSODY EDITION</span></div>
+    <div class="scramble-challenge-heading"><div><span class="scramble-overline">A FRESH WORD CHALLENGE</span><h2>Choose your puzzle.</h2><p>Connect the clues, find the words, and fill the board.</p></div><div class="scramble-mascot-wrap"><img src="assets/praxi-closeup.png" alt=""></div></div>
+    <div class="scramble-setting-group"><h3>Difficulty</h3><div class="scramble-choice-row"><button class="scramble-choice is-selected" data-difficulty="easy" type="button" aria-pressed="true">Easy<span>Shorter words</span></button><button class="scramble-choice" data-difficulty="medium" type="button" aria-pressed="false">Medium<span>More to uncover</span></button><button class="scramble-choice" data-difficulty="hard" type="button" aria-pressed="false">Hard<span>Longer words</span></button></div></div>
+    <div class="scramble-setting-group"><h3>Board theme</h3><div class="scramble-theme-row"><button class="scramble-theme is-selected" data-theme="midnight" type="button" aria-pressed="true"><i class="theme-swatch theme-midnight"></i>Midnight</button><button class="scramble-theme" data-theme="meadow" type="button" aria-pressed="false"><i class="theme-swatch theme-meadow"></i>Meadow</button><button class="scramble-theme" data-theme="sunrise" type="button" aria-pressed="false"><i class="theme-swatch theme-sunrise"></i>Sunrise</button><button class="scramble-theme" data-theme="violet" type="button" aria-pressed="false"><i class="theme-swatch theme-violet"></i>Violet</button></div></div>
+    <button id="scramble-begin" class="scramble-primary scramble-begin" type="button">Start puzzling →</button>
   </div>
-  <div id="scramble-play" class="scramble-panel">
-    <div class="scramble-topline">
-      <div class="scramble-game-label"><span class="scramble-game-icon" aria-hidden="true">✦</span><span>WORD SCRAMBLE</span></div>
-      <span class="scramble-round-label">RHAPSODY EDITION</span>
-    </div>
-    <div class="scramble-progress-track" aria-label="Round progress"><span id="scramble-progress-fill" class="scramble-progress-fill"></span></div>
-    <div class="scramble-challenge-heading">
-      <div><span class="scramble-overline">UNSCRAMBLE THE WORD</span><h2>Find the word.</h2><p>Put the letters in the right order to reveal it.</p></div>
-      <div class="scramble-mascot-wrap"><img id="scramble-mascot" src="assets/praxi-closeup.png" alt=""></div>
-    </div>
-    <div class="scramble-board">
-      <div id="scramble-word" class="scramble-word" aria-label="Scrambled letters"></div>
-      <div class="scramble-meta"><span id="scramble-length" class="scramble-chip"></span><span id="scramble-category" class="scramble-chip"></span></div>
-    </div>
-    <p id="scramble-hint" class="scramble-hint" hidden></p>
-    <p id="scramble-answer" class="scramble-answer" hidden></p>
-    <label class="scramble-answer-label" for="scramble-input">YOUR ANSWER</label>
-    <input id="scramble-input" class="scramble-input" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Type the word here" aria-label="Your answer">
+  <div id="scramble-play" class="scramble-panel" hidden>
+    <div class="scramble-topline"><div class="scramble-game-label"><span class="scramble-game-icon">✦</span><span>SCRAMBLE SAFE</span></div><button id="scramble-settings" class="scramble-quiet-control" type="button">⚙ Settings</button></div>
+    <div class="scramble-progress-track"><span id="scramble-progress-fill" class="scramble-progress-fill"></span></div>
+    <div class="scramble-challenge-heading"><div><span class="scramble-overline" id="scramble-active-difficulty">EASY PUZZLE</span><h2>Find the words.</h2><p>Select a connected path, then type the word it spells.</p></div><div class="scramble-mascot-wrap"><img id="scramble-mascot" src="assets/praxi-closeup.png" alt=""></div></div>
+    <div class="scramble-board"><div class="scramble-board-top"><span id="scramble-board-category">WORD CONNECTIONS</span><span id="scramble-words-left">2 words to find</span></div><div id="scramble-crossword" class="scramble-crossword" aria-label="Crossword letter board"></div><div class="scramble-path-legend"><span><i class="path-dot"></i> Across</span><span><i class="path-dot path-vertical"></i> Down</span></div></div>
+    <div class="scramble-selected-word"><span id="scramble-selected-label">ACROSS · WORD 1</span><strong id="scramble-selected-status">Select a path on the board</strong></div>
+    <p id="scramble-hint" class="scramble-hint" hidden></p><p id="scramble-answer" class="scramble-answer" hidden></p>
+    <label class="scramble-answer-label" for="scramble-input">YOUR WORD</label><div class="scramble-entry-row"><input id="scramble-input" class="scramble-input" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Type the selected word"><button id="scramble-submit" class="scramble-primary" type="button">Check ✓</button></div>
     <p id="scramble-feedback" class="scramble-feedback" aria-live="polite"></p>
-    <div class="scramble-actions">
-      <button id="scramble-hint-button" class="scramble-secondary" type="button"><span aria-hidden="true">✦</span> Hint</button>
-      <button id="scramble-submit" class="scramble-primary" type="button">Check answer <span aria-hidden="true">→</span></button>
-      <button id="scramble-skip" class="scramble-secondary scramble-skip-button" type="button">Skip</button>
-    </div>
-    <div class="scramble-actions scramble-actions-advance"><button id="scramble-next" class="scramble-primary" type="button" hidden>Next puzzle <span aria-hidden="true">→</span></button></div>
+    <div class="scramble-utility-actions"><button id="scramble-hint-button" class="scramble-quiet-control" type="button">✦ Hint</button><button id="scramble-skip" class="scramble-quiet-control" type="button">Skip word</button><button id="scramble-next" class="scramble-primary" type="button" hidden>Next board →</button></div>
   </div>
-  <div id="scramble-results" class="scramble-panel scramble-results" hidden>
-    <div class="scramble-results-emblem" aria-hidden="true">✦</div>
-    <span class="arcade-card-tag">ROUND COMPLETE</span>
-    <h2 id="scramble-result-title">Nicely done!</h2>
-    <p class="scramble-results-intro">Every puzzle is a chance to learn something new.</p>
-    <div class="scramble-results-grid">
-      <div class="scramble-result"><strong id="result-score">0</strong><span>Score</span></div>
-      <div class="scramble-result"><strong id="result-correct">0 / 10</strong><span>Correct</span></div>
-      <div class="scramble-result"><strong id="result-accuracy">0%</strong><span>Accuracy</span></div>
-      <div class="scramble-result"><strong id="result-best">0</strong><span>Best score</span></div>
-    </div>
-    <div class="scramble-actions">
-      <button id="scramble-replay" class="scramble-primary" type="button">Play again <span aria-hidden="true">↻</span></button>
-      <button id="scramble-results-back" class="scramble-secondary" type="button">Back to Arcade</button>
-    </div>
-  </div>
+  <div id="scramble-results" class="scramble-panel scramble-results" hidden><div class="scramble-results-emblem">✦</div><span class="arcade-card-tag">ROUND COMPLETE</span><h2 id="scramble-result-title">Nicely done!</h2><p class="scramble-results-intro">Every puzzle is a chance to learn something new.</p><div class="scramble-results-grid"><div class="scramble-result"><strong id="result-score">0</strong><span>Score</span></div><div class="scramble-result"><strong id="result-correct">0 / 10</strong><span>Words found</span></div><div class="scramble-result"><strong id="result-accuracy">0%</strong><span>Accuracy</span></div><div class="scramble-result"><strong id="result-best">0</strong><span>Best score</span></div></div><div class="scramble-actions"><button id="scramble-replay" class="scramble-primary" type="button">Play again ↻</button><button id="scramble-results-back" class="scramble-secondary" type="button">Back to Arcade</button></div></div>
 </section>
 
 <!-- =========================================================
