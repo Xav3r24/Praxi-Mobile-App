@@ -21,38 +21,54 @@ test('Arcade keeps Word Scramble playable and SOAR clearly in development', () =
   assert.match(html, /id="open-soar"/);
 });
 
-test('Word Scramble screen contains its full play and results flow', () => {
+test('Scramble Safe contains setup, crossword play, and results flows', () => {
   for (const id of [
     'page-word-scramble', 'word-scramble-back', 'scramble-progress',
-    'scramble-score-label', 'scramble-progress-fill', 'scramble-word',
-    'scramble-length', 'scramble-category', 'scramble-input',
-    'scramble-feedback', 'scramble-hint-button', 'scramble-submit',
-    'scramble-skip', 'scramble-next', 'scramble-results',
-    'scramble-result-title', 'scramble-replay'
+    'scramble-score-label', 'scramble-setup', 'scramble-begin',
+    'scramble-play', 'scramble-crossword', 'scramble-selected-label',
+    'scramble-selected-status', 'scramble-input', 'scramble-feedback',
+    'scramble-hint-button', 'scramble-submit', 'scramble-skip',
+    'scramble-next', 'scramble-results', 'scramble-result-title',
+    'scramble-replay', 'scramble-settings'
   ]) {
-    assert.ok(html.includes('id="' + id + '"'), 'missing game UI element: ' + id);
+    assert.ok(html.includes('id="' + id + '"'), 'missing Scramble Safe UI element: ' + id);
   }
-  assert.match(styles, /\.scramble-letter/);
+  for (const difficulty of ['easy', 'medium', 'hard']) {
+    assert.ok(html.includes('data-difficulty="' + difficulty + '"'));
+  }
+  for (const theme of ['midnight', 'meadow', 'sunrise', 'violet']) {
+    assert.ok(html.includes('data-theme="' + theme + '"'));
+    assert.ok(styles.includes('#page-word-scramble[data-theme="' + theme + '"]'));
+  }
+  assert.match(styles, /\.crossword-cell/);
   assert.match(styles, /\.scramble-progress-fill/);
   assert.match(styles, /prefers-reduced-motion/);
 });
 
-test('Scrambled letters are rendered as individual tiles and Praxi reacts to answers', () => {
-  assert.match(gameUi, /document\.createElement\('span'\)/);
-  assert.match(gameUi, /scramble-letter/);
+test('Crossword gameplay supports connected paths, selection, and answer feedback', () => {
+  assert.match(gameUi, /function makeBoard\(words\)/);
+  assert.match(gameUi, /function select\(i\)/);
+  assert.match(gameUi, /function submit\(\)/);
+  assert.match(gameUi, /function hint\(\)/);
+  assert.match(gameUi, /function skip\(\)/);
+  assert.match(gameUi, /document\.createElement\('button'\)/);
+  assert.match(gameUi, /crossword-cell/);
   assert.match(gameUi, /praxi-happy\.png/);
   assert.match(gameUi, /praxi-worried\.png/);
   assert.match(gameUi, /scramble-progress-fill/);
 });
 
-test('Offline word bank contains at least 40 valid, non-identical scrambles', () => {
-  assert.ok(wordBank.length >= 40);
+test('Offline vocabulary contains at least 80 unique words with valid scrambles and clues', () => {
+  assert.ok(wordBank.length >= 80);
+  assert.equal(new Set(wordBank.map(entry => entry.answer)).size, wordBank.length);
   for (const entry of wordBank) {
     assert.ok(scramble.isValidScramble(entry.answer, entry.scramble), entry.answer + ' has an invalid scramble');
+    assert.ok(entry.hint && entry.hint.trim().length > 0, entry.answer + ' is missing a clue');
+    assert.ok(entry.category && entry.category.trim().length > 0, entry.answer + ' is missing a category');
   }
 });
 
-test('A normal round contains ten unique puzzles', () => {
+test('The offline word bank can still create a ten-word legacy core round', () => {
   const round = scramble.createRound(scramble.ensureBank(wordBank), 10, () => 0.37);
   assert.equal(round.puzzles.length, 10);
   assert.equal(new Set(round.puzzles.map(puzzle => puzzle.answer)).size, 10);
