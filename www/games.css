@@ -525,3 +525,5 @@
 @media(max-width:430px){#page-word-scramble.games-game-page{padding-left:10px;padding-right:10px}#page-word-scramble .games-game-header{min-height:58px}#page-word-scramble .word-scramble-title-logo{width:min(42vw,180px);height:54px}#page-word-scramble .games-back-button{padding:8px 9px;font-size:9px}#page-word-scramble .games-progress-question,#page-word-scramble .games-progress-score{font-size:8px;padding:4px 6px}#page-word-scramble .scramble-panel{border-radius:18px}#page-word-scramble .scramble-crossword{gap:3px}}
 @media(min-width:700px){#page-word-scramble .scramble-panel{max-height:none}#page-word-scramble .scramble-board{margin-top:14px}#page-word-scramble .scramble-crossword{max-width:480px}}
 @media(prefers-reduced-motion:reduce){#page-word-scramble *{scroll-behavior:auto!important;transition:none!important}}
+
+body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-word-scramble{display:block}
