@@ -566,7 +566,17 @@ public class FloatingCompanionService extends Service {
         button.setPadding(dp(3), dp(3), dp(3), dp(3));
     }
 
+    private String personalizeUserText(String value) {
+        String name = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
+                .getString("user_name", "").trim();
+        if (name.isEmpty()) name = "there";
+        return String.valueOf(value == null ? "" : value)
+                .replace("{{name}}", name).replace("{name}", name)
+                .replaceAll("(?i)\\bXavier\\b", java.util.regex.Matcher.quoteReplacement(name));
+    }
+
     private void showActiveCompanion(String message, String route, String artwork, boolean showRhapsodyAction) {
+        message = personalizeUserText(message);
         if (windowManager == null || !Settings.canDrawOverlays(this)) return;
         active = true;
         activeRoute = route == null ? "home" : route;
@@ -723,7 +733,7 @@ public class FloatingCompanionService extends Service {
             "No worries. When you're ready, let's make a quiet moment for the Word. 📖",
             "It's okay. One small step at a time. I'll be cheering you on when you get to it. ☁️"
         };
-        bubble.setText(pickMessagePool("rhapsodyNotYet", responses));
+        bubble.setText(personalizeUserText(pickMessagePool("rhapsodyNotYet", responses)));
         Bitmap sad = loadAsset("praxi-sad.png");
         if (sad != null) character.setImageBitmap(sad);
         if (rhapsodyActions != null) rhapsodyActions.setVisibility(View.GONE);
