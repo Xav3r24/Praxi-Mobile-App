@@ -161,7 +161,7 @@
       image.addEventListener('error', () => {
         if (image.dataset.webpAttempted !== 'true') {
           image.dataset.webpAttempted = 'true';
-          image.src = image.src.replace(/\\.png$/i, '.webp');
+          image.src = image.src.replace(/\.png$/i, '.webp');
           return;
         }
         image.hidden = true;
@@ -179,7 +179,7 @@
     image.onerror = () => {
       if (!webpAttempted) {
         webpAttempted = true;
-        image.src = activeSource.replace(/\\.png$/i, '.webp');
+        image.src = activeSource.replace(/\.png$/i, '.webp');
         return;
       }
       if (fallbackSource && activeSource !== fallbackSource && !fallbackUsed) {
