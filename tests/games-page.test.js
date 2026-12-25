@@ -25,14 +25,16 @@ test('Word Scramble contains setup, crossword play, and results flows', () => {
   for (const id of [
     'page-word-scramble', 'word-scramble-back', 'scramble-progress',
     'scramble-score-label', 'scramble-setup', 'scramble-begin',
-    'scramble-play', 'scramble-crossword', 'scramble-selected-label',
-    'scramble-selected-status', 'scramble-input', 'scramble-feedback',
+    'scramble-play', 'scramble-crossword', 'scramble-input', 'scramble-feedback',
     'scramble-hint-button', 'scramble-submit', 'scramble-skip',
     'scramble-next', 'scramble-results', 'scramble-result-title',
     'scramble-replay', 'scramble-settings'
   ]) {
     assert.ok(html.includes('id="' + id + '"'), 'missing Word Scramble UI element: ' + id);
   }
+  assert.doesNotMatch(html, /id="scramble-selected-label"|id="scramble-selected-status"/);
+  assert.match(html, /id="scramble-next-label">NEXT<\/span>/);
+  assert.doesNotMatch(html, /FIND ANOTHER WORD/);
   for (const difficulty of ['easy', 'medium', 'hard']) {
     assert.ok(html.includes('data-difficulty="' + difficulty + '"'));
   }
