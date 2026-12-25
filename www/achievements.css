@@ -192,11 +192,10 @@ body.achievement-celebration-open{overflow:hidden}
   transition-duration: .3s;
   transition-timing-function: cubic-bezier(.22,.7,.25,1);
 }
-.achievement-badge-card { position:relative; }
-.achievement-badge-lock {
+.achievement-badge-art .achievement-badge-lock {
   position:absolute;
-  top:7px;
-  right:7px;
+  top:5px;
+  right:5px;
   z-index:2;
   display:grid;
   place-items:center;
