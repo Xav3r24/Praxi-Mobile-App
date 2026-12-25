@@ -25,6 +25,7 @@
     enabled: true,
     alwaysOnTop: false,
     soundEnabled: true,
+    scrambleSoundEnabled: true,
     musicEnabled: true,
     floatingCompanionIntervalHours: 4,
     theme: 'dark',
