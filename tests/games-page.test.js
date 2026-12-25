@@ -173,3 +173,28 @@ test('Rhapsody extraction is wired to the official native reader and all three s
   assert.match(native, /endsWith\("\.rhapsodyofrealities\.org"\)/);
   assert.match(native, /PraxiReceiveRhapsodyStudy/);
 });
+
+
+test('Word Scramble background music is a local original loop with independent controls', () => {
+  const store = fs.readFileSync(path.join(root, 'www', 'js', 'store.js'), 'utf8');
+  const settings = JSON.parse(fs.readFileSync(path.join(root, 'www', 'config', 'settings.json'), 'utf8'));
+  const home = fs.readFileSync(path.join(root, 'www', 'home.js'), 'utf8');
+
+  assert.match(gameUi, /function startScrambleMusic\(\)/);
+  assert.match(gameUi, /function stopScrambleMusic\(\)/);
+  assert.match(gameUi, /musicEnabled===false/);
+  assert.match(gameUi, /praxi:audio-settings-changed/);
+  assert.match(gameUi, /midiFrequency/);
+  assert.match(gameUi, /scrambleMusic\.melody/);
+  assert.match(gameUi, /startScrambleMusic\(\);/);
+  assert.match(gameUi, /stopScrambleMusic\(\);/);
+  assert.match(gameUi, /settings\.soundEnabled===false/);
+  assert.equal(settings.musicEnabled, true);
+  assert.match(store, /musicEnabled: true/);
+  assert.match(html, /id="settings-sound-toggle"/);
+  assert.match(html, /id="settings-music-toggle"/);
+  assert.match(html, /settings-audio-icon-off/);
+  assert.match(home, /musicEnabled/);
+  assert.match(home, /updateAudioSettingButtons/);
+  assert.match(home, /savePraxiSettings\(\)/);
+});
