@@ -1,6 +1,8 @@
 package com.praxi.mobile;
 
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Extracts the three scripture-reference sections from the visible text of a
@@ -79,7 +81,31 @@ public final class RhapsodyReferenceParser {
                 return limit(candidate);
             }
         }
-        return "";
+        // Some responsive layouts flatten adjacent blocks into one innerText line.
+        // Fall back to section-boundary matching so those layouts still work.
+        return findReferenceFromFlatText(pageText, target);
+    }
+
+    private static String findReferenceFromFlatText(String pageText, String target) {
+        String flat = pageText.replace('\r', ' ').replace('\n', ' ')
+                .replaceAll("\\s+", " ").trim();
+        Pattern further = Pattern.compile("(?i)\\bfurther\\s+study\\b\\s*[:：-]?\\s*");
+        Pattern oneYear = Pattern.compile("(?i)\\b(?:one|1)[\\s-]+year\\s+bible\\s+reading(?:\\s+plan)?\\b\\s*[:：-]?\\s*");
+        Pattern twoYear = Pattern.compile("(?i)\\b(?:two|2)[\\s-]+year\\s+bible\\s+reading(?:\\s+plan)?\\b\\s*[:：-]?\\s*");
+        Pattern current = target.startsWith("one year") ? oneYear
+                : target.startsWith("two year") ? twoYear : further;
+        Matcher headingMatch = current.matcher(flat);
+        if (!headingMatch.find()) return "";
+
+        int end = flat.length();
+        Pattern[] boundaries = new Pattern[] { further, oneYear, twoYear };
+        for (Pattern boundary : boundaries) {
+            if (boundary == current) continue;
+            Matcher next = boundary.matcher(flat);
+            if (next.find(headingMatch.end())) end = Math.min(end, next.start());
+        }
+        if (end <= headingMatch.end()) return "";
+        return limit(flat.substring(headingMatch.end(), end).trim());
     }
 
     private static String normalize(String value) {
