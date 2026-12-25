@@ -246,15 +246,6 @@
 
     if (readerStatusEl) readerStatusEl.classList.add('hidden');
 
-    // Keep the dashboard's Further Study and Bible-reading panels in sync.
-    try {
-      if (typeof window.PraxiReceiveRhapsodyStudy === 'function') {
-        window.PraxiReceiveRhapsodyStudy(payload);
-      }
-    } catch (studyError) {
-      console.warn('[Rhapsody] Could not update dashboard reading references:', studyError);
-    }
-
     if (!payload) {
       readerDevoEl.innerHTML =
         '<div class="praxi-devo-error">' +
@@ -271,6 +262,15 @@
         });
       }
       return;
+    }
+
+    // Keep the dashboard's Further Study and Bible-reading panels in sync.
+    try {
+      if (typeof window.PraxiReceiveRhapsodyStudy === 'function') {
+        window.PraxiReceiveRhapsodyStudy(payload);
+      }
+    } catch (studyError) {
+      console.warn('[Rhapsody] Could not update dashboard reading references:', studyError);
     }
 
     // "Read at" badge — the recorded time for today, if any.
