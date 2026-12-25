@@ -5406,6 +5406,31 @@ function getSettingsElement(id) {
   return document.getElementById(`settings-${id}`);
 }
 
+function updateAudioSettingButtons() {
+  const controls = [
+    { setting: 'soundEnabled', button: 'settings-sound-toggle', state: 'settings-sound-state', label: 'sound effects' },
+    { setting: 'musicEnabled', button: 'settings-music-toggle', state: 'settings-music-state', label: 'background music' }
+  ];
+
+  controls.forEach((control) => {
+    const input = getSettingsElement(control.setting);
+    const button = document.getElementById(control.button);
+    const state = document.getElementById(control.state);
+    if (!input || !button) return;
+
+    const enabled = input.checked;
+    button.setAttribute('aria-pressed', String(enabled));
+    button.setAttribute('aria-label', 'Turn ' + control.label + (enabled ? ' off' : ' on'));
+    button.classList.toggle('is-off', !enabled);
+
+    const iconOn = button.querySelector('.settings-audio-icon-on');
+    const iconOff = button.querySelector('.settings-audio-icon-off');
+    if (iconOn) iconOn.hidden = !enabled;
+    if (iconOff) iconOff.hidden = enabled;
+    if (state) state.textContent = enabled ? 'ON' : 'OFF';
+  });
+}
+
 function setIntervalSettingControls(prefix, totalMinutes, defaultMinutes) {
   const minutes = Math.max(1, Math.min(720, Number(totalMinutes) || defaultMinutes));
   const useHours = minutes % 60 === 0;
@@ -5571,7 +5596,10 @@ function fillPraxiSettings(
     settings.enabled;
 
   getSettingsElement('soundEnabled').checked =
-    settings.soundEnabled;
+    settings.soundEnabled !== false;
+  getSettingsElement('musicEnabled').checked =
+    settings.musicEnabled !== false;
+  updateAudioSettingButtons();
   try {
     if (window.PraxiNative && typeof window.PraxiNative.setSoundEnabled === 'function') {
       window.PraxiNative.setSoundEnabled(!!settings.soundEnabled);
@@ -5817,6 +5845,11 @@ settings.theme =
       'soundEnabled'
     ).checked;
 
+  settings.musicEnabled =
+    getSettingsElement(
+      'musicEnabled'
+    ).checked;
+
   settings.floatingCompanionEnabled =
     getSettingsElement('floatingCompanionEnabled')?.checked ?? false;
   settings.floatingCompanionIntervalMinutes = getIntervalSettingMinutes('floatingCompanion', 240);
@@ -6021,6 +6054,12 @@ settings.theme =
     console.warn('Could not synchronize Praxi sound setting:', soundSyncError);
   }
 
+  window.dispatchEvent(new CustomEvent('praxi:audio-settings-changed', {
+    detail: {
+      soundEnabled: settings.soundEnabled !== false,
+      musicEnabled: settings.musicEnabled !== false
+    }
+  }));
 
 applyPraxiTheme(
   savedSettings.theme || 'dark'
@@ -6307,6 +6346,21 @@ function initializePraxiSettings() {
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshUsageAccessStatus();
+  });
+
+  [
+    { buttonId: 'settings-sound-toggle', settingId: 'soundEnabled' },
+    { buttonId: 'settings-music-toggle', settingId: 'musicEnabled' }
+  ].forEach((control) => {
+    const button = document.getElementById(control.buttonId);
+    const input = getSettingsElement(control.settingId);
+    if (!button || !input) return;
+
+    button.addEventListener('click', () => {
+      input.checked = !input.checked;
+      updateAudioSettingButtons();
+      savePraxiSettings();
+    });
   });
 
   loadPraxiSettings();
