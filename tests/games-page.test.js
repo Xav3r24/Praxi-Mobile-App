@@ -192,6 +192,7 @@ test('Word Scramble background music is a local original loop with independent c
   assert.match(gameUi, /ctx\.resume\(\)\.catch/);
   assert.match(gameUi, /applyScrambleAudioSettings\(window\.PraxiStore\.getSettings/);
   assert.equal(settings.musicEnabled, true);
+  assert.equal(settings.scrambleSoundEnabled, true);
   assert.match(store, /musicEnabled: true/);
   assert.match(html, /id="settings-sound-toggle"/);
   assert.match(html, /id="settings-music-toggle"/);
@@ -206,7 +207,7 @@ test('Word Scramble exposes independent, persistent sound and music settings', (
   assert.match(html, /id="scramble-music-toggle"/);
   assert.match(html, /Sound effects/);
   assert.match(html, /Background music/);
-  assert.match(gameUi, /toggleScrambleAudio\('soundEnabled'\)/);
+  assert.match(gameUi, /toggleScrambleAudio\('scrambleSoundEnabled'\)/);
   assert.match(gameUi, /toggleScrambleAudio\('musicEnabled'\)/);
   assert.match(gameUi, /syncScrambleAudioControls\(settings\)/);
   assert.match(styles, /scramble-audio-toggle/);
