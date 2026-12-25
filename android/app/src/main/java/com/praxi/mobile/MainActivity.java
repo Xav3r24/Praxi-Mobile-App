@@ -541,6 +541,19 @@ public class MainActivity extends BridgeActivity {
                 web.addJavascriptInterface(new RhapsodyStudyBridge(), "PraxiRhapsodyBridge");
             }
             web.setWebViewClient(new WebViewClient() {
+                @Override public void onPageStarted(WebView view, String startedUrl, android.graphics.Bitmap favicon) {
+                    super.onPageStarted(view, startedUrl, favicon);
+                    try {
+                        Uri page = Uri.parse(startedUrl);
+                        if ("read.rhapsodyofrealities.org".equalsIgnoreCase(page.getHost())) {
+                            view.addJavascriptInterface(new RhapsodyStudyBridge(), "PraxiRhapsodyBridge");
+                        } else {
+                            view.removeJavascriptInterface("PraxiRhapsodyBridge");
+                        }
+                    } catch (Exception ignored) {
+                        view.removeJavascriptInterface("PraxiRhapsodyBridge");
+                    }
+                }
                 @Override public void onPageFinished(WebView view, String finishedUrl) {
                     super.onPageFinished(view, finishedUrl);
                     try {
