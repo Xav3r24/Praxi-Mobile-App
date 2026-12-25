@@ -27,7 +27,7 @@ import android.webkit.WebResourceRequest;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.TextView;
+import android.widget.TextView;\nimport org.json.JSONObject;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -207,6 +207,24 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+
+        @JavascriptInterface
+        public void onRhapsodyStudyData(final String payload) {
+            if (payload == null || payload.length() > 200000) return;
+            runOnUiThread(() -> {
+                try {
+                    WebView appWebView = getBridge().getWebView();
+                    if (appWebView != null) {
+                        appWebView.evaluateJavascript(
+                                "window.PraxiReceiveRhapsodyStudy && window.PraxiReceiveRhapsodyStudy("
+                                        + JSONObject.quote(payload) + ")",
+                                null);
+                    }
+                } catch (Exception ignored) {
+                    // The main Praxi page may be transitioning.
+                }
+            });
+        }
 
         @JavascriptInterface
         public void openInAppBrowser(final String url, final String title) {
@@ -519,7 +537,19 @@ public class MainActivity extends BridgeActivity {
                 settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
                 CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
             }
+            web.addJavascriptInterface(new RhapsodyStudyBridge(), "PraxiRhapsodyBridge");
             web.setWebViewClient(new WebViewClient() {
+                @Override public void onPageFinished(WebView view, String finishedUrl) {
+                    super.onPageFinished(view, finishedUrl);
+                    try {
+                        Uri page = Uri.parse(finishedUrl);
+                        if ("read.rhapsodyofrealities.org".equalsIgnoreCase(page.getHost())) {
+                            requestRhapsodyStudyData(view);
+                        }
+                    } catch (Exception ignored) {
+                        // Ignore non-Rhapsody or malformed navigation targets.
+                    }
+                }
                 @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     String scheme = request.getUrl().getScheme();
                     return !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme));
@@ -561,6 +591,69 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+
+    /** Receives the official devotional's structured study references. */
+    private class RhapsodyStudyBridge {
+        @JavascriptInterface
+        public void onStudyData(String payload) {
+            new WidgetBridge().onRhapsodyStudyData(payload);
+        }
+
+        @JavascriptInterface
+        public void onStudyError(String message) {
+            android.util.Log.w("PraxiRhapsody", message == null ? "Study data unavailable" : message);
+        }
+    }
+
+    /**
+     * Fetch the same structured translation data used by the official Rhapsody
+     * reader. This executes inside its own origin, avoiding the app WebView's
+     * cross-origin restrictions. No AI or page-text guessing is involved.
+     */
+    private void requestRhapsodyStudyData(WebView view) {
+        final String script =
+                "(function() {" +
+                "if (window.__praxiStudyFetchStarted) return;" +
+                "window.__praxiStudyFetchStarted = true;" +
+                "var d = new Date();" +
+                "function dateAt(offset) {" +
+                "var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset);" +
+                "return x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0');" +
+                "}" +
+                "(async function() {" +
+                "var dates = [dateAt(0), dateAt(-1), dateAt(-2)];" +
+                "for (var i=0; i<dates.length; i++) {" +
+                "try {" +
+                "var response = await fetch('/api/ror-translations/' + dates[i] + '/english', {cache:'no-store'});" +
+                "if (!response.ok) continue;" +
+                "var json = await response.json();" +
+                "var list = json && json.devotionals;" +
+                "var item = Array.isArray(list) && list.length ? list[0] : null;" +
+                "if (item && item.title) {" +
+                "var data = {" +
+                "upload_date:item.upload_date || dates[i]," +
+                "title:item.title," +
+                "further_study_title:item.further_study_title," +
+                "further_study:item.further_study," +
+                "one_yearbb_title:item.one_yearbb_title," +
+                "one_yearbb:item.one_yearbb," +
+                "two_yearbb_title:item.two_yearbb_title," +
+                "two_yearbb:item.two_yearbb" +
+                "};" +
+                "if (window.PraxiRhapsodyBridge) window.PraxiRhapsodyBridge.onStudyData(JSON.stringify(data));" +
+                "return;" +
+                "}" +
+                "} catch (error) {}" +
+                "}" +
+                "if (window.PraxiRhapsodyBridge) window.PraxiRhapsodyBridge.onStudyError('Could not retrieve the devotional reading references.');" +
+                "})();" +
+                "})();";
+        try {
+            view.evaluateJavascript(script, null);
+        } catch (Exception ignored) {
+            // The page can navigate away before injection.
+        }
+    }
 
     /** Close the native devotional reader and hand control back to Praxi's
      * existing Rhapsody reflection/completion flow. The reader's visible
