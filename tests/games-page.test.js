@@ -170,6 +170,6 @@ test('Rhapsody extraction is wired to the official native reader and all three s
   assert.match(bridge, /PraxiNative\.openInAppBrowser/);
   assert.match(native, /setJavaScriptEnabled\(true\)/);
   assert.match(native, /setDomStorageEnabled\(true\)/);
-  assert.match(native, /endsWith\("\\.rhapsodyofrealities\\.org"\)/);
+  assert.match(native, /endsWith\("\.rhapsodyofrealities\.org"\)/);
   assert.match(native, /PraxiReceiveRhapsodyStudy/);
 });
