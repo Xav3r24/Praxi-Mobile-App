@@ -2597,13 +2597,33 @@
         Enable Praxi
       </label>
 
-      <label class="settings-toggle">
-        <input
-          id="settings-soundEnabled"
-          type="checkbox"
-        >
-        Sounds
-      </label>
+      <input id="settings-soundEnabled" type="checkbox" hidden>
+      <input id="settings-musicEnabled" type="checkbox" hidden>
+    </div>
+
+    <div class="settings-audio-controls" role="group" aria-label="Audio controls">
+      <div class="settings-audio-control">
+        <button id="settings-sound-toggle" class="settings-audio-button" type="button" aria-label="Turn sound effects off" aria-pressed="true" aria-controls="settings-soundEnabled">
+          <span class="settings-audio-button-icon" aria-hidden="true">
+            <svg class="settings-audio-icon-on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <svg class="settings-audio-icon-off" viewBox="0 0 24 24" hidden><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
+          </span>
+        </button>
+        <span class="settings-audio-label">Sound effects</span>
+        <span id="settings-sound-state" class="settings-audio-state">ON</span>
+      </div>
+
+      <div class="settings-audio-control">
+        <button id="settings-music-toggle" class="settings-audio-button" type="button" aria-label="Turn background music off" aria-pressed="true" aria-controls="settings-musicEnabled">
+          <span class="settings-audio-button-icon" aria-hidden="true">
+            <svg class="settings-audio-icon-on" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <svg class="settings-audio-icon-off" viewBox="0 0 24 24" hidden><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="m3 3 18 18"/></svg>
+          </span>
+        </button>
+        <span class="settings-audio-label">Background music</span>
+        <span id="settings-music-state" class="settings-audio-state">ON</span>
+      </div>
+    </div>
 
     </div>
 
