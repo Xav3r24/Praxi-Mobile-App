@@ -676,71 +676,20 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    /** Extract the reference after a heading, including pages that put it on the same line. */
-    private String findRhapsodyReference(String pageText, String heading) {
-        if (pageText == null || pageText.trim().isEmpty()) return "";
-        String[] lines = pageText.replace("\r", "").split("\n");
-        String target = heading.toLowerCase(java.util.Locale.US);
-        for (int i = 0; i < lines.length; i++) {
-            String raw = lines[i].trim();
-            String normalized = raw.toLowerCase(java.util.Locale.US)
-                    .replaceAll("[^a-z0-9 ]", " ").replaceAll("\\s+", " ").trim();
-            boolean match;
-            String prefixPattern;
-            if (target.startsWith("one year")) {
-                match = normalized.equals("one year bible reading plan")
-                        || normalized.equals("one year bible reading")
-                        || normalized.equals("1 year bible reading plan")
-                        || normalized.equals("1 year bible reading")
-                        || normalized.startsWith("one year bible reading ")
-                        || normalized.startsWith("1 year bible reading ");
-                prefixPattern = "(?i)^\\s*(?:one|1)[\\s-]+year\\s+bible\\s+reading(?:\\s+plan)?\\s*[:：-]?\\s*";
-            } else if (target.startsWith("two year")) {
-                match = normalized.equals("two year bible reading plan")
-                        || normalized.equals("two year bible reading")
-                        || normalized.equals("2 year bible reading plan")
-                        || normalized.equals("2 year bible reading")
-                        || normalized.startsWith("two year bible reading ")
-                        || normalized.startsWith("2 year bible reading ");
-                prefixPattern = "(?i)^\\s*(?:two|2)[\\s-]+year\\s+bible\\s+reading(?:\\s+plan)?\\s*[:：-]?\\s*";
-            } else {
-                match = normalized.equals("further study") || normalized.startsWith("further study ");
-                prefixPattern = "(?i)^\\s*further\\s+study\\s*[:：-]?\\s*";
-            }
-            if (!match) continue;
-            String inline = raw.replaceFirst(prefixPattern, "").trim();
-            if (!inline.isEmpty()) return inline.length() > 240 ? inline.substring(0, 240).trim() : inline;
-            for (int j = i + 1; j < lines.length; j++) {
-                String candidate = lines[j].trim().replaceAll("\\s+", " ");
-                if (candidate.isEmpty()) continue;
-                String lower = candidate.toLowerCase(java.util.Locale.US)
-                        .replaceAll("[^a-z0-9 ]", " ").replaceAll("\\s+", " ").trim();
-                if (lower.startsWith("further study")
-                        || lower.startsWith("one year bible reading")
-                        || lower.startsWith("1 year bible reading")
-                        || lower.startsWith("two year bible reading")
-                        || lower.startsWith("2 year bible reading")) break;
-                return candidate.length() > 240 ? candidate.substring(0, 240).trim() : candidate;
-            }
-        }
-        return "";
-    }
-
     private org.json.JSONObject buildRhapsodyStudyPayload(String pageText, String date) {
-        String further = findRhapsodyReference(pageText, "further study");
-        String oneYear = findRhapsodyReference(pageText, "one year bible reading plan");
-        String twoYear = findRhapsodyReference(pageText, "two year bible reading plan");
-        if (further.isEmpty() || oneYear.isEmpty() || twoYear.isEmpty()) return null;
+        RhapsodyReferenceParser.StudyReferences references =
+                RhapsodyReferenceParser.parse(pageText);
+        if (!references.isComplete()) return null;
         try {
             org.json.JSONObject payload = new org.json.JSONObject();
             payload.put("upload_date", date);
             payload.put("title", "Today's Rhapsody");
             payload.put("further_study_title", "Further Study");
-            payload.put("further_study", further);
+            payload.put("further_study", references.furtherStudy);
             payload.put("one_yearbb_title", "One-Year Bible Reading Plan");
-            payload.put("one_yearbb", oneYear);
+            payload.put("one_yearbb", references.oneYear);
             payload.put("two_yearbb_title", "Two-Year Bible Reading Plan");
-            payload.put("two_yearbb", twoYear);
+            payload.put("two_yearbb", references.twoYear);
             return payload;
         } catch (Exception ignored) { return null; }
     }
