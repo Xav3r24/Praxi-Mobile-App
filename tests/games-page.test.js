@@ -119,3 +119,5 @@ test('Word Scramble plays synthesized success and level-complete sound cues', ()
   assert.match(gameUi, /playGameSound\('correct'\)/);
   assert.match(gameUi, /playGameSound\('level'\)/);
 });
+
+test('Word Scramble places a dedicated shuffle action between hint and skip', () => { const hint = html.indexOf('id="scramble-hint-button"'); const shuffle = html.indexOf('id="scramble-shuffle-button"'); const skip = html.indexOf('id="scramble-skip"'); assert.ok(hint >= 0 && shuffle > hint && skip > shuffle); assert.match(gameUi, /function shuffleSelected\(\)/); assert.match(gameUi, /candidate===answer/); assert.match(gameUi, /score is unchanged/); });
