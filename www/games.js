@@ -10,7 +10,112 @@ function stats(){try{return window.PraxiStore.getArcadeStats();}catch(e){return{
 function saveStats(v){try{window.PraxiStore.saveArcadeStats(v);}catch(e){}}
 function updateBest(){var e=$('arcade-scramble-best');if(!e)return;var s=stats();e.textContent=s.roundsPlayed?'Best score: '+s.bestScore+' · '+s.roundsPlayed+' rounds':'No rounds played yet';}
 function wireArt(img,icon,src,fallback){if(!img)return;if(!src){img.hidden=true;if(icon)icon.hidden=false;return;}img.onerror=function(){img.onerror=null;if(fallback){img.src=fallback;}else{img.hidden=true;if(icon)icon.hidden=false;}};img.hidden=false;if(icon)icon.hidden=true;img.src=src;}
-function playGameSound(kind){try{var settings=window.PraxiStore&&typeof window.PraxiStore.getSettings==='function'?window.PraxiStore.getSettings():null;if(settings&&settings.soundEnabled===false)return;var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var ctx=playGameSound.ctx||(playGameSound.ctx=new C());if(ctx.state==='suspended')ctx.resume();var now=ctx.currentTime;var notes=kind==='tap'?[880]:kind==='level'?[523.25,659.25,783.99,1046.5]:kind==='complete'?[392,523.25,659.25,783.99,1046.5]:[659.25,783.99,987.77];var spacing=kind==='tap'?0:.085,duration=kind==='tap'?.095:.2,peak=kind==='tap'?.022:kind==='level'||kind==='complete'?.075:.045;notes.forEach(function(freq,i){var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*spacing;osc.type=kind==='tap'?'triangle':'sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(peak,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.01);});}catch(e){}}
+function getGameAudioContext(){
+ var C=window.AudioContext||window.webkitAudioContext;
+ if(!C)return null;
+ if(!playGameSound.ctx)playGameSound.ctx=new C();
+ return playGameSound.ctx;
+}
+function playGameSound(kind){
+ try{
+  var settings=window.PraxiStore&&typeof window.PraxiStore.getSettings==='function'?window.PraxiStore.getSettings():null;
+  if(settings&&settings.soundEnabled===false)return;
+  var ctx=getGameAudioContext();if(!ctx)return;
+  if(ctx.state==='suspended')ctx.resume();
+  var now=ctx.currentTime;
+  var notes=kind==='tap'?[880]:kind==='level'?[523.25,659.25,783.99,1046.5]:kind==='complete'?[392,523.25,659.25,783.99,1046.5]:[659.25,783.99,987.77];
+  var spacing=kind==='tap'?0:.085,duration=kind==='tap'?.095:.2,peak=kind==='tap'?.022:kind==='level'||kind==='complete'?.075:.045;
+  notes.forEach(function(freq,i){
+   var osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+i*spacing;
+   osc.type=kind==='tap'?'triangle':'sine';osc.frequency.value=freq;
+   gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(peak,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.01);
+  });
+ }catch(e){}
+}
+
+var scrambleMusic={
+ enabled:true,timer:null,nextTime:0,step:0,bus:null,
+ melody:[60,67,76,67,74,67,71,67,55,62,67,71,74,71,69,67,57,64,69,72,76,72,71,69,53,60,69,72,76,72,67,64],
+ bass:[48,43,45,41]
+};
+function midiFrequency(note){return 440*Math.pow(2,(note-69)/12);}
+function playPianoNote(ctx,frequency,start,duration,velocity){
+ var noteGain=ctx.createGain(),filter=ctx.createBiquadFilter();
+ filter.type='lowpass';filter.frequency.setValueAtTime(3400,start);filter.Q.setValueAtTime(.35,start);
+ noteGain.gain.setValueAtTime(.0001,start);
+ noteGain.gain.exponentialRampToValueAtTime(Math.max(.0002,velocity),start+.018);
+ noteGain.gain.exponentialRampToValueAtTime(Math.max(.00015,velocity*.42),start+.13);
+ noteGain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ filter.connect(noteGain);noteGain.connect(scrambleMusic.bus);
+ [
+  {ratio:1,level:1},
+  {ratio:2,level:.17},
+  {ratio:3,level:.055},
+  {ratio:4,level:.018}
+ ].forEach(function(partial){
+  var osc=ctx.createOscillator(),partialGain=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(frequency*partial.ratio,start);
+  partialGain.gain.value=partial.level;
+  osc.connect(partialGain);partialGain.connect(filter);
+  osc.start(start);osc.stop(start+duration+.025);
+ });
+}
+function scheduleScrambleMusic(){
+ var ctx=getGameAudioContext();if(!ctx||!scrambleMusic.timer)return;
+ var stepLength=60/76/2,horizon=ctx.currentTime+.24;
+ while(scrambleMusic.nextTime<horizon){
+  var index=scrambleMusic.step%32,bar=Math.floor(index/8),beat=index%8;
+  playPianoNote(ctx,midiFrequency(scrambleMusic.melody[index]),scrambleMusic.nextTime,.34,.048);
+  if(beat===0)playPianoNote(ctx,midiFrequency(scrambleMusic.bass[bar]),scrambleMusic.nextTime,.72,.025);
+  if(beat===4)playPianoNote(ctx,midiFrequency(scrambleMusic.bass[bar]+7),scrambleMusic.nextTime,.48,.016);
+  scrambleMusic.nextTime+=stepLength;scrambleMusic.step++;
+ }
+}
+function isWordScrambleActive(){
+ var root=$('page-word-scramble');return !!(root&&root.classList.contains('active'));
+}
+function startScrambleMusic(){
+ var settings=window.PraxiStore&&typeof window.PraxiStore.getSettings==='function'?window.PraxiStore.getSettings():null;
+ if(settings&&settings.musicEnabled===false)scrambleMusic.enabled=false;
+ else scrambleMusic.enabled=true;
+ if(!scrambleMusic.enabled||!isWordScrambleActive())return;
+ var ctx=getGameAudioContext();if(!ctx)return;
+ if(!scrambleMusic.bus){scrambleMusic.bus=ctx.createGain();scrambleMusic.bus.gain.value=0;scrambleMusic.bus.connect(ctx.destination);}
+ if(ctx.state==='suspended')ctx.resume();
+ var now=ctx.currentTime;
+ scrambleMusic.bus.gain.cancelScheduledValues(now);
+ scrambleMusic.bus.gain.setTargetAtTime(.62,now,.22);
+ if(scrambleMusic.timer)return;
+ scrambleMusic.nextTime=now+.12;scrambleMusic.step=0;
+ scrambleMusic.timer=window.setInterval(scheduleScrambleMusic,90);
+ scheduleScrambleMusic();
+}
+function stopScrambleMusic(){
+ if(scrambleMusic.timer){window.clearInterval(scrambleMusic.timer);scrambleMusic.timer=null;}
+ if(scrambleMusic.bus&&playGameSound.ctx){
+  var now=playGameSound.ctx.currentTime;
+  scrambleMusic.bus.gain.cancelScheduledValues(now);
+  scrambleMusic.bus.gain.setTargetAtTime(0,now,.12);
+ }
+}
+function applyScrambleAudioSettings(settings){
+ settings=settings||{};
+ if(settings.musicEnabled!==undefined)scrambleMusic.enabled=settings.musicEnabled!==false;
+ if(!scrambleMusic.enabled)stopScrambleMusic();
+ else if(isWordScrambleActive())startScrambleMusic();
+}
+window.PraxiScrambleAudio={start:startScrambleMusic,stop:stopScrambleMusic,applySettings:applyScrambleAudioSettings};
+window.addEventListener('praxi:audio-settings-changed',function(event){
+ applyScrambleAudioSettings(event.detail||{});
+});
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden)stopScrambleMusic();
+ else if(isWordScrambleActive())startScrambleMusic();
+});
+document.addEventListener('pointerdown',function(){
+ if(isWordScrambleActive()&&scrambleMusic.enabled&&!scrambleMusic.timer)startScrambleMusic();
+},true);
 function setHintButtonLabel(label){var button=$('scramble-hint-button');if(button){button.setAttribute('aria-label',label);button.title=label;}}
 function feedback(t,k){var e=$('scramble-feedback');e.textContent=t||'';e.className='scramble-feedback'+(k?' scramble-feedback-'+k:'');var m=$('scramble-mascot');if(m)m.src=k==='correct'?'assets/praxi-happy.png':k==='incorrect'?'assets/praxi-worried.png':'assets/praxi-closeup.png';}
 function pool(){var b=window.PraxiWordBank||[];return CORE.ensureBank(b).filter(function(w){var n=w.answer.length;return difficulty==='easy'?n>=3&&n<=6:difficulty==='medium'?n>=6&&n<=9:n>=9&&n<=13;});}
@@ -91,9 +196,9 @@ function hint(){var w=current().words[selected];if(!w||w.found)return;if(w.hintU
 function skip(){var w=current().words[selected];if(!w||w.found)return;w.found=true;$('scramble-answer').textContent='Answer: '+w.entry.answer;$('scramble-answer').hidden=false;feedback('Word skipped. Keep going!','');$('scramble-input').disabled=true;$('scramble-submit').disabled=true;$('scramble-hint-button').disabled=true;$('scramble-skip').disabled=true;paint();$('scramble-next').hidden=false;var allDone=current().words.every(function(x){return x.found;});if(allDone)playGameSound('level');$('scramble-next').setAttribute('aria-label','Next');$('scramble-next').title='Next';$('scramble-next-label').textContent='NEXT';$('scramble-words-left').textContent=current().words.filter(function(x){return!x.found;}).length+' words to find';}
 function next(){var p=current();if(p.words.every(function(w){return w.found;})){boardIndex++;if(boardIndex>=boards.length)finish();else{render();var play=$('scramble-play');play.classList.remove('screen-enter');void play.offsetWidth;play.classList.add('screen-enter');}}else{var i=p.words.findIndex(function(w){return!w.found;});if(i>=0)select(i);$('scramble-next').hidden=true;}}
 function finish(){finished=true;playGameSound('complete');$('scramble-play').hidden=true;$('scramble-results').hidden=false;var total=boards.reduce(function(n,p){return n+p.words.length;},0),acc=total?Math.round(found/total*100):0,old=stats(),best=Math.max(old.bestScore||0,score);saveStats({bestScore:best,roundsPlayed:(old.roundsPlayed||0)+1,bestAccuracy:Math.max(old.bestAccuracy||0,acc),lastPlayedAt:Date.now()});$('result-score').textContent=score;$('result-correct').textContent=found+' / '+total;$('result-accuracy').textContent=acc+'%';$('result-best').textContent=best;$('scramble-result-title').textContent=acc===100?'Perfect connections!':acc>=70?'Brilliant solving!':acc>=40?'Keep connecting!':'Good practice!';updateBest();}
-function open(){document.body.classList.add('word-scramble-immersive');goTo('word-scramble');nav('Games');$('scramble-setup').hidden=false;$('scramble-play').hidden=true;$('scramble-results').hidden=true;}
-function back(){document.body.classList.remove('word-scramble-immersive');goTo('games');nav('Games');updateBest();}
-function boot(){var gameRoot=$('page-word-scramble');if(gameRoot)gameRoot.addEventListener('click',function(event){var button=event.target&&event.target.closest?event.target.closest('button'):null;if(!button||!gameRoot.contains(button)||button.disabled||button.hidden)return;playGameSound('tap');},true);$('page-word-scramble').dataset.boardTheme=theme;wireArt($('soar-art'),$('soar-card-icon'),SOAR_IMAGE,SOAR_FALLBACK);wireArt($('scramble-card-art'),$('scramble-card-icon'),SCRAMBLE_IMAGE,'');$('start-word-scramble').addEventListener('click',open);$('word-scramble-back').addEventListener('click',back);$('scramble-begin').addEventListener('click',function(){var h=$('scramble-setup').querySelector('.scramble-challenge-heading h2');if(settingsReturn){if(h)h.textContent='Choose your challenge';$('scramble-begin').textContent='Start puzzling →';}start();});$('scramble-settings').addEventListener('click',function(){settingsReturn=true;$('scramble-setup').hidden=false;$('scramble-play').hidden=true;var h=$('scramble-setup').querySelector('.scramble-challenge-heading h2');if(h)h.textContent='Game settings';$('scramble-begin').textContent='Resume game';});$('scramble-submit').addEventListener('click',submit);$('scramble-hint-button').addEventListener('click',hint);$('scramble-shuffle-button').addEventListener('click',shuffleSelected);$('scramble-skip').addEventListener('click',skip);$('scramble-next').addEventListener('click',next);$('scramble-replay').addEventListener('click',function(){$('scramble-setup').hidden=false;$('scramble-results').hidden=true;});$('scramble-results-back').addEventListener('click',back);$('scramble-input').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submit();}});
+function open(){document.body.classList.add('word-scramble-immersive');goTo('word-scramble');nav('Games');$('scramble-setup').hidden=false;$('scramble-play').hidden=true;$('scramble-results').hidden=true;startScrambleMusic();}
+function back(){stopScrambleMusic();document.body.classList.remove('word-scramble-immersive');goTo('games');nav('Games');updateBest();}
+function boot(){var gameRoot=$('page-word-scramble');if(gameRoot){gameRoot.addEventListener('click',function(event){var button=event.target&&event.target.closest?event.target.closest('button'):null;if(!button||!gameRoot.contains(button)||button.disabled||button.hidden)return;playGameSound('tap');},true);if(typeof MutationObserver!=='undefined'){new MutationObserver(function(){if(isWordScrambleActive())startScrambleMusic();else stopScrambleMusic();}).observe(gameRoot,{attributes:true,attributeFilter:['class']});}}$('page-word-scramble').dataset.boardTheme=theme;wireArt($('soar-art'),$('soar-card-icon'),SOAR_IMAGE,SOAR_FALLBACK);wireArt($('scramble-card-art'),$('scramble-card-icon'),SCRAMBLE_IMAGE,'');$('start-word-scramble').addEventListener('click',open);$('word-scramble-back').addEventListener('click',back);$('scramble-begin').addEventListener('click',function(){var h=$('scramble-setup').querySelector('.scramble-challenge-heading h2');if(settingsReturn){if(h)h.textContent='Choose your challenge';$('scramble-begin').textContent='Start puzzling →';}start();});$('scramble-settings').addEventListener('click',function(){settingsReturn=true;$('scramble-setup').hidden=false;$('scramble-play').hidden=true;var h=$('scramble-setup').querySelector('.scramble-challenge-heading h2');if(h)h.textContent='Game settings';$('scramble-begin').textContent='Resume game';});$('scramble-submit').addEventListener('click',submit);$('scramble-hint-button').addEventListener('click',hint);$('scramble-shuffle-button').addEventListener('click',shuffleSelected);$('scramble-skip').addEventListener('click',skip);$('scramble-next').addEventListener('click',next);$('scramble-replay').addEventListener('click',function(){$('scramble-setup').hidden=false;$('scramble-results').hidden=true;});$('scramble-results-back').addEventListener('click',back);$('scramble-input').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submit();}});
 document.querySelectorAll('[data-difficulty]').forEach(function(b){b.addEventListener('click',function(){difficulty=b.dataset.difficulty;document.querySelectorAll('[data-difficulty]').forEach(function(x){var a=x===b;x.classList.toggle('is-selected',a);x.setAttribute('aria-pressed',String(a));});});});
 document.querySelectorAll('.scramble-theme[data-theme]').forEach(function(b){b.addEventListener('click',function(){theme=b.dataset.theme;document.querySelectorAll('.scramble-theme[data-theme]').forEach(function(x){var a=x===b;x.classList.toggle('is-selected',a);x.setAttribute('aria-pressed',String(a));});$('page-word-scramble').dataset.boardTheme=theme;});});
 $('open-soar').addEventListener('click',function(){$('soar-modal').classList.remove('hidden');});$('soar-modal-dismiss').addEventListener('click',function(){$('soar-modal').classList.add('hidden');});$('soar-modal').addEventListener('click',function(e){if(e.target===$('soar-modal'))$('soar-modal').classList.add('hidden');});var soar=$('arcade-soar-card');if(soar)soar.addEventListener('click',function(e){if(!e.target.closest('button'))$('soar-modal').classList.remove('hidden');});if(window.PraxiStore&&window.PraxiStore.ready)window.PraxiStore.ready().then(updateBest).catch(updateBest);else updateBest();}
