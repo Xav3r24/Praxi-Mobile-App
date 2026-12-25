@@ -398,8 +398,8 @@
                     ${art
                       ? `<img src="${art}" alt="" loading="lazy" data-png-webp-fallback>`
                       : `<span class="achievement-badge-art-placeholder" aria-hidden="true"></span>`}
-                  </span>
                   ${earned ? '' : '<span class="achievement-badge-lock" aria-hidden="true">🔒</span>'}
+                  </span>
                   <strong>${escapeHTML(entry.name)}</strong>
                 </button>`;
             }).join('')}
