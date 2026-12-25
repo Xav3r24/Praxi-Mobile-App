@@ -429,6 +429,12 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public boolean isFloatingCompanionEnabled() {
+            return getSharedPreferences(PREFS, MODE_PRIVATE)
+                    .getBoolean("floatingCompanionEnabled", false);
+        }
+
+        @JavascriptInterface
         public boolean setFloatingCompanionEnabled(boolean enabled) {
             if (enabled) {
                 if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(MainActivity.this)) {
