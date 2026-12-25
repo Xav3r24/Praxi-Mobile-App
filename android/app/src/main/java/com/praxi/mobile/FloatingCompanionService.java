@@ -11,6 +11,8 @@ import android.graphics.BitmapFactory;
 import android.media.MediaPlayer;
 import android.media.AudioAttributes;
 import android.graphics.Matrix;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.Handler;
@@ -25,6 +27,7 @@ import android.view.animation.Animation;
 import android.view.animation.TranslateAnimation;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -44,6 +47,8 @@ public class FloatingCompanionService extends Service {
     private View companionView;
     private ImageView character;
     private ImageView eyesView;
+    private TextView dismissButton;
+    private FrameLayout dormantContainer;
     private TextView bubble;
     private WindowManager.LayoutParams params;
     private Animation hoverAnimation;
@@ -53,6 +58,13 @@ public class FloatingCompanionService extends Service {
     private float downRawX;
     private float downRawY;
     private boolean dragged = false;
+    private boolean longPressTriggered = false;
+    private final Runnable revealDismissControl = () -> {
+        if (!active && eyesView != null && dismissButton != null) {
+            longPressTriggered = true;
+            dismissButton.setVisibility(View.VISIBLE);
+        }
+    };
     private String activeRoute = "home";
     private float petScale = 1f;
     private float animationSpeed = 1f;
@@ -268,6 +280,7 @@ public class FloatingCompanionService extends Service {
 
     private void removeView() {
         handler.removeCallbacks(returnToDormant);
+        handler.removeCallbacks(revealDismissControl);
         if (companionView != null && windowManager != null) {
             companionView.clearAnimation();
             if (character != null) character.clearAnimation();
@@ -277,6 +290,9 @@ public class FloatingCompanionService extends Service {
         character = null;
         bubble = null;
         eyesView = null;
+        dismissButton = null;
+        dormantContainer = null;
+        longPressTriggered = false;
         hoverAnimation = null;
         rhapsodyActions = null;
     }
@@ -299,7 +315,7 @@ public class FloatingCompanionService extends Service {
         if (params != null) {
             params.width = width;
             params.height = height;
-            if (companionView == eyesView && windowManager != null) {
+            if (companionView != null && windowManager != null) {
                 try { windowManager.updateViewLayout(companionView, params); }
                 catch (Exception ignored) {}
             }
@@ -316,24 +332,63 @@ public class FloatingCompanionService extends Service {
         eyes.setPadding(0, 0, 0, 0);
         eyes.setAdjustViewBounds(false);
         int size = dp(eyeSizeDp);
-        companionView = eyes;
+        FrameLayout container = new FrameLayout(this);
+        dormantContainer = container;
+        container.setClipChildren(false);
+        container.setClipToPadding(false);
+        FrameLayout.LayoutParams eyeLayout = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        container.addView(eyes, eyeLayout);
+
+        TextView close = new TextView(this);
+        dismissButton = close;
+        close.setText("×");
+        close.setTextColor(Color.WHITE);
+        close.setTextSize(25);
+        close.setGravity(Gravity.CENTER);
+        close.setIncludeFontPadding(false);
+        close.setContentDescription("Disable floating Praxi companion");
+        close.setVisibility(View.GONE);
+        GradientDrawable closeBackground = new GradientDrawable();
+        closeBackground.setShape(GradientDrawable.OVAL);
+        closeBackground.setColor(Color.rgb(220, 48, 62));
+        closeBackground.setStroke(dp(2), Color.WHITE);
+        close.setBackground(closeBackground);
+        close.setElevation(dp(8));
+        FrameLayout.LayoutParams closeLayout = new FrameLayout.LayoutParams(dp(36), dp(36),
+                Gravity.TOP | (horizontalPosition >= 50f ? Gravity.LEFT : Gravity.RIGHT));
+        closeLayout.setMargins(dp(2), dp(2), dp(2), dp(2));
+        container.addView(close, closeLayout);
+        close.setOnClickListener(v -> {
+            getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
+                    .putBoolean("floatingCompanionEnabled", false).apply();
+            stopSelf();
+        });
+
+        companionView = container;
         params = newParams(size, size);
         setDormantArtwork("praxi-eyes-open.png");
         applyDockedPosition();
         eyes.setOnTouchListener((view, event) -> {
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
+                    handler.removeCallbacks(revealDismissControl);
+                    longPressTriggered = false;
                     setDormantArtwork("praxi-eyes-blink.png");
                     startX = params.x;
                     startY = params.y;
                     downRawX = event.getRawX();
                     downRawY = event.getRawY();
                     dragged = false;
+                    handler.postDelayed(revealDismissControl, 550L);
                     return true;
                 case MotionEvent.ACTION_MOVE:
                     float dx = event.getRawX() - downRawX;
                     float dy = event.getRawY() - downRawY;
-                    if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) dragged = true;
+                    if (Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) {
+                        dragged = true;
+                        handler.removeCallbacks(revealDismissControl);
+                    }
                     if (dragged) {
                         params.y = startY + Math.round(dy);
                         params.x = horizontalPosition >= 50f
@@ -343,17 +398,19 @@ public class FloatingCompanionService extends Service {
                     }
                     return true;
                 case MotionEvent.ACTION_UP:
+                    handler.removeCallbacks(revealDismissControl);
                     updateDormantArtwork();
                     if (dragged) {
                         verticalPosition = screenHeight() <= params.height ? 100f
                             : (params.y * 100f / (screenHeight() - params.height));
                         getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
                             .putFloat("companionVertical", verticalPosition).apply();
-                    } else {
+                    } else if (!longPressTriggered) {
                         showManualCompanion();
                     }
                     return true;
                 case MotionEvent.ACTION_CANCEL:
+                    handler.removeCallbacks(revealDismissControl);
                     updateDormantArtwork();
                     return true;
                 default:
