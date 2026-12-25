@@ -1829,7 +1829,101 @@ function renderRhapsodyHistory(
       .join('');
 }
 
+let rhapsodyStudyRequest = null;
+
+function rhapsodyLocalDate(offsetDays) {
+  const date = new Date();
+  date.setDate(date.getDate() + (offsetDays || 0));
+  return date.getFullYear() + '-' +
+    String(date.getMonth() + 1).padStart(2, '0') + '-' +
+    String(date.getDate()).padStart(2, '0');
+}
+
+function rhapsodyStudyPlainText(value) {
+  const parsed = new DOMParser().parseFromString(String(value || ''), 'text/html');
+  return String(parsed.body.textContent || '').replace(/\\s+/g, ' ').trim();
+}
+
+async function loadRhapsodyStudyPlan() {
+  if (rhapsodyStudyRequest) return rhapsodyStudyRequest;
+
+  const groups = [
+    { key: 'further', title: 'further_study_title', body: 'further_study', fallback: 'Further Study' },
+    { key: 'one-year', title: 'one_yearbb_title', body: 'one_yearbb', fallback: 'One-Year Bible Reading' },
+    { key: 'two-year', title: 'two_yearbb_title', body: 'two_yearbb', fallback: 'Two-Year Bible Reading' }
+  ];
+
+  const setMessage = (message) => groups.forEach((group) => {
+    const target = document.getElementById('rhapsody-' + group.key + '-reading');
+    if (target) target.textContent = message;
+  });
+
+  rhapsodyStudyRequest = (async () => {
+    setMessage("Loading today's references…");
+    const dates = [rhapsodyLocalDate(0), rhapsodyLocalDate(-1), rhapsodyLocalDate(-2)];
+    let payload = null;
+
+    for (const date of dates) {
+      try {
+        const response = await fetch(
+          'https://read.rhapsodyofrealities.org/api/ror-translations/' +
+          date + '/english',
+          { cache: 'no-store' }
+        );
+        if (!response.ok) continue;
+        const data = await response.json();
+        const entries = data && data.devotionals;
+        if (Array.isArray(entries) && entries.length && entries[0] && entries[0].title) {
+          payload = entries[0];
+          break;
+        }
+      } catch (error) {
+        console.warn('[Rhapsody] Could not load daily Bible readings:', error);
+      }
+    }
+
+    if (!payload) {
+      setMessage('Daily reading references are unavailable. Check your connection and try again.');
+      rhapsodyStudyRequest = null;
+      return;
+    }
+
+    groups.forEach((group) => {
+      const title = document.getElementById('rhapsody-' + group.key + '-title');
+      const reading = document.getElementById('rhapsody-' + group.key + '-reading');
+      const button = document.getElementById('rhapsody-' + group.key + '-open');
+      const plain = rhapsodyStudyPlainText(payload[group.body]);
+
+      if (title) title.textContent = payload[group.title] || group.fallback;
+      if (reading) reading.textContent = plain || 'No reading references were supplied for this section.';
+      if (button) {
+        button.disabled = !plain;
+        button.dataset.bibleQuery = plain;
+      }
+    });
+  })();
+
+  return rhapsodyStudyRequest;
+}
+
+document.addEventListener('click', (event) => {
+  const button = event.target && event.target.closest
+    ? event.target.closest('.rhapsody-study-open')
+    : null;
+  if (!button || button.disabled) return;
+  const query = button.dataset.bibleQuery || '';
+  if (!query) return;
+  const url = 'https://www.bible.com/search/bible?q=' + encodeURIComponent(query);
+  if (window.PraxiNative && typeof window.PraxiNative.openExternal === 'function') {
+    window.PraxiNative.openExternal(url);
+  } else {
+    window.open(url, '_blank', 'noopener');
+  }
+});
+
 async function updateRhapsodyPageStatus() {
+
+  loadRhapsodyStudyPlan();
 
   try {
 
