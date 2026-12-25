@@ -610,7 +610,7 @@ public class MainActivity extends BridgeActivity {
         page.evaluateJavascript(script, result -> {
             String pageText = "";
             try {
-                Object decoded = new org.json.JSONTokener(result == null ? "\\\"\\\"" : result).nextValue();
+                Object decoded = new org.json.JSONTokener(result == null ? "\"\"" : result).nextValue();
                 if (decoded instanceof String) pageText = (String) decoded;
             } catch (Exception ignored) { }
             org.json.JSONObject payload = buildRhapsodyStudyPayload(pageText, today);
@@ -632,7 +632,7 @@ public class MainActivity extends BridgeActivity {
     /** Extract the reference after a heading, including pages that put it on the same line. */
     private String findRhapsodyReference(String pageText, String heading) {
         if (pageText == null || pageText.trim().isEmpty()) return "";
-        String[] lines = pageText.replace("\\r", "").split("\\n");
+        String[] lines = pageText.replace("\r", "").split("\n");
         String target = heading.toLowerCase(java.util.Locale.US);
         for (int i = 0; i < lines.length; i++) {
             String raw = lines[i].trim();
