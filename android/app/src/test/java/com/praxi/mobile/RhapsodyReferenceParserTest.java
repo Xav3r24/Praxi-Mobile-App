@@ -64,4 +64,19 @@ public class RhapsodyReferenceParserTest {
         assertTrue(result.oneYear.contains("Revelation 17"));
         assertTrue(result.twoYear.contains("Revelation 19"));
     }
+
+    @Test
+    public void parsesWhenResponsiveLayoutFlattensAllSectionsIntoOneLine() {
+        String page = "Devotional title Further study Acts 4:12; John 3:16 "
+                + "1-year bible reading plan Revelation 17; Zechariah 1-3 "
+                + "2-year bible reading plan Revelation 19:1-10; Zechariah 5-6";
+
+        RhapsodyReferenceParser.StudyReferences result =
+                RhapsodyReferenceParser.parse(page);
+
+        assertTrue(result.isComplete());
+        assertEquals("Acts 4:12; John 3:16", result.furtherStudy);
+        assertEquals("Revelation 17; Zechariah 1-3", result.oneYear);
+        assertEquals("Revelation 19:1-10; Zechariah 5-6", result.twoYear);
+    }
 }
