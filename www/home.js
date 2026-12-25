@@ -1879,10 +1879,12 @@ async function renderRhapsodyStudyPlan(payload) {
 // The native Rhapsody WebView fetches the official structured devotional data
 // from the same origin, then hands only the three reading sections to Praxi.
 window.PraxiReceiveRhapsodyStudy = function (payloadString) {
+  window.__praxiRhapsodyStudyPayload = null;
   try {
     const payload = typeof payloadString === 'string'
       ? JSON.parse(payloadString)
       : payloadString;
+    window.__praxiRhapsodyStudyPayload = payload;
     if (!renderRhapsodyStudyPlan(payload)) {
       console.warn('[Rhapsody] The devotional did not contain study references.');
     }
@@ -1916,6 +1918,8 @@ document.addEventListener('click', function (event) {
 });
 
 function loadRhapsodyStudyPlan() {
+  const cachedPayload = window.__praxiRhapsodyStudyPayload;
+  if (cachedPayload && renderRhapsodyStudyPlan(cachedPayload)) return;
   const groups = ['further', 'one-year', 'two-year'];
   const waitingMessage = 'Open today’s Rhapsody reading to load its Bible references.';
   groups.forEach((key) => {
