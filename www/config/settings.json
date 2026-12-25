@@ -36,5 +36,6 @@
   "messageLibrary": {},
   "dormantEyeSize": 90,
   "userName": "",
-  "userNamePrompted": false
+  "userNamePrompted": false,
+  "scrambleSoundEnabled": true
 }
