@@ -134,11 +134,14 @@ test('Word Scramble places a dedicated shuffle action between hint and skip', ()
 test('Rhapsody study references normalize whitespace and require all three sections', () => {
   const home = fs.readFileSync(path.join(root, 'www', 'home.js'), 'utf8');
   const native = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'MainActivity.java'), 'utf8');
+  const parser = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'RhapsodyReferenceParser.java'), 'utf8');
   assert.match(home, /replace\(\/\\s\+\/g, ' '\)/);
   assert.match(home, /populated === groups\.length/);
   assert.match(home, /return true;[\s\S]*catch \(error\)[\s\S]*return false;/);
-  assert.match(native, /\(\?:one\|1\)/);
-  assert.match(native, /\(\?:two\|2\)/);
+  assert.match(parser, /\(\?:one\|1\)/);
+  assert.match(parser, /\(\?:two\|2\)/);
+  assert.match(parser, /public static StudyReferences parse/);
+  assert.match(parser, /public boolean isComplete/);
   assert.match(native, /further\.isEmpty\(\) \|\| oneYear\.isEmpty\(\) \|\| twoYear\.isEmpty\(\)/);
   assert.match(native, /PraxiReceiveRhapsodyStudy/);
   assert.match(native, /"true"\.equals\(result\)/);
