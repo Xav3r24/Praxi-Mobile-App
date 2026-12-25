@@ -200,3 +200,23 @@ test('Word Scramble background music is a local original loop with independent c
   assert.match(home, /updateAudioSettingButtons/);
   assert.match(home, /savePraxiSettings\(\)/);
 });
+
+test('Word Scramble exposes independent, persistent sound and music settings', () => {
+  assert.match(html, /id="scramble-sound-toggle"/);
+  assert.match(html, /id="scramble-music-toggle"/);
+  assert.match(html, /Sound effects/);
+  assert.match(html, /Background music/);
+  assert.match(gameUi, /toggleScrambleAudio\('soundEnabled'\)/);
+  assert.match(gameUi, /toggleScrambleAudio\('musicEnabled'\)/);
+  assert.match(gameUi, /syncScrambleAudioControls\(settings\)/);
+  assert.match(styles, /scramble-audio-toggle/);
+});
+
+test('Rhapsody Read Now uses the current local date and never falls back to yesterday', () => {
+  const bridge = fs.readFileSync(path.join(root, 'www', 'js', 'bridge.js'), 'utf8');
+  assert.match(bridge, /const dates = \[isoDate\(0\)\]/);
+  assert.doesNotMatch(bridge, /const dates = \[isoDate\(0\), isoDate\(-1\)/);
+  assert.match(bridge, /loadDevotional\(devoLang\)/);
+  assert.match(bridge, /PraxiReceiveRhapsodyStudy\(payload\)/);
+  assert.match(bridge, /date-addressed devotional API entry/);
+});
