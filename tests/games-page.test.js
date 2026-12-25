@@ -120,7 +120,7 @@ test('Word Scramble uses circular icon controls and a compact next-word action',
 
 test('Word Scramble plays synthesized success and level-complete sound cues', () => {
   assert.match(gameUi, /function playGameSound\(kind\)/);
-  assert.match(gameUi, /settings\.soundEnabled===false/);
+  assert.match(gameUi, /settings\.scrambleSoundEnabled===false/);
   assert.match(gameUi, /playGameSound\('correct'\)/);
   assert.match(gameUi, /playGameSound\('level'\)/);
   assert.match(gameUi, /playGameSound\('tap'\)/);
@@ -188,9 +188,9 @@ test('Word Scramble background music is a local original loop with independent c
   assert.match(gameUi, /scrambleMusic\.melody/);
   assert.match(gameUi, /startScrambleMusic\(\);/);
   assert.match(gameUi, /stopScrambleMusic\(\);/);
-  assert.match(gameUi, /settings\.soundEnabled===false/);
+  assert.match(gameUi, /settings\.scrambleSoundEnabled===false/);
   assert.match(gameUi, /ctx\.resume\(\)\.catch/);
-  assert.match(gameUi, /applyScrambleAudioSettings\(window\.PraxiStore\.getSettings/);
+  assert.match(gameUi, /applyScrambleAudioSettings\(settings\)/);
   assert.equal(settings.musicEnabled, true);
   assert.equal(settings.scrambleSoundEnabled, true);
   assert.match(store, /musicEnabled: true/);
