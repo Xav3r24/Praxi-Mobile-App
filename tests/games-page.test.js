@@ -114,12 +114,17 @@ test('Word Scramble uses circular icon controls and a compact next-word action',
   assert.match(html, /id="scramble-next" class="scramble-tool-button scramble-next-button"/);
   assert.match(html, /id="scramble-next-label"/);
   assert.match(styles, /scramble-next-wrap/);
+  assert.match(styles, /align-items:center!important/);
+  assert.match(styles, /margin:0 auto!important/);
 });
 
 test('Word Scramble plays synthesized success and level-complete sound cues', () => {
   assert.match(gameUi, /function playGameSound\(kind\)/);
   assert.match(gameUi, /playGameSound\('correct'\)/);
   assert.match(gameUi, /playGameSound\('level'\)/);
+  assert.match(gameUi, /playGameSound\('tap'\)/);
+  assert.match(gameUi, /playGameSound\('complete'\)/);
+  assert.match(gameUi, /gameRoot\.addEventListener\('click'/);
 });
 
 test('Word Scramble places a dedicated shuffle action between hint and skip', () => { const hint = html.indexOf('id="scramble-hint-button"'); const shuffle = html.indexOf('id="scramble-shuffle-button"'); const skip = html.indexOf('id="scramble-skip"'); assert.ok(hint >= 0 && shuffle > hint && skip > shuffle); assert.match(gameUi, /function shuffleSelected\(\)/); assert.match(gameUi, /candidate===answer/); assert.match(gameUi, /score is unchanged/); });
