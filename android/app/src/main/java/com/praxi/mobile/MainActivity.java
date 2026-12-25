@@ -538,9 +538,6 @@ public class MainActivity extends BridgeActivity {
                 settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
                 CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
             }
-            if ("read.rhapsodyofrealities.org".equalsIgnoreCase(Uri.parse(url).getHost())) {
-                web.addJavascriptInterface(new RhapsodyStudyBridge(), "PraxiRhapsodyBridge");
-            }
             web.setWebViewClient(new WebViewClient() {
                 @Override public void onPageFinished(WebView view, String finishedUrl) {
                     super.onPageFinished(view, finishedUrl);
