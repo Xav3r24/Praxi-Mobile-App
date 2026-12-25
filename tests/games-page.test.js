@@ -120,6 +120,7 @@ test('Word Scramble uses circular icon controls and a compact next-word action',
 
 test('Word Scramble plays synthesized success and level-complete sound cues', () => {
   assert.match(gameUi, /function playGameSound\(kind\)/);
+  assert.match(gameUi, /settings\.soundEnabled===false/);
   assert.match(gameUi, /playGameSound\('correct'\)/);
   assert.match(gameUi, /playGameSound\('level'\)/);
   assert.match(gameUi, /playGameSound\('tap'\)/);
