@@ -155,3 +155,21 @@ test('Rhapsody rendering only acknowledges references when every visible target 
   assert.match(home, /if \(plain && title && reading && button\) populated \+= 1/);
   assert.match(home, /populated === groups\.length/);
 });
+
+
+test('Rhapsody extraction is wired to the official native reader and all three study cards', () => {
+  const html = fs.readFileSync(path.join(root, 'www', 'index.html'), 'utf8');
+  const bridge = fs.readFileSync(path.join(root, 'www', 'js', 'bridge.js'), 'utf8');
+  const native = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'MainActivity.java'), 'utf8');
+  for (const id of [
+    'rhapsody-further-title', 'rhapsody-further-reading', 'rhapsody-further-open',
+    'rhapsody-one-year-title', 'rhapsody-one-year-reading', 'rhapsody-one-year-open',
+    'rhapsody-two-year-title', 'rhapsody-two-year-reading', 'rhapsody-two-year-open'
+  ]) assert.ok(html.includes('id="' + id + '"'), 'missing Rhapsody target: ' + id);
+  assert.match(bridge, /const RHAPSODY_URL = 'https:\/\/read\.rhapsodyofrealities\.org\/'/);
+  assert.match(bridge, /PraxiNative\.openInAppBrowser/);
+  assert.match(native, /setJavaScriptEnabled\(true\)/);
+  assert.match(native, /setDomStorageEnabled\(true\)/);
+  assert.match(native, /endsWith\("\\.rhapsodyofrealities\\.org"\)/);
+  assert.match(native, /PraxiReceiveRhapsodyStudy/);
+});
