@@ -599,6 +599,7 @@ public class MainActivity extends BridgeActivity {
 
     /** Date of the last successful on-page Rhapsody extraction. */
     private volatile String rhapsodyStudyFetchedForDate = null;
+    private volatile String rhapsodyStudyDeliveryInProgressForDate = null;
 
     /** Read the visible devotional document; no separate API or clipboard is needed. */
     private void extractRhapsodyStudyData(final WebView page, final int attempt) {
@@ -615,9 +616,10 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) { }
             org.json.JSONObject payload = buildRhapsodyStudyPayload(pageText, today);
             if (payload != null) {
-                rhapsodyStudyFetchedForDate = today;
-                new WidgetBridge().onRhapsodyStudyData(payload.toString());
-                android.util.Log.i("PraxiRhapsody", "Extracted all three study-reference sections from the visible reading page.");
+                if (!today.equals(rhapsodyStudyDeliveryInProgressForDate)) {
+                    rhapsodyStudyDeliveryInProgressForDate = today;
+                    deliverRhapsodyStudyPayload(payload, today, 0);
+                }
                 return;
             }
             if (attempt < 30 && page == inAppBrowserView) {
@@ -627,6 +629,51 @@ public class MainActivity extends BridgeActivity {
                 android.util.Log.w("PraxiRhapsody", "Rhapsody study extraction incomplete after waiting for all three reference sections.");
             }
         });
+    }
+
+    /** Deliver only when Praxi's main WebView confirms that all references were rendered. */
+    private void deliverRhapsodyStudyPayload(final org.json.JSONObject payload,
+                                             final String date,
+                                             final int attempt) {
+        if (payload == null || date.equals(rhapsodyStudyFetchedForDate)) return;
+        WebView appWebView = null;
+        try {
+            appWebView = getBridge().getWebView();
+        } catch (Exception ignored) { }
+        if (appWebView == null) {
+            retryRhapsodyStudyDelivery(payload, date, attempt);
+            return;
+        }
+        final String javascript =
+                "(function(){if(typeof window.PraxiReceiveRhapsodyStudy!=='function')return false;"
+                + "return window.PraxiReceiveRhapsodyStudy("
+                + org.json.JSONObject.quote(payload.toString())
+                + ")===true;})()";
+        try {
+            appWebView.evaluateJavascript(javascript, result -> {
+                if ("true".equals(result)) {
+                    rhapsodyStudyFetchedForDate = date;
+                    rhapsodyStudyDeliveryInProgressForDate = null;
+                    android.util.Log.i("PraxiRhapsody", "Praxi confirmed that all three study-reference sections were received and rendered.");
+                } else {
+                    retryRhapsodyStudyDelivery(payload, date, attempt);
+                }
+            });
+        } catch (Exception error) {
+            retryRhapsodyStudyDelivery(payload, date, attempt);
+        }
+    }
+
+    private void retryRhapsodyStudyDelivery(final org.json.JSONObject payload,
+                                             final String date,
+                                             final int attempt) {
+        if (attempt < 60) {
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                    () -> deliverRhapsodyStudyPayload(payload, date, attempt + 1), 1000);
+        } else {
+            rhapsodyStudyDeliveryInProgressForDate = null;
+            android.util.Log.e("PraxiRhapsody", "Could not hand the extracted references to Praxi after 60 attempts.");
+        }
     }
 
     /** Extract the reference after a heading, including pages that put it on the same line. */
