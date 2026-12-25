@@ -190,6 +190,8 @@ test('Word Scramble background music is a local original loop with independent c
   assert.match(gameUi, /stopScrambleMusic\(\);/);
   assert.match(gameUi, /settings\.scrambleSoundEnabled===false/);
   assert.match(gameUi, /ctx\.resume\(\)\.catch/);
+  assert.match(gameUi, /ctx\.resume\(\)\.then\(beginPlayback\)/);
+  assert.match(gameUi, /scrambleMusic\.bus\.gain\.setTargetAtTime\(\.78/);
   assert.match(gameUi, /applyScrambleAudioSettings\(settings\)/);
   assert.equal(settings.musicEnabled, true);
   assert.equal(settings.scrambleSoundEnabled, true);
