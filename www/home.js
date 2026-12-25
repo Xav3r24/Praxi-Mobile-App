@@ -1841,7 +1841,7 @@ function rhapsodyLocalDate(offsetDays) {
 
 function rhapsodyStudyPlainText(value) {
   const parsed = new DOMParser().parseFromString(String(value || ''), 'text/html');
-  return String(parsed.body.textContent || '').replace(/\\s+/g, ' ').trim();
+  return String(parsed.body.textContent || '').replace(/\s+/g, ' ').trim();
 }
 
 async function renderRhapsodyStudyPlan(payload) {
@@ -1869,8 +1869,8 @@ async function renderRhapsodyStudyPlan(payload) {
     if (plain) populated += 1;
   });
 
-  if (populated > 0) {
-    console.info('[Rhapsody] Study references received from the devotional reader.');
+  if (populated === groups.length) {
+    console.info('[Rhapsody] All three study-reference sections received from the devotional reader.');
     return true;
   }
   return false;
@@ -1886,10 +1886,13 @@ window.PraxiReceiveRhapsodyStudy = function (payloadString) {
       : payloadString;
     window.__praxiRhapsodyStudyPayload = payload;
     if (!renderRhapsodyStudyPlan(payload)) {
-      console.warn('[Rhapsody] The devotional did not contain study references.');
+      console.warn('[Rhapsody] The devotional did not contain all three study-reference sections.');
+      return false;
     }
+    return true;
   } catch (error) {
     console.warn('[Rhapsody] Could not read study references from the devotional:', error);
+    return false;
   }
 };
 
