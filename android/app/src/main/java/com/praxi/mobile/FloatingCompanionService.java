@@ -84,12 +84,22 @@ public class FloatingCompanionService extends Service {
             stopSelf();
             return;
         }
+        if (!getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
+                .getBoolean("floatingCompanionEnabled", false)) {
+            stopSelf();
+            return;
+        }
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         readCompanionSettings();
         showDormantEyes();
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (!getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
+                .getBoolean("floatingCompanionEnabled", false)) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         readCompanionSettings();
         if (intent != null && "SHOW_SCHEDULED".equals(intent.getAction())) {
             android.content.SharedPreferences focusPrefs =
