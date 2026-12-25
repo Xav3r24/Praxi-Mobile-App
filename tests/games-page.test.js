@@ -137,6 +137,7 @@ test('Rhapsody study references normalize whitespace and require all three secti
   const parser = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'RhapsodyReferenceParser.java'), 'utf8');
   assert.match(home, /replace\(\/\\s\+\/g, ' '\)/);
   assert.match(home, /populated === groups\.length/);
+  assert.doesNotMatch(home, /async function renderRhapsodyStudyPlan/);
   assert.match(home, /return true;[\s\S]*catch \(error\)[\s\S]*return false;/);
   assert.match(parser, /\(\?:one\|1\)/);
   assert.match(parser, /\(\?:two\|2\)/);
