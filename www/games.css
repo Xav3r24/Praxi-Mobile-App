@@ -628,3 +628,12 @@ body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-
 #page-word-scramble .scramble-utility-actions{gap:clamp(24px,8vw,62px)}
 #page-word-scramble .word-scramble-shuffle .crossword-cell.is-active{animation:ws-tile-shuffle 340ms cubic-bezier(.2,.8,.2,1) both}
 @keyframes ws-tile-shuffle{0%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(-5px) rotate(-7deg) scale(1.06)}70%{transform:translateY(2px) rotate(5deg) scale(.98)}100%{transform:translateY(0) rotate(0) scale(1)}}
+
+
+/* Word Scramble utility controls: matching touch targets and crisp line icons. */
+#page-word-scramble .scramble-tool-button{width:60px;height:60px;min-width:60px;min-height:60px;padding:0;border:1px solid rgba(255,226,157,.78);border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f4d47e,#bd812e);color:#fff;box-shadow:0 4px 0 #75471c,0 8px 18px rgba(0,0,0,.26);font-size:0;line-height:1}
+#page-word-scramble .scramble-tool-button .scramble-tool-icon{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#page-word-scramble .scramble-tool-button:active:not(:disabled){transform:translateY(2px) scale(.97);box-shadow:0 2px 0 #75471c,0 4px 10px rgba(0,0,0,.22)}
+#page-word-scramble .scramble-next-button{width:60px;height:60px;min-width:60px;min-height:60px;padding:0;font-size:0}
+#page-word-scramble .scramble-next-button .scramble-tool-icon{width:25px;height:25px}
+@media(max-width:380px){#page-word-scramble .scramble-tool-button,#page-word-scramble .scramble-next-button{width:60px;height:60px;min-width:60px;min-height:60px}}
