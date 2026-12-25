@@ -220,7 +220,8 @@
       '<div class="praxi-devo-loading">Loading today’s Rhapsody…</div>';
     showReaderStatus('Loading today’s Rhapsody…');
 
-    const dates = [isoDate(0), isoDate(-1), isoDate(-2)];
+    // Never silently substitute yesterday's devotional when today's entry is unavailable.
+    const dates = [isoDate(0)];
 
     let payload = null;
     let usedDate = null;
@@ -244,6 +245,15 @@
     }
 
     if (readerStatusEl) readerStatusEl.classList.add('hidden');
+
+    // Keep the dashboard's Further Study and Bible-reading panels in sync.
+    try {
+      if (typeof window.PraxiReceiveRhapsodyStudy === 'function') {
+        window.PraxiReceiveRhapsodyStudy(payload);
+      }
+    } catch (studyError) {
+      console.warn('[Rhapsody] Could not update dashboard reading references:', studyError);
+    }
 
     if (!payload) {
       readerDevoEl.innerHTML =
@@ -371,17 +381,24 @@
   }
 
   function openDevotional() {
-    // Open the official Rhapsody reading site in Praxi's own reader.
-    // This keeps the full website experience (including its own controls)
-    // inside the app instead of rendering a partial API-based copy.
-    openReader(RHAPSODY_URL, 'Rhapsody of Realities', 'rhapsody');
+    // Render the date-addressed devotional API entry. The official site's
+    // "latest" page can lag behind the user's local date around midnight.
+    ensureReader();
+    readerKind = 'rhapsody';
+    currentReaderUrl = RHAPSODY_SITE;
+    if (readerTitleEl) readerTitleEl.textContent = 'Rhapsody of Realities';
+    setReaderMode('devo');
+    if (readerRoot) readerRoot.classList.add('open');
+    document.body.classList.add('reader-open');
+    setNativeReaderOpen(true);
+    loadDevotional(devoLang);
   }
 
   function openReader(url, title, kind) {
     if (!url) return;
-    // Android uses a native WebView for the actual site. Many sites reject
-    // iframe embedding, which caused the old reader to remain on Loading.
-    if ((kind === 'rhapsody' || kind === 'prayathon') &&
+    // Pray-A-Thon uses the native WebView. Rhapsody is rendered by its
+    // date-specific API in openDevotional().
+    if (kind === 'prayathon' &&
         window.PraxiNative &&
         typeof window.PraxiNative.openInAppBrowser === 'function') {
       currentReaderUrl = url;
