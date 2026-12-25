@@ -2610,6 +2610,107 @@ border: 1px solid var(--accent-soft);
 
 
 /* =========================================================
+   DAILY BIBLE STUDY
+   ========================================================= */
+
+.rhapsody-study-section {
+  margin-top: 30px;
+}
+
+.rhapsody-study-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rhapsody-study-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  min-width: 0;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+  box-shadow: 0 12px 30px var(--card-shadow);
+}
+
+.rhapsody-study-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--surface-soft);
+  font-size: 19px;
+}
+
+.rhapsody-study-copy {
+  min-width: 0;
+}
+
+.rhapsody-study-eyebrow {
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.rhapsody-study-copy h3 {
+  margin: 6px 0 9px;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.rhapsody-study-reading {
+  min-height: 42px;
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.rhapsody-study-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  color: var(--accent, var(--text-primary));
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rhapsody-study-open:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.rhapsody-study-footnote {
+  margin: 12px 2px 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+  .rhapsody-study-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rhapsody-study-card {
+    padding: 18px;
+  }
+}
+
+/* =========================================================
    RESPONSIVE
    ========================================================= */
 
