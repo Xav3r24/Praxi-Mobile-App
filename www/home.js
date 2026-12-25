@@ -1866,7 +1866,7 @@ async function renderRhapsodyStudyPlan(payload) {
       button.disabled = !plain;
       button.dataset.bibleQuery = plain;
     }
-    if (plain) populated += 1;
+    if (plain && title && reading && button) populated += 1;
   });
 
   if (populated === groups.length) {
