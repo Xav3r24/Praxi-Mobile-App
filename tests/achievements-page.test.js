@@ -150,6 +150,6 @@ test('Real badge artwork has no extra empty shield layer in the detail view', ()
 
 test('Unearned badge cards display a corner lock icon', () => {
   assert.match(achievements, /earned \? '' : '<span class="achievement-badge-lock"/);
-  assert.match(styles, /\.achievement-badge-lock\s*\{[\s\S]*?position:absolute/);
-  assert.match(styles, /\.achievement-badge-card \{ position:relative; \}/);
+  assert.match(styles, /\.achievement-badge-art \.achievement-badge-lock\s*\{[\s\S]*?position:absolute/);
+  assert.match(achievements, /achievement-badge-art[\s\S]{0,500}achievement-badge-lock[\s\S]{0,180}<strong>/);
 });
