@@ -143,7 +143,7 @@ test('Rhapsody study references normalize whitespace and require all three secti
   assert.match(parser, /\(\?:two\|2\)/);
   assert.match(parser, /public static StudyReferences parse/);
   assert.match(parser, /public boolean isComplete/);
-  assert.match(native, /further\.isEmpty\(\) \|\| oneYear\.isEmpty\(\) \|\| twoYear\.isEmpty\(\)/);
+  assert.match(native, /references\.isComplete\(\)/);
   assert.match(native, /PraxiReceiveRhapsodyStudy/);
   assert.match(native, /"true"\.equals\(result\)/);
   assert.match(native, /rhapsodyStudyFetchedForDate = date/);
