@@ -59,6 +59,12 @@ jobs:
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
+      - name: Run Android JVM unit tests
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon testDebugUnitTest
+
       - name: Prepare persistent Praxi signing key
         if: ${{ env.PRAXI_KEYSTORE_BASE64 != '' && env.PRAXI_KEYSTORE_PASSWORD != '' }}
         run: |
