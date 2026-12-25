@@ -537,7 +537,9 @@ public class MainActivity extends BridgeActivity {
                 settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
                 CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
             }
-            web.addJavascriptInterface(new RhapsodyStudyBridge(), "PraxiRhapsodyBridge");
+            if ("read.rhapsodyofrealities.org".equalsIgnoreCase(Uri.parse(url).getHost())) {
+                web.addJavascriptInterface(new RhapsodyStudyBridge(), "PraxiRhapsodyBridge");
+            }
             web.setWebViewClient(new WebViewClient() {
                 @Override public void onPageFinished(WebView view, String finishedUrl) {
                     super.onPageFinished(view, finishedUrl);
@@ -551,11 +553,30 @@ public class MainActivity extends BridgeActivity {
                     }
                 }
                 @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                    String scheme = request.getUrl().getScheme();
+                    Uri target = request.getUrl();
+                    String scheme = target.getScheme();
+                    if (request.isForMainFrame()) {
+                        if ("read.rhapsodyofrealities.org".equalsIgnoreCase(target.getHost())) {
+                            view.addJavascriptInterface(new RhapsodyStudyBridge(), "PraxiRhapsodyBridge");
+                        } else {
+                            view.removeJavascriptInterface("PraxiRhapsodyBridge");
+                        }
+                    }
                     return !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme));
                 }
                 @Override public boolean shouldOverrideUrlLoading(WebView view, String target) {
-                    return target == null || !(target.startsWith("https://") || target.startsWith("http://"));
+                    if (target == null) return true;
+                    try {
+                        Uri targetUri = Uri.parse(target);
+                        if ("read.rhapsodyofrealities.org".equalsIgnoreCase(targetUri.getHost())) {
+                            view.addJavascriptInterface(new RhapsodyStudyBridge(), "PraxiRhapsodyBridge");
+                        } else {
+                            view.removeJavascriptInterface("PraxiRhapsodyBridge");
+                        }
+                    } catch (Exception ignored) {
+                        view.removeJavascriptInterface("PraxiRhapsodyBridge");
+                    }
+                    return !(target.startsWith("https://") || target.startsWith("http://"));
                 }
             });
             web.setWebChromeClient(new WebChromeClient() {
