@@ -624,3 +624,7 @@ body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-
 #page-word-scramble #scramble-next:not([hidden]){animation:ws-hint-appear 260ms cubic-bezier(.16,1,.3,1) both}
 #page-word-scramble .scramble-next-wrap:has(#scramble-next[hidden]){display:none}
 @media(max-width:380px){#page-word-scramble .scramble-utility-actions{gap:64px}#page-word-scramble .scramble-tool-button{width:54px;height:54px;min-width:54px;min-height:54px}}
+
+#page-word-scramble .scramble-utility-actions{gap:clamp(24px,8vw,62px)}
+#page-word-scramble .word-scramble-shuffle .crossword-cell.is-active{animation:ws-tile-shuffle 340ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes ws-tile-shuffle{0%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(-5px) rotate(-7deg) scale(1.06)}70%{transform:translateY(2px) rotate(5deg) scale(.98)}100%{transform:translateY(0) rotate(0) scale(1)}}
