@@ -497,11 +497,6 @@ public class MainActivity extends BridgeActivity {
             inAppBrowserTitle.setGravity(Gravity.CENTER_VERTICAL);
             bar.addView(inAppBrowserTitle, new LinearLayout.LayoutParams(0, dp(48), 1f));
 
-            Button close = new Button(this);
-            close.setText("✕");
-            close.setTextSize(18);
-            close.setTextColor(Color.WHITE);
-            bar.addView(close, new LinearLayout.LayoutParams(dp(48), dp(48)));
             root.addView(bar, new LinearLayout.LayoutParams(-1, dp(60)));
 
             ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -556,11 +551,7 @@ public class MainActivity extends BridgeActivity {
                 inAppBrowserTitle = null;
                 inAppBrowserDialog = null;
             });
-            back.setOnClickListener(v -> {
-                if (web.canGoBack()) web.goBack();
-                else dialog.dismiss();
-            });
-            close.setOnClickListener(v -> dialog.dismiss());
+            back.setOnClickListener(v -> closeInAppBrowserAndReturn());
             readerOpen = true;
             dialog.show();
             if (dialog.getWindow() != null) dialog.getWindow().setLayout(-1, -1);
@@ -571,11 +562,28 @@ public class MainActivity extends BridgeActivity {
     }
 
 
+    /** Close the native devotional reader and hand control back to Praxi's
+     * existing Rhapsody reflection/completion flow. The reader's visible
+     * Back control and Android system Back intentionally share this path. */
+    private void closeInAppBrowserAndReturn() {
+        if (inAppBrowserDialog != null && inAppBrowserDialog.isShowing()) {
+            inAppBrowserDialog.dismiss();
+        }
+        try {
+            WebView appWebView = getBridge().getWebView();
+            if (appWebView != null) {
+                appWebView.evaluateJavascript(
+                        "window.PraxiReaderBack && window.PraxiReaderBack()", null);
+            }
+        } catch (Exception ignored) {
+            // The reader is already closed; do not block normal navigation.
+        }
+    }
+
     @Override
     public void onBackPressed() {
         if (inAppBrowserDialog != null && inAppBrowserDialog.isShowing()) {
-            if (inAppBrowserView != null && inAppBrowserView.canGoBack()) inAppBrowserView.goBack();
-            else inAppBrowserDialog.dismiss();
+            closeInAppBrowserAndReturn();
             return;
         }
         if (readerOpen) {
