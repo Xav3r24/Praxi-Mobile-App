@@ -524,6 +524,11 @@ public class MainActivity extends BridgeActivity {
 
             final WebView web = new WebView(this);
             inAppBrowserView = web;
+            if (Build.VERSION.SDK_INT >= 23) {
+                web.setOnScrollChangeListener((v, x, y, oldX, oldY) -> {
+                    if (y != oldY && web == inAppBrowserView) extractRhapsodyStudyData(web, 0);
+                });
+            }
             android.webkit.WebSettings settings = web.getSettings();
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true);
@@ -543,7 +548,7 @@ public class MainActivity extends BridgeActivity {
                     super.onPageFinished(view, finishedUrl);
                     try {
                         Uri page = Uri.parse(finishedUrl);
-                        if ("read.rhapsodyofrealities.org".equalsIgnoreCase(page.getHost())) {
+                        if (page.getHost() != null && ("rhapsodyofrealities.org".equalsIgnoreCase(page.getHost()) || page.getHost().toLowerCase(java.util.Locale.US).endsWith(".rhapsodyofrealities.org"))) {
                             extractRhapsodyStudyData(view, 0);
                         }
                     } catch (Exception ignored) {
@@ -601,43 +606,73 @@ public class MainActivity extends BridgeActivity {
         final String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
                 .format(java.util.Calendar.getInstance().getTime());
         if (today.equals(rhapsodyStudyFetchedForDate)) return;
-        page.evaluateJavascript("(function(){return JSON.stringify(document.body ? document.body.innerText : '');})()", result -> {
+        final String script = "(function(){var parts=[];function add(doc){try{if(doc&&doc.body){var value=doc.body.innerText||doc.body.textContent||'';if(value)parts.push(value);}}catch(e){}}add(document);Array.prototype.forEach.call(document.querySelectorAll('iframe'),function(frame){try{add(frame.contentDocument);}catch(e){}});return JSON.stringify(parts.join('\\n'));})()";
+        page.evaluateJavascript(script, result -> {
             String pageText = "";
             try {
-                Object decoded = new org.json.JSONTokener(result == null ? "\"\"" : result).nextValue();
+                Object decoded = new org.json.JSONTokener(result == null ? "\\\"\\\"" : result).nextValue();
                 if (decoded instanceof String) pageText = (String) decoded;
             } catch (Exception ignored) { }
             org.json.JSONObject payload = buildRhapsodyStudyPayload(pageText, today);
             if (payload != null) {
                 rhapsodyStudyFetchedForDate = today;
                 new WidgetBridge().onRhapsodyStudyData(payload.toString());
-                android.util.Log.i("PraxiRhapsody", "Extracted study references from the visible reading page.");
+                android.util.Log.i("PraxiRhapsody", "Extracted all three study-reference sections from the visible reading page.");
                 return;
             }
-            if (attempt < 10 && page == inAppBrowserView) {
+            if (attempt < 30 && page == inAppBrowserView) {
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-                        () -> extractRhapsodyStudyData(page, attempt + 1), 700);
+                        () -> extractRhapsodyStudyData(page, attempt + 1), 1000);
             } else {
-                android.util.Log.w("PraxiRhapsody", "The visible Rhapsody page did not expose the reading references.");
+                android.util.Log.w("PraxiRhapsody", "Rhapsody study extraction incomplete after waiting for all three reference sections.");
             }
         });
     }
 
-    /** Find the first non-empty line immediately following a section heading. */
+    /** Extract the reference after a heading, including pages that put it on the same line. */
     private String findRhapsodyReference(String pageText, String heading) {
         if (pageText == null || pageText.trim().isEmpty()) return "";
-        String[] lines = pageText.replace("\r", "").split("\n");
+        String[] lines = pageText.replace("\\r", "").split("\\n");
         String target = heading.toLowerCase(java.util.Locale.US);
         for (int i = 0; i < lines.length; i++) {
-            String normalized = lines[i].trim().toLowerCase(java.util.Locale.US)
+            String raw = lines[i].trim();
+            String normalized = raw.toLowerCase(java.util.Locale.US)
                     .replaceAll("[^a-z0-9 ]", " ").replaceAll("\\s+", " ").trim();
-            if (!normalized.equals(target)) continue;
+            boolean match;
+            String prefixPattern;
+            if (target.startsWith("one year")) {
+                match = normalized.equals("one year bible reading plan")
+                        || normalized.equals("one year bible reading")
+                        || normalized.equals("1 year bible reading plan")
+                        || normalized.equals("1 year bible reading")
+                        || normalized.startsWith("one year bible reading ")
+                        || normalized.startsWith("1 year bible reading ");
+                prefixPattern = "(?i)^\\s*(?:one|1)[\\s-]+year\\s+bible\\s+reading(?:\\s+plan)?\\s*[:：-]?\\s*";
+            } else if (target.startsWith("two year")) {
+                match = normalized.equals("two year bible reading plan")
+                        || normalized.equals("two year bible reading")
+                        || normalized.equals("2 year bible reading plan")
+                        || normalized.equals("2 year bible reading")
+                        || normalized.startsWith("two year bible reading ")
+                        || normalized.startsWith("2 year bible reading ");
+                prefixPattern = "(?i)^\\s*(?:two|2)[\\s-]+year\\s+bible\\s+reading(?:\\s+plan)?\\s*[:：-]?\\s*";
+            } else {
+                match = normalized.equals("further study") || normalized.startsWith("further study ");
+                prefixPattern = "(?i)^\\s*further\\s+study\\s*[:：-]?\\s*";
+            }
+            if (!match) continue;
+            String inline = raw.replaceFirst(prefixPattern, "").trim();
+            if (!inline.isEmpty()) return inline.length() > 240 ? inline.substring(0, 240).trim() : inline;
             for (int j = i + 1; j < lines.length; j++) {
                 String candidate = lines[j].trim().replaceAll("\\s+", " ");
                 if (candidate.isEmpty()) continue;
-                String lower = candidate.toLowerCase(java.util.Locale.US);
-                if (lower.contains("further study") || lower.contains("one year bible reading")
-                        || lower.contains("two year bible reading")) break;
+                String lower = candidate.toLowerCase(java.util.Locale.US)
+                        .replaceAll("[^a-z0-9 ]", " ").replaceAll("\\s+", " ").trim();
+                if (lower.startsWith("further study")
+                        || lower.startsWith("one year bible reading")
+                        || lower.startsWith("1 year bible reading")
+                        || lower.startsWith("two year bible reading")
+                        || lower.startsWith("2 year bible reading")) break;
                 return candidate.length() > 240 ? candidate.substring(0, 240).trim() : candidate;
             }
         }
@@ -647,10 +682,8 @@ public class MainActivity extends BridgeActivity {
     private org.json.JSONObject buildRhapsodyStudyPayload(String pageText, String date) {
         String further = findRhapsodyReference(pageText, "further study");
         String oneYear = findRhapsodyReference(pageText, "one year bible reading plan");
-        if (oneYear.isEmpty()) oneYear = findRhapsodyReference(pageText, "one year bible reading");
         String twoYear = findRhapsodyReference(pageText, "two year bible reading plan");
-        if (twoYear.isEmpty()) twoYear = findRhapsodyReference(pageText, "two year bible reading");
-        if (further.isEmpty() && oneYear.isEmpty() && twoYear.isEmpty()) return null;
+        if (further.isEmpty() || oneYear.isEmpty() || twoYear.isEmpty()) return null;
         try {
             org.json.JSONObject payload = new org.json.JSONObject();
             payload.put("upload_date", date);
@@ -664,6 +697,7 @@ public class MainActivity extends BridgeActivity {
             return payload;
         } catch (Exception ignored) { return null; }
     }
+
     /** Close the native devotional reader and hand control back to Praxi's
      * existing Rhapsody reflection/completion flow. The reader's visible
      * Back control and Android system Back intentionally share this path. */
