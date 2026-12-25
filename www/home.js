@@ -1876,8 +1876,8 @@ async function renderRhapsodyStudyPlan(payload) {
   return false;
 }
 
-// The native Rhapsody WebView fetches the official structured devotional data
-// from the same origin, then hands only the three reading sections to Praxi.
+// The native Rhapsody WebView reads the visible page text, extracts the three
+// scripture references, and hands those references to Praxi.
 window.PraxiReceiveRhapsodyStudy = function (payloadString) {
   window.__praxiRhapsodyStudyPayload = null;
   try {
