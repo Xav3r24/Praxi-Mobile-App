@@ -1844,7 +1844,7 @@ function rhapsodyStudyPlainText(value) {
   return String(parsed.body.textContent || '').replace(/\s+/g, ' ').trim();
 }
 
-async function renderRhapsodyStudyPlan(payload) {
+function renderRhapsodyStudyPlan(payload) {
   if (!payload || typeof payload !== 'object') return false;
 
   const groups = [
