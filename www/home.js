@@ -1896,7 +1896,12 @@ function loadRhapsodyStudyPlan() {
   const waitingMessage = 'Open today’s Rhapsody reading to load its Bible references.';
   groups.forEach((key) => {
     const target = document.getElementById('rhapsody-' + key + '-reading');
-    if (target && !target.textContent.trim()) target.textContent = waitingMessage;
+    const button = document.getElementById('rhapsody-' + key + '-open');
+    if (target) target.textContent = waitingMessage;
+    if (button) {
+      button.disabled = true;
+      button.dataset.bibleQuery = '';
+    }
   });
 }
 
