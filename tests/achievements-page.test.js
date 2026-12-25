@@ -9,6 +9,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'www', 'index.html'), 'utf8');
 const achievements = fs.readFileSync(path.join(root, 'www', 'achievements.js'), 'utf8');
 const styles = fs.readFileSync(path.join(root, 'www', 'achievements.css'), 'utf8');
+const floatingService = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'FloatingCompanionService.java'), 'utf8');
 
 function readCollections() {
   const match = achievements.match(/const collections = (\[[\s\S]*?\n  \]);/);
@@ -152,4 +153,15 @@ test('Unearned badge cards display a corner lock icon', () => {
   assert.match(achievements, /earned \? '' : '<span class="achievement-badge-lock"/);
   assert.match(styles, /\.achievement-badge-art \.achievement-badge-lock\s*\{[\s\S]*?position:absolute/);
   assert.match(achievements, /achievement-badge-art[\s\S]{0,500}achievement-badge-lock[\s\S]{0,180}<strong>/);
+});
+
+
+test('Dormant Eye reveals an explicit disable control on long press', () => {
+  assert.match(floatingService, /postDelayed\(revealDismissControl, 550L\)/);
+  assert.match(floatingService, /close\.setText\("×"\)/);
+  assert.match(floatingService, /close\.setOnClickListener/);
+  assert.match(floatingService, /putBoolean\("floatingCompanionEnabled", false\)/);
+  assert.match(floatingService, /stopSelf\(\)/);
+  assert.match(floatingService, /if \(!longPressTriggered\)\s*\{\s*showManualCompanion\(\)/);
+  assert.match(floatingService, /return START_NOT_STICKY/);
 });
