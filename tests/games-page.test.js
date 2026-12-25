@@ -104,3 +104,18 @@ test('Skipping a puzzle reveals its answer without awarding points', () => {
   assert.equal(result.answer, 'GRACE');
   assert.equal(round.score, 0);
 });
+
+
+test('Word Scramble uses circular icon controls and a compact next-word action', () => {
+  assert.match(html, /id="scramble-hint-button" class="scramble-tool-button"/);
+  assert.match(html, /id="scramble-skip" class="scramble-tool-button"/);
+  assert.match(html, /id="scramble-next" class="scramble-tool-button scramble-next-button"/);
+  assert.match(html, /id="scramble-next-label"/);
+  assert.match(styles, /scramble-next-wrap/);
+});
+
+test('Word Scramble plays synthesized success and level-complete sound cues', () => {
+  assert.match(gameUi, /function playGameSound\(kind\)/);
+  assert.match(gameUi, /playGameSound\('correct'\)/);
+  assert.match(gameUi, /playGameSound\('level'\)/);
+});
