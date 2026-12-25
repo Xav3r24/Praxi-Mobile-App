@@ -544,7 +544,7 @@ public class MainActivity extends BridgeActivity {
                     try {
                         Uri page = Uri.parse(finishedUrl);
                         if ("read.rhapsodyofrealities.org".equalsIgnoreCase(page.getHost())) {
-                            requestRhapsodyStudyData();
+                            extractRhapsodyStudyData(view, 0);
                         }
                     } catch (Exception ignored) {
                         // Ignore non-Rhapsody or malformed navigation targets.
@@ -592,96 +592,78 @@ public class MainActivity extends BridgeActivity {
     }
 
 
-    /** Prevent duplicate native requests while a devotional lookup is running. */
-    private volatile boolean rhapsodyStudyFetchInProgress = false;
+    /** Date of the last successful on-page Rhapsody extraction. */
     private volatile String rhapsodyStudyFetchedForDate = null;
 
-    /**
-     * Retrieve Rhapsody's existing structured devotional record directly from
-     * its public API. This avoids depending on JavaScript injection into the
-     * separate website WebView and avoids app-WebView CORS restrictions.
-     */
-    private void requestRhapsodyStudyData() {
-        final java.util.Calendar todayCalendar = java.util.Calendar.getInstance();
+    /** Read the visible devotional document; no separate API or clipboard is needed. */
+    private void extractRhapsodyStudyData(final WebView page, final int attempt) {
+        if (page == null || page != inAppBrowserView) return;
         final String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-                .format(todayCalendar.getTime());
-
-        synchronized (this) {
-            if (rhapsodyStudyFetchInProgress || today.equals(rhapsodyStudyFetchedForDate)) {
+                .format(java.util.Calendar.getInstance().getTime());
+        if (today.equals(rhapsodyStudyFetchedForDate)) return;
+        page.evaluateJavascript("(function(){return JSON.stringify(document.body ? document.body.innerText : '');})()", result -> {
+            String pageText = "";
+            try {
+                Object decoded = new org.json.JSONTokener(result == null ? "\"\"" : result).nextValue();
+                if (decoded instanceof String) pageText = (String) decoded;
+            } catch (Exception ignored) { }
+            org.json.JSONObject payload = buildRhapsodyStudyPayload(pageText, today);
+            if (payload != null) {
+                rhapsodyStudyFetchedForDate = today;
+                new WidgetBridge().onRhapsodyStudyData(payload.toString());
+                android.util.Log.i("PraxiRhapsody", "Extracted study references from the visible reading page.");
                 return;
             }
-            rhapsodyStudyFetchInProgress = true;
-        }
-
-        new Thread(() -> {
-            boolean delivered = false;
-            try {
-                for (int offset = 0; offset >= -2; offset--) {
-                    java.util.Calendar dateCalendar = (java.util.Calendar) todayCalendar.clone();
-                    dateCalendar.add(java.util.Calendar.DAY_OF_MONTH, offset);
-                    String date = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-                            .format(dateCalendar.getTime());
-                    java.net.HttpURLConnection connection = null;
-                    try {
-                        java.net.URL endpoint = new java.net.URL(
-                                "https://read.rhapsodyofrealities.org/api/ror-translations/"
-                                        + date + "/english");
-                        connection = (java.net.HttpURLConnection) endpoint.openConnection();
-                        connection.setRequestMethod("GET");
-                        connection.setConnectTimeout(12000);
-                        connection.setReadTimeout(12000);
-                        connection.setUseCaches(false);
-                        connection.setRequestProperty("Accept", "application/json");
-
-                        if (connection.getResponseCode() < 200 || connection.getResponseCode() >= 300) {
-                            continue;
-                        }
-
-                        StringBuilder body = new StringBuilder();
-                        try (java.io.BufferedReader reader = new java.io.BufferedReader(
-                                new java.io.InputStreamReader(connection.getInputStream(), "UTF-8"))) {
-                            String line;
-                            while ((line = reader.readLine()) != null) body.append(line);
-                        }
-
-                        org.json.JSONObject response = new org.json.JSONObject(body.toString());
-                        org.json.JSONArray devotionals = response.optJSONArray("devotionals");
-                        org.json.JSONObject devotional = devotionals != null && devotionals.length() > 0
-                                ? devotionals.optJSONObject(0) : null;
-                        if (devotional == null || devotional.optString("title", "").trim().isEmpty()) {
-                            continue;
-                        }
-
-                        org.json.JSONObject study = new org.json.JSONObject();
-                        study.put("upload_date", devotional.optString("upload_date", date));
-                        study.put("title", devotional.optString("title", ""));
-                        study.put("further_study_title", devotional.optString("further_study_title", ""));
-                        study.put("further_study", devotional.opt("further_study"));
-                        study.put("one_yearbb_title", devotional.optString("one_yearbb_title", ""));
-                        study.put("one_yearbb", devotional.opt("one_yearbb"));
-                        study.put("two_yearbb_title", devotional.optString("two_yearbb_title", ""));
-                        study.put("two_yearbb", devotional.opt("two_yearbb"));
-
-                        rhapsodyStudyFetchedForDate = today;
-                        new WidgetBridge().onRhapsodyStudyData(study.toString());
-                        delivered = true;
-                        android.util.Log.i("PraxiRhapsody", "Study references received for " + date);
-                        break;
-                    } finally {
-                        if (connection != null) connection.disconnect();
-                    }
-                }
-            } catch (Exception error) {
-                android.util.Log.w("PraxiRhapsody", "Study reference lookup failed", error);
-            } finally {
-                rhapsodyStudyFetchInProgress = false;
-                if (!delivered) {
-                    android.util.Log.w("PraxiRhapsody", "No structured study references were returned.");
-                }
+            if (attempt < 10 && page == inAppBrowserView) {
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                        () -> extractRhapsodyStudyData(page, attempt + 1), 700);
+            } else {
+                android.util.Log.w("PraxiRhapsody", "The visible Rhapsody page did not expose the reading references.");
             }
-        }, "Praxi-Rhapsody-Study").start();
+        });
     }
 
+    /** Find the first non-empty line immediately following a section heading. */
+    private String findRhapsodyReference(String pageText, String heading) {
+        if (pageText == null || pageText.trim().isEmpty()) return "";
+        String[] lines = pageText.replace("\r", "").split("\n");
+        String target = heading.toLowerCase(java.util.Locale.US);
+        for (int i = 0; i < lines.length; i++) {
+            String normalized = lines[i].trim().toLowerCase(java.util.Locale.US)
+                    .replaceAll("[^a-z0-9 ]", " ").replaceAll("\\s+", " ").trim();
+            if (!normalized.equals(target)) continue;
+            for (int j = i + 1; j < lines.length; j++) {
+                String candidate = lines[j].trim().replaceAll("\\s+", " ");
+                if (candidate.isEmpty()) continue;
+                String lower = candidate.toLowerCase(java.util.Locale.US);
+                if (lower.contains("further study") || lower.contains("one year bible reading")
+                        || lower.contains("two year bible reading")) break;
+                return candidate.length() > 240 ? candidate.substring(0, 240).trim() : candidate;
+            }
+        }
+        return "";
+    }
+
+    private org.json.JSONObject buildRhapsodyStudyPayload(String pageText, String date) {
+        String further = findRhapsodyReference(pageText, "further study");
+        String oneYear = findRhapsodyReference(pageText, "one year bible reading plan");
+        if (oneYear.isEmpty()) oneYear = findRhapsodyReference(pageText, "one year bible reading");
+        String twoYear = findRhapsodyReference(pageText, "two year bible reading plan");
+        if (twoYear.isEmpty()) twoYear = findRhapsodyReference(pageText, "two year bible reading");
+        if (further.isEmpty() && oneYear.isEmpty() && twoYear.isEmpty()) return null;
+        try {
+            org.json.JSONObject payload = new org.json.JSONObject();
+            payload.put("upload_date", date);
+            payload.put("title", "Today's Rhapsody");
+            payload.put("further_study_title", "Further Study");
+            payload.put("further_study", further);
+            payload.put("one_yearbb_title", "One-Year Bible Reading Plan");
+            payload.put("one_yearbb", oneYear);
+            payload.put("two_yearbb_title", "Two-Year Bible Reading Plan");
+            payload.put("two_yearbb", twoYear);
+            return payload;
+        } catch (Exception ignored) { return null; }
+    }
     /** Close the native devotional reader and hand control back to Praxi's
      * existing Rhapsody reflection/completion flow. The reader's visible
      * Back control and Android system Back intentionally share this path. */
