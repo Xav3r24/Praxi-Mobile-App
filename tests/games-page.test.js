@@ -144,3 +144,9 @@ test('Rhapsody study references normalize whitespace and require all three secti
   assert.match(native, /rhapsodyStudyFetchedForDate = date/);
   assert.match(native, /attempt < 60/);
 });
+
+test('Rhapsody rendering only acknowledges references when every visible target exists', () => {
+  const home = fs.readFileSync(path.join(root, 'www', 'home.js'), 'utf8');
+  assert.match(home, /if \(plain && title && reading && button\) populated \+= 1/);
+  assert.match(home, /populated === groups\.length/);
+});
