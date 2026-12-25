@@ -1891,6 +1891,30 @@ window.PraxiReceiveRhapsodyStudy = function (payloadString) {
   }
 };
 
+// Send each Rhapsody reading reference to YouVersion. Bible.com links are
+// recognized by the YouVersion app on supported devices and fall back to web.
+document.addEventListener('click', function (event) {
+  const button = event.target && event.target.closest
+    ? event.target.closest('.rhapsody-study-open')
+    : null;
+  if (!button || button.disabled) return;
+
+  const query = (button.dataset.bibleQuery || '').trim();
+  if (!query) return;
+
+  const url = 'https://www.bible.com/search/bible?q=' + encodeURIComponent(query);
+  try {
+    if (window.PraxiNative && typeof window.PraxiNative.openExternal === 'function') {
+      window.PraxiNative.openExternal(url);
+    } else {
+      window.open(url, '_blank');
+    }
+  } catch (error) {
+    console.warn('[Rhapsody] Could not open the passage in YouVersion:', error);
+    window.open(url, '_blank');
+  }
+});
+
 function loadRhapsodyStudyPlan() {
   const groups = ['further', 'one-year', 'two-year'];
   const waitingMessage = 'Open today’s Rhapsody reading to load its Bible references.';
