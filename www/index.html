@@ -2003,47 +2003,62 @@
 
 
     <!-- DAILY BIBLE STUDY -->
-    <section class="section rhapsody-study-section">
+    <section class="section rhapsody-study-section" aria-labelledby="rhapsody-study-heading">
       <div class="section-heading">
         <div>
           <div class="section-kicker">DAILY BIBLE STUDY</div>
-          <h2>Continue your study in the Word.</h2>
-          <p>Today's Further Study and Bible reading plans from Rhapsody.</p>
+          <h2 id="rhapsody-study-heading">Continue your study in the Word.</h2>
+          <p>Explore today's Further Study and Bible reading plans.</p>
         </div>
       </div>
 
-      <div class="rhapsody-study-grid">
-        <article class="rhapsody-study-card">
-          <div class="rhapsody-study-icon" aria-hidden="true">🔎</div>
-          <div class="rhapsody-study-copy">
-            <span class="rhapsody-study-eyebrow">GO DEEPER</span>
-            <h3 id="rhapsody-further-title">Further Study</h3>
+      <div class="rhapsody-study-accordion">
+        <details class="rhapsody-study-item">
+          <summary class="rhapsody-study-summary">
+            <span class="rhapsody-study-icon" aria-hidden="true">🔎</span>
+            <span class="rhapsody-study-summary-copy">
+              <span class="rhapsody-study-eyebrow">GO DEEPER</span>
+              <span class="rhapsody-study-title" id="rhapsody-further-title">Further Study</span>
+            </span>
+            <span class="rhapsody-study-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="rhapsody-study-content">
             <p id="rhapsody-further-reading" class="rhapsody-study-reading">Loading today's references…</p>
             <button type="button" class="rhapsody-study-open" id="rhapsody-further-open" disabled>Open in Bible <span aria-hidden="true">↗</span></button>
           </div>
-        </article>
+        </details>
 
-        <article class="rhapsody-study-card">
-          <div class="rhapsody-study-icon" aria-hidden="true">📖</div>
-          <div class="rhapsody-study-copy">
-            <span class="rhapsody-study-eyebrow">DAILY PLAN</span>
-            <h3 id="rhapsody-one-year-title">One-Year Bible</h3>
+        <details class="rhapsody-study-item">
+          <summary class="rhapsody-study-summary">
+            <span class="rhapsody-study-icon" aria-hidden="true">📖</span>
+            <span class="rhapsody-study-summary-copy">
+              <span class="rhapsody-study-eyebrow">DAILY PLAN</span>
+              <span class="rhapsody-study-title" id="rhapsody-one-year-title">One-Year Bible Reading</span>
+            </span>
+            <span class="rhapsody-study-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="rhapsody-study-content">
             <p id="rhapsody-one-year-reading" class="rhapsody-study-reading">Loading today's readings…</p>
             <button type="button" class="rhapsody-study-open" id="rhapsody-one-year-open" disabled>Open in Bible <span aria-hidden="true">↗</span></button>
           </div>
-        </article>
+        </details>
 
-        <article class="rhapsody-study-card">
-          <div class="rhapsody-study-icon" aria-hidden="true">🗓️</div>
-          <div class="rhapsody-study-copy">
-            <span class="rhapsody-study-eyebrow">DAILY PLAN</span>
-            <h3 id="rhapsody-two-year-title">Two-Year Bible</h3>
+        <details class="rhapsody-study-item">
+          <summary class="rhapsody-study-summary">
+            <span class="rhapsody-study-icon" aria-hidden="true">🗓️</span>
+            <span class="rhapsody-study-summary-copy">
+              <span class="rhapsody-study-eyebrow">DAILY PLAN</span>
+              <span class="rhapsody-study-title" id="rhapsody-two-year-title">Two-Year Bible Reading</span>
+            </span>
+            <span class="rhapsody-study-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="rhapsody-study-content">
             <p id="rhapsody-two-year-reading" class="rhapsody-study-reading">Loading today's readings…</p>
             <button type="button" class="rhapsody-study-open" id="rhapsody-two-year-open" disabled>Open in Bible <span aria-hidden="true">↗</span></button>
           </div>
-        </article>
+        </details>
       </div>
-      <p class="rhapsody-study-footnote">Passages open through YouVersion's Bible link. You can choose an available Bible translation there.</p>
+      <p class="rhapsody-study-footnote">Passages open through YouVersion's Bible link. Choose an available Bible translation there.</p>
     </section>
 
     <!-- READING HISTORY -->
