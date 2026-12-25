@@ -637,3 +637,9 @@ body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-
 #page-word-scramble .scramble-next-button{width:60px;height:60px;min-width:60px;min-height:60px;padding:0;font-size:0}
 #page-word-scramble .scramble-next-button .scramble-tool-icon{width:25px;height:25px}
 @media(max-width:380px){#page-word-scramble .scramble-tool-button,#page-word-scramble .scramble-next-button{width:60px;height:60px;min-width:60px;min-height:60px}}
+
+
+/* Word Scramble layout refinement: keep Next centered and reclaim the removed instruction panel space. */
+#page-word-scramble .scramble-next-wrap{width:100%;align-self:center;justify-content:center;align-items:center;text-align:center;margin:10px auto 2px;gap:5px}
+#page-word-scramble .scramble-next-wrap #scramble-next{margin:0;align-self:center}
+#page-word-scramble .scramble-utility-actions{margin-top:10px}
