@@ -1,0 +1,73 @@
+name: Praxi dependency security audit
+
+on:
+  push:
+    branches:
+      - feature/praxi-notification-intelligence
+    paths:
+      - package.json
+      - package-lock.json
+      - .github/workflows/dependency-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: praxi-dependency-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Inspect npm security advisories
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Audit all dependencies
+        run: npm audit --json > /tmp/npm-audit-full.json || true
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --json > /tmp/npm-audit-production.json || true
+
+      - name: Summarize affected packages and fixes
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          for (const [label, file] of [
+            ['ALL DEPENDENCIES', '/tmp/npm-audit-full.json'],
+            ['PRODUCTION DEPENDENCIES ONLY', '/tmp/npm-audit-production.json']
+          ]) {
+            const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            const meta = report.metadata?.vulnerabilities || {};
+            console.log('\\n=== ' + label + ' ===');
+            console.log(JSON.stringify({
+              totals: meta,
+              packages: Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({
+                package: name,
+                severity: item.severity,
+                direct: item.isDirect,
+                affectedRange: item.range,
+                installedPaths: item.nodes,
+                fixAvailable: item.fixAvailable,
+                advisories: (item.via || []).filter(v => typeof v === 'object').map(v => ({
+                  title: v.title,
+                  url: v.url,
+                  severity: v.severity,
+                  vulnerableRange: v.range,
+                  patchedVersions: v.range ? undefined : v.patched_versions
+                }))
+              }))
+            }, null, 2));
+          }
+          NODE
