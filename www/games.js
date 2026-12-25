@@ -66,9 +66,9 @@ function scheduleScrambleMusic(){
  var stepLength=60/76/2,horizon=ctx.currentTime+.24;
  while(scrambleMusic.nextTime<horizon){
   var index=scrambleMusic.step%32,bar=Math.floor(index/8),beat=index%8;
-  playPianoNote(ctx,midiFrequency(scrambleMusic.melody[index]),scrambleMusic.nextTime,.34,.048);
-  if(beat===0)playPianoNote(ctx,midiFrequency(scrambleMusic.bass[bar]),scrambleMusic.nextTime,.72,.025);
-  if(beat===4)playPianoNote(ctx,midiFrequency(scrambleMusic.bass[bar]+7),scrambleMusic.nextTime,.48,.016);
+  playPianoNote(ctx,midiFrequency(scrambleMusic.melody[index]),scrambleMusic.nextTime,.34,.082);
+  if(beat===0)playPianoNote(ctx,midiFrequency(scrambleMusic.bass[bar]),scrambleMusic.nextTime,.72,.036);
+  if(beat===4)playPianoNote(ctx,midiFrequency(scrambleMusic.bass[bar]+7),scrambleMusic.nextTime,.48,.024);
   scrambleMusic.nextTime+=stepLength;scrambleMusic.step++;
  }
 }
@@ -77,19 +77,25 @@ function isWordScrambleActive(){
 }
 function startScrambleMusic(){
  var settings=window.PraxiStore&&typeof window.PraxiStore.getSettings==='function'?window.PraxiStore.getSettings():null;
- if(settings&&settings.musicEnabled===false)scrambleMusic.enabled=false;
- else scrambleMusic.enabled=true;
- if(!scrambleMusic.enabled||!isWordScrambleActive())return;
+ scrambleMusic.enabled=!(settings&&settings.musicEnabled===false);
+ if(!scrambleMusic.enabled||!isWordScrambleActive()||document.hidden)return;
  var ctx=getGameAudioContext();if(!ctx)return;
  if(!scrambleMusic.bus){scrambleMusic.bus=ctx.createGain();scrambleMusic.bus.gain.value=0;scrambleMusic.bus.connect(ctx.destination);}
- if(ctx.state==='suspended')ctx.resume().catch(function(){});
- var now=ctx.currentTime;
- scrambleMusic.bus.gain.cancelScheduledValues(now);
- scrambleMusic.bus.gain.setTargetAtTime(.62,now,.22);
- if(scrambleMusic.timer)return;
- scrambleMusic.nextTime=now+.12;scrambleMusic.step=0;
- scrambleMusic.timer=window.setInterval(scheduleScrambleMusic,90);
- scheduleScrambleMusic();
+ function beginPlayback(){
+  if(!scrambleMusic.enabled||!isWordScrambleActive()||document.hidden)return;
+  var now=ctx.currentTime;
+  scrambleMusic.bus.gain.cancelScheduledValues(now);
+  scrambleMusic.bus.gain.setTargetAtTime(.78,now,.2);
+  if(scrambleMusic.timer)return;
+  scrambleMusic.nextTime=now+.12;scrambleMusic.step=0;
+  scrambleMusic.timer=window.setInterval(scheduleScrambleMusic,90);
+  scheduleScrambleMusic();
+ }
+ if(ctx.state==='suspended'){
+  ctx.resume().then(beginPlayback).catch(function(){scrambleMusic.timer=null;});
+  return;
+ }
+ beginPlayback();
 }
 function stopScrambleMusic(){
  if(scrambleMusic.timer){window.clearInterval(scrambleMusic.timer);scrambleMusic.timer=null;}
