@@ -5709,6 +5709,23 @@ async function loadPraxiSettings() {
     const settings =
       await window.praxiAPI.getSettings();
 
+    // The floating companion can be disabled directly from its Dormant Eye
+    // overlay while Praxi is closed. Android's saved state is authoritative
+    // so the old web preference cannot silently turn it back on next launch.
+    try {
+      if (window.PraxiNative &&
+          typeof window.PraxiNative.isFloatingCompanionEnabled === 'function' &&
+          !window.PraxiNative.isFloatingCompanionEnabled() &&
+          settings.floatingCompanionEnabled) {
+        settings.floatingCompanionEnabled = false;
+        if (window.PraxiStore && typeof window.PraxiStore.saveSettings === 'function') {
+          window.PraxiStore.saveSettings({ floatingCompanionEnabled: false });
+        }
+      }
+    } catch (nativeCompanionStateError) {
+      console.warn('Could not synchronize floating companion state:', nativeCompanionStateError);
+    }
+
     fillPraxiSettings(
       settings
     );
