@@ -353,6 +353,13 @@
       puzzlesCompleted: 0,
       roundsCompleted: 0,
       levelsCompleted: { easy: 0, medium: 0, hard: 0 }
+    },
+    memoryMatch: {
+      boardsCompleted: 0,
+      totalMoves: 0,
+      levelsCompleted: { easy: 0, medium: 0, hard: 0 },
+      bestMoves: { easy: 0, medium: 0, hard: 0 },
+      lastPlayedAt: 0
     }
   };
 
@@ -378,6 +385,27 @@
     };
   }
 
+  function normalizeMemoryMatchProgress(value) {
+    const source = value && typeof value === 'object' ? value : {};
+    const levels = source.levelsCompleted && typeof source.levelsCompleted === 'object' ? source.levelsCompleted : {};
+    const bestMoves = source.bestMoves && typeof source.bestMoves === 'object' ? source.bestMoves : {};
+    return {
+      boardsCompleted: num(source.boardsCompleted, 0),
+      totalMoves: num(source.totalMoves, 0),
+      levelsCompleted: {
+        easy: num(levels.easy, 0),
+        medium: num(levels.medium, 0),
+        hard: num(levels.hard, 0)
+      },
+      bestMoves: {
+        easy: num(bestMoves.easy, 0),
+        medium: num(bestMoves.medium, 0),
+        hard: num(bestMoves.hard, 0)
+      },
+      lastPlayedAt: num(source.lastPlayedAt, 0)
+    };
+  }
+
   function getArcadeStats() {
     const raw = readJSON(KEYS.arcade, null);
     const source = raw && typeof raw === 'object' ? raw : {};
@@ -392,7 +420,8 @@
       coinsEarned: num(source.coinsEarned, ARCADE_DEFAULTS.coinsEarned),
       coinsByGame: coinsByGame,
       coinHistory: Array.isArray(source.coinHistory) ? source.coinHistory.slice(-100) : [],
-      wordScramble: normalizeWordScrambleProgress(source.wordScramble)
+      wordScramble: normalizeWordScrambleProgress(source.wordScramble),
+      memoryMatch: normalizeMemoryMatchProgress(source.memoryMatch)
     };
   }
 
@@ -408,12 +437,26 @@
     if (incoming.wordScramble && typeof incoming.wordScramble === 'object') {
       next.wordScramble = normalizeWordScrambleProgress(deepMerge(current.wordScramble, incoming.wordScramble));
     }
+    if (incoming.memoryMatch && typeof incoming.memoryMatch === 'object') {
+      next.memoryMatch = normalizeMemoryMatchProgress(deepMerge(current.memoryMatch, incoming.memoryMatch));
+    }
     writeJSON(KEYS.arcade, next);
     return next;
   }
 
   function getWordScrambleProgress() {
     return getArcadeStats().wordScramble;
+  }
+
+  function getMemoryMatchProgress() {
+    return getArcadeStats().memoryMatch;
+  }
+
+  function saveMemoryMatchProgress(patch) {
+    const current = getArcadeStats();
+    const incoming = patch && typeof patch === 'object' ? patch : {};
+    const merged = normalizeMemoryMatchProgress(deepMerge(current.memoryMatch, incoming));
+    return saveArcadeStats({ memoryMatch: merged }).memoryMatch;
   }
 
   function saveWordScrambleProgress(patch) {
@@ -466,6 +509,8 @@
     saveArcadeStats: saveArcadeStats,
     getWordScrambleProgress: getWordScrambleProgress,
     saveWordScrambleProgress: saveWordScrambleProgress,
+    getMemoryMatchProgress: getMemoryMatchProgress,
+    saveMemoryMatchProgress: saveMemoryMatchProgress,
     awardArcadeCoins: awardArcadeCoins,
     getQuickNotes: getQuickNotes,
     saveQuickNotes: saveQuickNotes,
