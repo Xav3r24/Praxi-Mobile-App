@@ -56,8 +56,8 @@ function playGameSound(kind){
 
 var scrambleMusic={
  enabled:true,timer:null,nextTime:0,step:0,bus:null,
- melody:[60,67,76,67,74,67,71,67,55,62,67,71,74,71,69,67,57,64,69,72,76,72,71,69,53,60,69,72,76,72,67,64],
- bass:[48,43,45,41]
+ melody:[64,67,72,76,79,76,72,67,62,66,69,74,78,74,69,66,60,64,69,72,76,72,69,64,59,62,67,71,74,71,67,62],
+ bass:[48,43,45,41],chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]]
 };
 function midiFrequency(note){return 440*Math.pow(2,(note-69)/12);}
 function playPianoNote(ctx,frequency,start,duration,velocity){
@@ -83,12 +83,13 @@ function playPianoNote(ctx,frequency,start,duration,velocity){
 }
 function scheduleScrambleMusic(){
  var ctx=getGameAudioContext();if(!ctx||!scrambleMusic.timer)return;
- var stepLength=60/76/2,horizon=ctx.currentTime+.24;
+ var stepLength=60/92/2,horizon=ctx.currentTime+.24;
  while(scrambleMusic.nextTime<horizon){
   var index=scrambleMusic.step%32,bar=Math.floor(index/8),beat=index%8;
-  playPianoNote(ctx,midiFrequency(scrambleMusic.melody[index]),scrambleMusic.nextTime,.34,.082);
+  playPianoNote(ctx,midiFrequency(scrambleMusic.melody[index]),scrambleMusic.nextTime,.29,.105);
   if(beat===0)playPianoNote(ctx,midiFrequency(scrambleMusic.bass[bar]),scrambleMusic.nextTime,.72,.036);
-  if(beat===4)playPianoNote(ctx,midiFrequency(scrambleMusic.bass[bar]+7),scrambleMusic.nextTime,.48,.024);
+  if(beat===4)playPianoNote(ctx,midiFrequency(scrambleMusic.bass[bar]+7),scrambleMusic.nextTime,.48,.032);
+  if(beat===2||beat===6){var chord=scrambleMusic.chords[bar];playPianoNote(ctx,midiFrequency(chord[(beat===2?1:2)]),scrambleMusic.nextTime,.38,.042);playPianoNote(ctx,midiFrequency(chord[0]+12),scrambleMusic.nextTime+.012,.32,.025);}
   scrambleMusic.nextTime+=stepLength;scrambleMusic.step++;
  }
 }
@@ -105,7 +106,7 @@ function startScrambleMusic(){
   if(!scrambleMusic.enabled||!isWordScrambleActive()||document.hidden)return;
   var now=ctx.currentTime;
   scrambleMusic.bus.gain.cancelScheduledValues(now);
-  scrambleMusic.bus.gain.setTargetAtTime(.78,now,.2);
+  scrambleMusic.bus.gain.setTargetAtTime(.94,now,.2);
   if(scrambleMusic.timer)return;
   scrambleMusic.nextTime=now+.12;scrambleMusic.step=0;
   scrambleMusic.timer=window.setInterval(scheduleScrambleMusic,90);

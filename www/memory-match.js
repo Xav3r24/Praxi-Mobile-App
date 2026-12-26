@@ -80,7 +80,18 @@
   function playFlipSound(){tone([540,410],'triangle',.075,.045,.018);}
   function playDealSound(){tone([620],'triangle',.09,.035,0);}
   function stopMusic(){if(musicTimer)window.clearInterval(musicTimer);musicTimer=null;}
-  function startMusic(){stopMusic();if(!memorySettings.music)return;var ctx=audioContext();if(!ctx)return;var notes=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46],i=0;function begin(){if(!memorySettings.music)return;musicTimer=window.setInterval(function(){if(!memorySettings.music||document.hidden)return;var at=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(.018,at+.04);g.gain.exponentialRampToValueAtTime(.0001,at+.4);o.connect(g);g.connect(ctx.destination);o.start(at);o.stop(at+.42);},520);}if(ctx.state==='suspended')ctx.resume().then(begin).catch(function(){});else begin();}
+  function startMusic(){stopMusic();if(!memorySettings.music)return;var ctx=audioContext();if(!ctx)return;
+    var melody=[72,76,79,76,74,77,81,77,71,74,79,74,72,76,79,83,81,79,76,74,72,76,79,84,83,79,76,74,71,74,79,76];
+    var bass=[48,43,45,41],chords=[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],step=0;
+    function note(freq,at,duration,peak,type){var o=ctx.createOscillator(),gain=ctx.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(freq,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(peak,at+.018);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(gain);gain.connect(ctx.destination);o.start(at);o.stop(at+duration+.025);}
+    function begin(){if(!memorySettings.music)return;musicTimer=window.setInterval(function(){if(!memorySettings.music||document.hidden)return;var at=ctx.currentTime,index=step%32,bar=Math.floor(index/8),beat=index%8;
+      note(440*Math.pow(2,(melody[index]-69)/12),at,.31,.032,'triangle');
+      if(beat===0||beat===4)note(440*Math.pow(2,(bass[bar]-69)/12),at,.58,.025,'sine');
+      if(beat===0||beat===2||beat===4||beat===6){var chord=chords[bar];note(440*Math.pow(2,(chord[(beat/2)%3]-69)/12),at+.035,.38,.012,'sine');}
+      step++;
+    },310);}
+    if(ctx.state==='suspended')ctx.resume().then(begin).catch(function(){});else begin();
+  }
   function getStats() {
     try { return window.PraxiStore.getArcadeStats(); }
     catch (error) { return { coins: 0, memoryMatch: { boardsCompleted: 0, levelsCompleted: {}, bestMoves: {} } }; }
@@ -275,7 +286,7 @@
 
   function finishRound() {
     if (roundFinished) return;
-    roundFinished = true; stopMusic();
+    roundFinished = true;
     stopTimer();
     var progress = getProgress();
     var levels = Object.assign({ easy: 0, medium: 0, hard: 0 }, progress.levelsCompleted || {});
@@ -313,7 +324,14 @@
 
     var bestMoves = best[difficulty] || moves;
     showScreen('memory-match-results');
-    $('memory-match-result-title').textContent = moves === DIFFICULTIES[difficulty].pairs ? 'Perfect memory!' : 'All pairs found!';
+    var perfectBoard = moves === DIFFICULTIES[difficulty].pairs;
+    $('memory-match-result-title').textContent = perfectBoard ? 'Flawless! What a memory!' : moves <= 12 ? 'Wow! A truly retentive memory!' : 'What a memory!';
+    var resultIntro = $('memory-match-results-intro');
+    if (resultIntro) resultIntro.textContent = perfectBoard
+      ? 'You found every pair without a single mismatch. You truly have a retentive memory!'
+      : moves <= 12
+        ? 'Impressive recall! You have a remarkably retentive memory. Keep that brilliant mind sharp!'
+        : 'Every pair found! Keep exercising that sound mind and strengthening your retentive memory.';
     $('memory-match-result-moves').textContent = String(moves);
     $('memory-match-result-time').textContent = CORE.formatTime(elapsedSeconds);
     $('memory-match-result-best').textContent = String(bestMoves);
