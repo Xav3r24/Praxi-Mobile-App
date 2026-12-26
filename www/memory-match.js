@@ -20,11 +20,21 @@
   var musicTimer = null;
   var dealTimers = [];
   var achievementDefinitions = [
-    { id: 'keen-observer', name: 'Keen Observer', requirement: 'Complete your first matching board.' },
-    { id: 'picture-perfect', name: 'Picture Perfect', requirement: 'Complete a board without a single mismatch.' },
-    { id: 'sharp-recall', name: 'Sharp Recall', requirement: 'Complete a board in 12 moves or fewer.' },
-    { id: 'memory-master', name: 'Memory Master', requirement: 'Complete a Hard board.' },
-    { id: 'collection-complete', name: 'Collection Complete', requirement: 'Match every pair in a board.' }
+    { id: 'keen-observer', name: 'Keen Observer', requirement: 'Complete your first matching board.', reward: 5 },
+    { id: 'picture-perfect', name: 'Picture Perfect', requirement: 'Complete a board without a single mismatch.', reward: 15 },
+    { id: 'sharp-recall', name: 'Sharp Recall', requirement: 'Complete a board in 12 moves or fewer.', reward: 10 },
+    { id: 'memory-master', name: 'Memory Master', requirement: 'Complete a Hard board.', reward: 15 },
+    { id: 'collection-complete', name: 'Collection Complete', requirement: 'Match every pair in a board.', reward: 5 },
+    { id: 'speed-recall', name: 'Speed Recall', requirement: 'Complete an Easy board in 45 seconds or less.', reward: 20 },
+    { id: 'rapid-recall', name: 'Rapid Recall', requirement: 'Complete a Medium board in 90 seconds or less.', reward: 25 },
+    { id: 'hard-sprint', name: 'Hard Sprint', requirement: 'Complete a Hard board in two minutes or less.', reward: 35 },
+    { id: 'efficient-memory', name: 'Efficient Memory', requirement: 'Complete a Hard board in 10 moves or fewer.', reward: 40 },
+    { id: 'flawless-hard', name: 'Flawless Strategist', requirement: 'Complete a Hard board without a single mismatch.', reward: 60 },
+    { id: 'memory-marathon', name: 'Memory Marathon', requirement: 'Complete 10 boards across any difficulty.', reward: 25 },
+    { id: 'memory-veteran', name: 'Memory Veteran', requirement: 'Complete 25 boards across any difficulty.', reward: 50 },
+    { id: 'memory-legend', name: 'Memory Legend', requirement: 'Complete 50 boards across any difficulty.', reward: 100 },
+    { id: 'grand-master', name: 'Grand Master', requirement: 'Complete 10 Hard boards.', reward: 100 },
+    { id: 'five-hundred', name: 'Five Hundred', requirement: 'Make 500 moves across completed boards.', reward: 75 }
   ];
 
   var DIFFICULTIES = {
@@ -291,8 +301,10 @@
     var progress = getProgress();
     var levels = Object.assign({ easy: 0, medium: 0, hard: 0 }, progress.levelsCompleted || {});
     var best = Object.assign({ easy: 0, medium: 0, hard: 0 }, progress.bestMoves || {});
+    var bestTime = Object.assign({ easy: 0, medium: 0, hard: 0 }, progress.bestTime || {});
     levels[difficulty] = (levels[difficulty] || 0) + 1;
     best[difficulty] = best[difficulty] ? Math.min(best[difficulty], moves) : moves;
+    bestTime[difficulty] = bestTime[difficulty] ? Math.min(bestTime[difficulty], elapsedSeconds) : elapsedSeconds;
     var completed = (progress.boardsCompleted || 0) + 1;
     var achievements = Object.assign({}, progress.achievements || {});
     achievements['keen-observer'] = true;
@@ -300,13 +312,24 @@
     if (moves <= 12) achievements['sharp-recall'] = true;
     if (difficulty === 'hard') achievements['memory-master'] = true;
     achievements['collection-complete'] = true;
+    if (difficulty === 'easy' && elapsedSeconds <= 45) achievements['speed-recall'] = true;
+    if (difficulty === 'medium' && elapsedSeconds <= 90) achievements['rapid-recall'] = true;
+    if (difficulty === 'hard' && elapsedSeconds <= 120) achievements['hard-sprint'] = true;
+    if (difficulty === 'hard' && moves <= 10) achievements['efficient-memory'] = true;
+    if (difficulty === 'hard' && moves === DIFFICULTIES.hard.pairs) achievements['flawless-hard'] = true;
+    if (completed >= 10) achievements['memory-marathon'] = true;
+    if (completed >= 25) achievements['memory-veteran'] = true;
+    if (completed >= 50) achievements['memory-legend'] = true;
+    if (levels.hard >= 10) achievements['grand-master'] = true;
     var totalMoves = (progress.totalMoves || 0) + moves;
+    if (totalMoves >= 500) achievements['five-hundred'] = true;
     try {
       window.PraxiStore.saveMemoryMatchProgress({
         boardsCompleted: completed,
         totalMoves: totalMoves,
         levelsCompleted: levels,
         bestMoves: best,
+        bestTime: bestTime,
         achievements: achievements,
         lastPlayedAt: Date.now()
       });
@@ -341,7 +364,31 @@
   }
 
   function showScreen(id){['memory-match-menu','memory-match-settings','memory-match-achievements','memory-match-setup','memory-match-play','memory-match-results'].forEach(function(k){var e=$(k);if(e)e.hidden=k!==id;});}
-  function renderAchievements(){var host=$('memory-match-achievement-list');if(!host)return;var unlocked=getProgress().achievements||{};host.innerHTML=achievementDefinitions.map(function(item){var done=!!unlocked[item.id];return '<article class="memory-match-achievement '+(done?'is-unlocked':'is-locked')+'"><div class="memory-match-achievement-copy"><strong>'+item.name+'</strong><p>'+item.requirement+'</p><span>'+(done?'Completed':'Locked')+'</span></div><span class="memory-match-achievement-mark" aria-label="'+(done?'Completed':'Locked')+'">'+(done?'✓':'⌑')+'</span></article>';}).join('');}
+  function showMemoryRewardToast(amount,label){
+    var toast=$('arcade-reward-toast');
+    if(!toast){toast=document.createElement('div');toast.id='arcade-reward-toast';toast.className='arcade-reward-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);}
+    toast.textContent='✓ '+label+' · +'+amount+' Arcade coins';toast.classList.add('is-visible');
+    if(showMemoryRewardToast.timer)window.clearTimeout(showMemoryRewardToast.timer);
+    showMemoryRewardToast.timer=window.setTimeout(function(){toast.classList.remove('is-visible');},2600);
+  }
+  function claimMemoryAchievement(id){
+    var item=achievementDefinitions.find(function(entry){return entry.id===id;});
+    var progress=getProgress(),earned=Object.assign({},progress.achievements||{}),claimed=Object.assign({},progress.claimedAchievements||{});
+    if(!item||!earned[id]||claimed[id])return;
+    claimed[id]=true;
+    window.PraxiStore.saveMemoryMatchProgress({claimedAchievements:claimed});
+    try{window.PraxiStore.awardArcadeCoins(item.reward,'Memory Match achievement: '+item.name,{game:'memoryMatch',achievement:id});}catch(error){}
+    updateWallet();renderAchievements();showMemoryRewardToast(item.reward,item.name+' claimed');
+  }
+  function renderAchievements(){
+    var host=$('memory-match-achievement-list');if(!host)return;
+    var progress=getProgress(),unlocked=progress.achievements||{},claimed=progress.claimedAchievements||{};
+    var count=achievementDefinitions.filter(function(item){return!!unlocked[item.id];}).length;
+    host.innerHTML='<div class="memory-match-achievements-summary"><strong>'+count+' of '+achievementDefinitions.length+' unlocked</strong><p>Claim each completed challenge to add its coins to your Arcade wallet.</p></div>'+achievementDefinitions.map(function(item){
+      var earned=!!unlocked[item.id],paid=!!claimed[item.id];
+      return '<article class="memory-match-achievement '+(earned?'is-unlocked':'is-locked')+(paid?' is-claimed':'')+'"><div class="memory-match-achievement-copy"><strong>'+item.name+'</strong><p>'+item.requirement+'</p><span>'+(paid?'Claimed':earned?'Unlocked · ready to claim':'Locked')+'</span></div><div class="memory-match-achievement-actions">'+(earned&&!paid?'<button class="memory-match-achievement-claim" type="button" data-claim-memory="'+item.id+'">Claim · '+item.reward+' 🪙</button>':'')+'<span class="memory-match-achievement-mark" aria-label="'+(paid?'Claimed':earned?'Unlocked':'Locked')+'">'+(paid?'✓':earned?'★':'⌑')+'</span></div></article>';
+    }).join('');
+  }
   function updateSettingsUI(){[['memory-match-sound-toggle',memorySettings.sound],['memory-match-music-toggle',memorySettings.music]].forEach(function(p){var e=$(p[0]);if(e){e.classList.toggle('is-on',!!p[1]);e.setAttribute('aria-checked',String(!!p[1]));}});var s=$('memory-match-default-difficulty');if(s)s.value=memorySettings.difficulty;}
   function openGame() {
     stopTimer(); stopMusic(); getMemorySettings();
@@ -381,7 +428,7 @@
     $('memory-match-begin').addEventListener('click', startRound);
     $('memory-match-play-open').addEventListener('click',function(){showScreen('memory-match-setup');difficulty=memorySettings.difficulty||'easy';document.querySelectorAll('[data-memory-difficulty]').forEach(function(b){var yes=b.dataset.memoryDifficulty===difficulty;b.classList.toggle('is-selected',yes);b.setAttribute('aria-pressed',String(yes));});updateRewardPreview();});
     $('memory-match-settings-open').addEventListener('click',function(){showScreen('memory-match-settings');updateSettingsUI();});
-    $('memory-match-achievements-open').addEventListener('click',function(){showScreen('memory-match-achievements');renderAchievements();});
+    $('memory-match-achievements-open').addEventListener('click',function(){showScreen('memory-match-achievements');renderAchievements();});$('memory-match-achievement-list').addEventListener('click',function(event){var button=event.target.closest('[data-claim-memory]');if(button)claimMemoryAchievement(button.dataset.claimMemory);});
     document.querySelectorAll('[data-memory-back-menu]').forEach(function(b){b.addEventListener('click',function(){showScreen('memory-match-menu');});});
     [['memory-match-sound-toggle','sound'],['memory-match-music-toggle','music']].forEach(function(p){$(p[0]).addEventListener('click',function(){memorySettings[p[1]]=!memorySettings[p[1]];saveMemorySettings();updateSettingsUI();if(p[1]==='music'&&!memorySettings.music){stopMusic();}else if(p[1]==='music'){startMusic();}});});
     $('memory-match-default-difficulty').addEventListener('change',function(){memorySettings.difficulty=this.value;saveMemorySettings();});
