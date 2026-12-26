@@ -264,3 +264,22 @@ test('Arcade coin balance is shared and Word Scramble rewards completed difficul
   assert.match(store, /coinHistory/);
   assert.match(store, /coinsByGame/);
 });
+
+test('Word Scramble menu follows the active theme and uses icon-only controls', () => {
+  assert.match(html, /id="scramble-menu-settings"[^>]*aria-label="Settings"/);
+  assert.match(html, /id="scramble-open-achievements"[^>]*aria-label="Achievements"/);
+  assert.match(html, /scramble-menu-button-icon[^]*?<svg viewBox="0 0 24 24">/);
+  assert.doesNotMatch(html, /scramble-menu-button-icon[^<]*[⚙🏅]/);
+  assert.match(styles, /\.scramble-menu\{[^}]*var\(--ws-panel2\)[^}]*var\(--ws-bg\)/);
+  assert.match(styles, /\.scramble-menu-play\{[^}]*var\(--ws-accent\)/);
+});
+
+test('Word Scramble achievements are expanded and rewards require an explicit claim', () => {
+  assert.match(gameUi, /id:'crosswordScholar'/);
+  assert.match(gameUi, /id:'hardcoreSolver'/);
+  assert.match(gameUi, /id:'flawlessStreak'/);
+  assert.match(gameUi, /function claimScrambleAchievement\(id\)/);
+  assert.match(gameUi, /claimedAchievements/);
+  assert.match(gameUi, /awardArcadeCoins\(item\.reward,'Word Scramble achievement:/);
+  assert.match(gameUi, /data-claim-scramble/);
+});
