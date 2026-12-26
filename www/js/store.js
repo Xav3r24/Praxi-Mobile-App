@@ -26,6 +26,8 @@
     alwaysOnTop: false,
     soundEnabled: true,
     scrambleSoundEnabled: true,
+    scrambleMusicEnabled: true,
+    wordScrambleTheme: 'meadow',
     musicEnabled: true,
     floatingCompanionIntervalHours: 4,
     theme: 'dark',
@@ -333,12 +335,44 @@
     bestScore: 0,
     roundsPlayed: 0,
     bestAccuracy: 0,
-    lastPlayedAt: 0
+    lastPlayedAt: 0,
+    coins: 0,
+    coinsEarned: 0,
+    coinHistory: [],
+    wordScramble: {
+      achievements: {
+        wordsmith: false,
+        quickThinker: false,
+        sharpMind: false,
+        flawlessVocabulary: false,
+        masterOfWords: false
+      },
+      puzzlesCompleted: 0,
+      roundsCompleted: 0,
+      levelsCompleted: { easy: 0, medium: 0, hard: 0 }
+    }
   };
 
   function num(value, fallback) {
     const n = Number(value);
     return Number.isFinite(n) && n >= 0 ? n : fallback;
+  }
+
+  function normalizeWordScrambleProgress(value) {
+    const source = value && typeof value === 'object' ? value : {};
+    const defaults = ARCADE_DEFAULTS.wordScramble;
+    const achievements = Object.assign({}, defaults.achievements, source.achievements || {});
+    const levels = source.levelsCompleted && typeof source.levelsCompleted === 'object' ? source.levelsCompleted : {};
+    return {
+      achievements: achievements,
+      puzzlesCompleted: num(source.puzzlesCompleted, 0),
+      roundsCompleted: num(source.roundsCompleted, 0),
+      levelsCompleted: {
+        easy: num(levels.easy, 0),
+        medium: num(levels.medium, 0),
+        hard: num(levels.hard, 0)
+      }
+    };
   }
 
   function getArcadeStats() {
@@ -348,21 +382,56 @@
       bestScore: num(source.bestScore, ARCADE_DEFAULTS.bestScore),
       roundsPlayed: num(source.roundsPlayed, ARCADE_DEFAULTS.roundsPlayed),
       bestAccuracy: num(source.bestAccuracy, ARCADE_DEFAULTS.bestAccuracy),
-      lastPlayedAt: num(source.lastPlayedAt, ARCADE_DEFAULTS.lastPlayedAt)
+      lastPlayedAt: num(source.lastPlayedAt, ARCADE_DEFAULTS.lastPlayedAt),
+      coins: num(source.coins, ARCADE_DEFAULTS.coins),
+      coinsEarned: num(source.coinsEarned, ARCADE_DEFAULTS.coinsEarned),
+      coinHistory: Array.isArray(source.coinHistory) ? source.coinHistory.slice(-100) : [],
+      wordScramble: normalizeWordScrambleProgress(source.wordScramble)
     };
   }
 
   function saveArcadeStats(patch) {
     const current = getArcadeStats();
     const incoming = patch && typeof patch === 'object' ? patch : {};
-    const next = {
-      bestScore: num(incoming.bestScore, current.bestScore),
-      roundsPlayed: num(incoming.roundsPlayed, current.roundsPlayed),
-      bestAccuracy: num(incoming.bestAccuracy, current.bestAccuracy),
-      lastPlayedAt: num(incoming.lastPlayedAt, current.lastPlayedAt)
-    };
+    const next = Object.assign({}, current);
+    ['bestScore', 'roundsPlayed', 'bestAccuracy', 'lastPlayedAt', 'coins', 'coinsEarned'].forEach(function (key) {
+      if (incoming[key] !== undefined) next[key] = num(incoming[key], current[key]);
+    });
+    if (Array.isArray(incoming.coinHistory)) next.coinHistory = incoming.coinHistory.slice(-100);
+    if (incoming.wordScramble && typeof incoming.wordScramble === 'object') {
+      next.wordScramble = normalizeWordScrambleProgress(deepMerge(current.wordScramble, incoming.wordScramble));
+    }
     writeJSON(KEYS.arcade, next);
     return next;
+  }
+
+  function getWordScrambleProgress() {
+    return getArcadeStats().wordScramble;
+  }
+
+  function saveWordScrambleProgress(patch) {
+    const current = getArcadeStats();
+    const incoming = patch && typeof patch === 'object' ? patch : {};
+    const merged = normalizeWordScrambleProgress(deepMerge(current.wordScramble, incoming));
+    return saveArcadeStats({ wordScramble: merged }).wordScramble;
+  }
+
+  function awardArcadeCoins(amount, source, details) {
+    const reward = Math.floor(num(amount, 0));
+    const current = getArcadeStats();
+    if (!reward) return current;
+    const entry = {
+      amount: reward,
+      source: String(source || 'Arcade activity'),
+      details: details && typeof details === 'object' ? details : {},
+      earnedAt: new Date().toISOString()
+    };
+    current.coins += reward;
+    current.coinsEarned += reward;
+    current.coinHistory.push(entry);
+    current.coinHistory = current.coinHistory.slice(-100);
+    writeJSON(KEYS.arcade, current);
+    return current;
   }
 
   window.PraxiStore = {
@@ -386,6 +455,9 @@
     deleteCustomConfession: deleteCustomConfession,
     getArcadeStats: getArcadeStats,
     saveArcadeStats: saveArcadeStats,
+    getWordScrambleProgress: getWordScrambleProgress,
+    saveWordScrambleProgress: saveWordScrambleProgress,
+    awardArcadeCoins: awardArcadeCoins,
     getQuickNotes: getQuickNotes,
     saveQuickNotes: saveQuickNotes,
     deepMerge: deepMerge
