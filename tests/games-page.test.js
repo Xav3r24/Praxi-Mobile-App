@@ -253,4 +253,5 @@ test('Arcade coin balance is shared and Word Scramble rewards completed difficul
   assert.match(store, /function getWordScrambleProgress\(/);
   assert.match(store, /coinsEarned/);
   assert.match(store, /coinHistory/);
+  assert.match(store, /coinsByGame/);
 });
