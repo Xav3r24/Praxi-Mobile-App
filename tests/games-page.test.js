@@ -116,6 +116,8 @@ test('Word Scramble uses circular icon controls and a compact next-word action',
   assert.match(styles, /scramble-next-wrap/);
   assert.match(styles, /align-items:center!important/);
   assert.match(styles, /margin:0 auto!important/);
+  assert.match(styles, /@keyframes ws-hint-appear\\{0%\\{opacity:0;transform:translateY\\(8px\\) scale\\(\\.97\\)\\}100%\\{opacity:1;transform:translateY\\(0\\) scale\\(1\\)\\}\\}/);
+  assert.doesNotMatch(styles, /@keyframes ws-hint-appear[^\\n]*translate\\(-50%/);
 });
 
 test('Word Scramble plays synthesized success and level-complete sound cues', () => {
@@ -215,11 +217,10 @@ test('Word Scramble exposes independent, persistent sound and music settings', (
   assert.match(styles, /scramble-audio-toggle/);
 });
 
-test('Rhapsody Read Now uses the current local date and never falls back to yesterday', () => {
+test('Rhapsody Read Now stays inside Praxi and uses the official native WebView', () => {
   const bridge = fs.readFileSync(path.join(root, 'www', 'js', 'bridge.js'), 'utf8');
-  assert.match(bridge, /const dates = \[isoDate\(0\)\]/);
-  assert.doesNotMatch(bridge, /const dates = \[isoDate\(0\), isoDate\(-1\)/);
-  assert.match(bridge, /loadDevotional\(devoLang\)/);
-  assert.match(bridge, /PraxiReceiveRhapsodyStudy\(payload\)/);
-  assert.match(bridge, /date-addressed devotional API entry/);
+  assert.match(bridge, /openReader\\(RHAPSODY_URL, 'Rhapsody of Realities', 'rhapsody'\\)/);
+  assert.match(bridge, /\\(kind === 'prayathon' \\|\\| kind === 'rhapsody'\\)/);
+  assert.match(bridge, /PraxiNative\\.openInAppBrowser/);
+  assert.doesNotMatch(bridge, /function openDevotional\\(\\)[\\s\\S]{0,500}loadDevotional\\(devoLang\\)/);
 });
