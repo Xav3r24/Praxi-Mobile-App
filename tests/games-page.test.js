@@ -283,3 +283,10 @@ test('Word Scramble achievements are expanded and rewards require an explicit cl
   assert.match(gameUi, /awardArcadeCoins\(item\.reward,'Word Scramble achievement:/);
   assert.match(gameUi, /data-claim-scramble/);
 });
+
+test('Word Scramble back button returns to menu before leaving the Arcade', () => {
+  assert.match(gameUi, /function back\(\)\{var menu=\$\('scramble-menu'\),menuVisible=menu&&!menu\.hidden;if\(menuVisible\)/);
+  assert.match(gameUi, /showScrambleScreen\('scramble-menu'\)/);
+  assert.match(gameUi, /goTo\('games'\)/);
+  assert.match(gameUi, /scramble-results-back'\)\.addEventListener\('click',function\(\)\{settingsReturn=false;showScrambleScreen\('scramble-menu'\)/);
+});
