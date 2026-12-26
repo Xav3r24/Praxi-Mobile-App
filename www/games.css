@@ -610,7 +610,7 @@ body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-
 @keyframes ws-screen-enter{0%{opacity:0;transform:translateY(14px) scale(.99);filter:blur(3px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @keyframes ws-answer-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 @keyframes ws-choice-select{0%{transform:scale(.96)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
-@keyframes ws-hint-appear{0%{opacity:0;transform:translate(-50%,8px) scale(.97)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes ws-hint-appear{0%{opacity:0;transform:translateY(8px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#page-word-scramble button,#page-word-scramble .scramble-choice,#page-word-scramble .scramble-theme,#page-word-scramble .crossword-cell,#page-word-scramble input{transition:none!important}#page-word-scramble .crossword-cell.tile-enter,#page-word-scramble .screen-enter,#page-word-scramble .answer-shake,#page-word-scramble .scramble-choice.is-selected,#page-word-scramble .scramble-theme.is-selected,#page-word-scramble .scramble-hint:not([hidden]),#page-word-scramble .crossword-cell.is-found{animation:none!important}}
 
 /* Word Scramble: compact circular action controls */
