@@ -379,6 +379,8 @@
   function getArcadeStats() {
     const raw = readJSON(KEYS.arcade, null);
     const source = raw && typeof raw === 'object' ? raw : {};
+    const coinsByGame = Object.assign({}, ARCADE_DEFAULTS.coinsByGame, source.coinsByGame || {});
+    Object.keys(coinsByGame).forEach(function (key) { coinsByGame[key] = num(coinsByGame[key], 0); });
     return {
       bestScore: num(source.bestScore, ARCADE_DEFAULTS.bestScore),
       roundsPlayed: num(source.roundsPlayed, ARCADE_DEFAULTS.roundsPlayed),
@@ -386,7 +388,7 @@
       lastPlayedAt: num(source.lastPlayedAt, ARCADE_DEFAULTS.lastPlayedAt),
       coins: num(source.coins, ARCADE_DEFAULTS.coins),
       coinsEarned: num(source.coinsEarned, ARCADE_DEFAULTS.coinsEarned),
-      coinsByGame: Object.assign({}, ARCADE_DEFAULTS.coinsByGame, source.coinsByGame || {}),
+      coinsByGame: coinsByGame,
       coinHistory: Array.isArray(source.coinHistory) ? source.coinHistory.slice(-100) : [],
       wordScramble: normalizeWordScrambleProgress(source.wordScramble)
     };
