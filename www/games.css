@@ -698,3 +698,5 @@ body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-
 .scramble-achievement-card.is-unlocked .scramble-achievement-mark{border-color:var(--ws-accent);background:var(--ws-accent);color:var(--ws-accent-ink);font-weight:950}
 .scramble-coin-reward{margin:13px auto 0;padding:10px 13px;border:1px solid var(--ws-border);border-radius:12px;background:var(--ws-panel);color:var(--ws-accent);font-size:13px;font-weight:850;text-align:center}
 @media(max-width:430px){.arcade-coin-pill{padding:7px 9px;font-size:11px}.scramble-achievements-summary{align-items:flex-start;flex-direction:column}.scramble-achievements-summary span{text-align:left}.scramble-achievement-card{min-height:84px;padding:12px}}
+.arcade-wallet-row{display:flex;justify-content:flex-end;align-items:center;margin:10px 2px 0}
+.arcade-wallet-row .arcade-coin-pill{margin-left:0}
