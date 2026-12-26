@@ -12,6 +12,15 @@ const gameUi = fs.readFileSync(path.join(root, 'www', 'games.js'), 'utf8');
 const scramble = require('../www/js/scramble-core.js');
 const wordBank = require('../www/js/word-bank.js');
 
+test('Arcade uses the supplied promotional artwork for both games', () => {
+  assert.match(html, /assets\/games\/word-scramble\/InShot_20261226_112547154\.jpg/);
+  assert.match(html, /assets\/games\/memory-match\/images\/1798281149160\.jpg/);
+  assert.match(html, /arcade-promo-art-word/);
+  assert.match(html, /arcade-promo-art-memory/);
+  assert.match(styles, /\.arcade-promo-art\{[^}]*aspect-ratio:16\/9/);
+  assert.match(styles, /\.arcade-promo-art img\{[^}]*object-fit:cover/);
+});
+
 test('Arcade keeps Word Scramble playable and SOAR clearly in development', () => {
   assert.match(html, /id="page-games"/);
   assert.match(html, /id="start-word-scramble"/);
@@ -192,7 +201,7 @@ test('Word Scramble background music is a local original loop with independent c
   assert.match(gameUi, /settings\.scrambleSoundEnabled===false/);
   assert.match(gameUi, /ctx\.resume\(\)\.catch/);
   assert.match(gameUi, /ctx\.resume\(\)\.then\(beginPlayback\)/);
-  assert.match(gameUi, /scrambleMusic\.bus\.gain\.setTargetAtTime\(\.78/);
+  assert.match(gameUi, /scrambleMusic\.bus\.gain\.setTargetAtTime\(\.94/);
   assert.match(gameUi, /applyScrambleAudioSettings\(settings\)/);
   assert.equal(settings.musicEnabled, true);
   assert.equal(settings.scrambleMusicEnabled, true);
