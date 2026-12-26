@@ -251,6 +251,9 @@
     stopMusic();
     stopTimer();
     difficulty = DIFFICULTIES[difficulty] ? difficulty : 'easy';
+    var themes = ['aurora','citrus','berry','ocean'];
+    var theme = themes[Math.floor(Math.random() * themes.length)];
+    var page = $('page-memory-match'); if (page) page.dataset.boardTheme = theme;
     var created = CORE.createDeck(MEMORY_IMAGES, DIFFICULTIES[difficulty].pairs);
     deck = created.cards;
     firstCard = null;
@@ -261,9 +264,7 @@
     boardLocked = false;
     roundStarted = false;
     roundFinished = false;
-    $('memory-match-setup').hidden = true;
-    $('memory-match-results').hidden = true;
-    $('memory-match-play').hidden = false;
+    showScreen('memory-match-play');
     setMessage('Find your first pair.');
     updateStats(); startMusic();
     renderBoard();
@@ -308,8 +309,7 @@
     } catch (error) {}
 
     var bestMoves = best[difficulty] || moves;
-    $('memory-match-play').hidden = true;
-    $('memory-match-results').hidden = false;
+    showScreen('memory-match-results');
     $('memory-match-result-title').textContent = moves === DIFFICULTIES[difficulty].pairs ? 'Perfect memory!' : 'All pairs found!';
     $('memory-match-result-moves').textContent = String(moves);
     $('memory-match-result-time').textContent = CORE.formatTime(elapsedSeconds);
