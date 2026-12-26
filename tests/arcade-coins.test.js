@@ -73,3 +73,15 @@ test('invalid or negative coin rewards cannot reduce the Arcade balance', () => 
   store.awardArcadeCoins(-100, 'invalid reward', { game: 'wordScramble' });
   assert.equal(store.getArcadeStats().coins, 15);
 });
+
+test('Arcade game progress preserves achievement claim receipts separately from unlocks', () => {
+  const { store } = makeStore();
+  store.saveWordScrambleProgress({ achievements: { puzzleVeteran: true }, claimedAchievements: { puzzleVeteran: true }, puzzlesCompleted: 25 });
+  store.saveMemoryMatchProgress({ achievements: { memoryLegend: true }, claimedAchievements: { memoryLegend: true }, boardsCompleted: 50, bestTime: { easy: 40, medium: 0, hard: 0 } });
+  const stats = store.getArcadeStats();
+  assert.equal(stats.wordScramble.achievements.puzzleVeteran, true);
+  assert.equal(stats.wordScramble.claimedAchievements.puzzleVeteran, true);
+  assert.equal(stats.memoryMatch.achievements.memoryLegend, true);
+  assert.equal(stats.memoryMatch.claimedAchievements.memoryLegend, true);
+  assert.equal(stats.memoryMatch.bestTime.easy, 40);
+});
