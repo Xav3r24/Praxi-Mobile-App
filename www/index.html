@@ -3356,6 +3356,22 @@
         </div>
         <button id="start-word-scramble" class="arcade-play-button" type="button"><span>Play Word Scramble</span><span aria-hidden="true">↗</span></button>
       </article>
+      <article class="arcade-card arcade-card-memory">
+        <div class="memory-match-card-art" aria-hidden="true">
+          <div class="memory-match-preview memory-match-preview-one"><img src="assets/Rhapsody.jpg" alt=""></div>
+          <div class="memory-match-preview memory-match-preview-two"><img src="assets/Pastorchris.jpg" alt=""></div>
+          <div class="memory-match-preview memory-match-preview-three"><img src="assets/Healing%20to%20the%20Nations.jpeg" alt=""></div>
+          <div class="memory-match-preview memory-match-preview-four"><img src="assets/power%20of%20your%20mind.jpg" alt=""></div>
+          <span class="memory-match-art-caption">FLIP · REMEMBER · MATCH</span>
+        </div>
+        <div class="arcade-card-body">
+          <span class="arcade-card-tag">● PLAYABLE NOW</span>
+          <h2>Memory Match</h2>
+          <p>Turn over the cards, remember the pictures, and find every matching pair.</p>
+          <p id="arcade-memory-best" class="arcade-card-meta">No boards completed yet</p>
+        </div>
+        <button id="start-memory-match" class="arcade-play-button" type="button"><span>Play Memory Match</span><span aria-hidden="true">↗</span></button>
+      </article>
       <article id="arcade-soar-card" class="arcade-card arcade-card-soar">
         <div class="arcade-soar-art">
           <span class="arcade-soar-badge">IN DEVELOPMENT</span>
@@ -3414,6 +3430,59 @@
 </section>
 
 <!-- =========================================================
+     MEMORY MATCH
+     ========================================================= -->
+<section class="app-page games-game-page memory-match-page" id="page-memory-match" aria-label="Memory Match game">
+  <div class="scramble-wallet-row"><div class="scramble-wallet-pill" aria-label="Arcade coin balance"><span aria-hidden="true">🪙</span><strong id="memory-match-coin-balance">0</strong></div></div>
+  <div class="games-game-header memory-match-header">
+    <button id="memory-match-back" class="games-back-button" type="button" aria-label="Exit Memory Match">← EXIT</button>
+    <div class="memory-match-heading"><span class="memory-match-kicker">PRAxi ARCADE</span><strong>Memory Match</strong></div>
+    <div class="memory-match-header-spacer" aria-hidden="true"></div>
+  </div>
+  <div id="memory-match-setup" class="scramble-panel memory-match-setup">
+    <div class="memory-match-intro">
+      <div><span class="scramble-overline">A LITTLE BRAIN TRAINING</span><h2>Find the matching pairs.</h2><p>Flip two cards at a time. Remember what you see and match every picture.</p></div>
+      <div class="memory-match-intro-stack" aria-hidden="true"><span>✦</span><span>?</span><span>✦</span></div>
+    </div>
+    <div class="memory-match-difficulty">
+      <h3>Choose your challenge</h3>
+      <div class="memory-match-difficulty-grid">
+        <button class="memory-match-difficulty-option is-selected" type="button" data-memory-difficulty="easy" aria-pressed="true"><strong>Easy</strong><span>4 pairs</span><small>8 cards</small></button>
+        <button class="memory-match-difficulty-option" type="button" data-memory-difficulty="medium" aria-pressed="false"><strong>Medium</strong><span>6 pairs</span><small>12 cards</small></button>
+        <button class="memory-match-difficulty-option" type="button" data-memory-difficulty="hard" aria-pressed="false"><strong>Hard</strong><span>8 pairs</span><small>16 cards</small></button>
+      </div>
+    </div>
+    <div class="memory-match-reward-preview"><span aria-hidden="true">🪙</span><div><strong>Earn Arcade coins</strong><small id="memory-match-reward-preview">Complete an Easy board to earn 10 coins.</small></div></div>
+    <button id="memory-match-begin" class="scramble-primary memory-match-begin" type="button">Start matching <span aria-hidden="true">→</span></button>
+    <p class="memory-match-library-note"><span aria-hidden="true">✦</span> Pictures are shuffled from the collection each round.</p>
+  </div>
+  <div id="memory-match-play" class="scramble-panel memory-match-play" hidden>
+    <div class="memory-match-stats">
+      <div><span>MOVES</span><strong id="memory-match-moves">0</strong></div>
+      <div><span>PAIRS</span><strong id="memory-match-pairs">0 / 4</strong></div>
+      <div><span>TIME</span><strong id="memory-match-time">00:00</strong></div>
+    </div>
+    <div class="memory-match-progress-track"><span id="memory-match-progress-fill"></span></div>
+    <p id="memory-match-message" class="memory-match-message" aria-live="polite">Find your first pair.</p>
+    <div id="memory-match-board" class="memory-match-board" aria-label="Memory Match cards"></div>
+    <button id="memory-match-restart" class="scramble-quiet-control memory-match-restart" type="button">↻ Restart board</button>
+  </div>
+  <div id="memory-match-results" class="scramble-panel memory-match-results" hidden>
+    <div class="scramble-results-emblem">✦</div>
+    <span class="arcade-card-tag">BOARD COMPLETE</span>
+    <h2 id="memory-match-result-title">All pairs found!</h2>
+    <p class="scramble-results-intro">A sharp memory and a little patience go a long way.</p>
+    <div class="memory-match-result-grid">
+      <div><strong id="memory-match-result-moves">0</strong><span>Moves</span></div>
+      <div><strong id="memory-match-result-time">00:00</strong><span>Time</span></div>
+      <div><strong id="memory-match-result-best">0</strong><span>Best moves</span></div>
+    </div>
+    <p id="memory-match-coin-reward" class="scramble-coin-reward" aria-live="polite"></p>
+    <div class="scramble-actions"><button id="memory-match-replay" class="scramble-primary" type="button">Play again ↻</button><button id="memory-match-exit" class="scramble-secondary" type="button">Exit game</button></div>
+  </div>
+</section>
+
+<!-- =========================================================
      SOAR COMING-SOON MODAL
      ========================================================= -->
 <div
@@ -3466,7 +3535,9 @@
 <script src="home.js"></script>
 <script src="js/word-bank.js"></script>
 <script src="js/scramble-core.js"></script>
+<script src="js/memory-match-core.js"></script>
 <script src="games.js"></script>
+<script src="memory-match.js"></script>
 <script src="js/mobile.js"></script>
 
  <script src="js/focus.js"></script>
