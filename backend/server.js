@@ -1,0 +1,288 @@
+import http from "node:http";
+import { randomUUID } from "node:crypto";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+
+const PRAXIOM_CHAT_URL = "https://cloud.praxiomai.io/v1/chat/completions";
+const MAX_BODY_BYTES = 16 * 1024;
+const MAX_MESSAGES = 12;
+const MAX_TOTAL_MESSAGE_CHARS = 12000;
+const MAX_OUTPUT_TOKENS = 300;
+const REQUEST_TIMEOUT_MS = 45_000;
+const RATE_WINDOW_MS = 60_000;
+const RATE_LIMIT = 8;
+
+const PRAxi_DEVELOPER_INSTRUCTION = [
+  "You are the intelligence engine inside Praxi, a personal digital companion.",
+  "Remain Praxiom, with your own identity and values. Help the user thoughtfully and practically.",
+  "Praxi is designed to support discipline, consistency, personal growth and spiritual growth.",
+  "Do not claim to have read the user's app data unless it is explicitly included in the conversation.",
+  "Do not invent goals, streaks, achievements, reminders or progress statistics.",
+  "When app data is not provided, ask the user rather than guessing.",
+  "Do not claim to have performed an action in Praxi. The app must handle actions separately.",
+  "Be warm, clear, respectful and concise. Avoid pressure, shame and manipulative accountability."
+].join(" ");
+
+function json(res, status, payload, extraHeaders = {}) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Length": Buffer.byteLength(body),
+    ...extraHeaders
+  });
+  res.end(body);
+}
+
+function readJsonBody(req) {
+  return new Promise((resolveBody, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on("data", chunk => {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) {
+        reject(Object.assign(new Error("Request body is too large."), { statusCode: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      try {
+        resolveBody(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+      } catch {
+        reject(Object.assign(new Error("Request body must be valid JSON."), { statusCode: 400 }));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function validateMessages(messages) {
+  if (!Array.isArray(messages) || messages.length < 1 || messages.length > MAX_MESSAGES) {
+    return "Send between 1 and 12 conversation messages.";
+  }
+
+  let totalChars = 0;
+  for (const message of messages) {
+    if (!message || !["user", "assistant"].includes(message.role)) {
+      return "Only user and assistant messages are accepted from the app.";
+    }
+    if (typeof message.content !== "string" || !message.content.trim()) {
+      return "Every message must contain non-empty text.";
+    }
+    totalChars += message.content.length;
+  }
+
+  if (totalChars > MAX_TOTAL_MESSAGE_CHARS) {
+    return "Conversation is too long for this initial connection test.";
+  }
+  if (messages[messages.length - 1].role !== "user") {
+    return "The latest conversation message must be from the user.";
+  }
+  return null;
+}
+
+function providerError(status, providerPayload) {
+  const providerMessage = String(providerPayload?.error?.message || "").toLowerCase();
+
+  if (status === 401 || status === 403) {
+    return { status: 502, code: "PRAXIOM_AUTH_FAILED", message: "Praxiom Cloud rejected the backend API key. Check the key in the private backend environment." };
+  }
+  if (status === 402 || /insufficient|credit|balance/.test(providerMessage)) {
+    return { status: 402, code: "PRAXIOM_CREDITS_REQUIRED", message: "Praxiom Cloud reports that this account needs more API credit." };
+  }
+  if (status === 429) {
+    return { status: 429, code: "PRAXIOM_RATE_LIMITED", message: "Praxiom Cloud is rate-limiting requests. Please wait before trying again." };
+  }
+  if (status >= 500) {
+    return { status: 502, code: "PRAXIOM_UNAVAILABLE", message: "Praxiom Cloud is temporarily unavailable. Please try again later." };
+  }
+  return { status: 502, code: "PRAXIOM_REQUEST_FAILED", message: "Praxiom Cloud could not complete the request. Check the backend log for its request ID." };
+}
+
+export function createPraxiServer({
+  env = process.env,
+  fetchImpl = fetch,
+  now = Date.now
+} = {}) {
+  const rateBuckets = new Map();
+  const allowedOrigins = String(env.CORS_ORIGINS || "")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean);
+
+  const server = http.createServer(async (req, res) => {
+    const requestId = randomUUID();
+    const origin = req.headers.origin;
+
+    if (origin) {
+      if (!allowedOrigins.includes(origin)) {
+        json(res, 403, { error: { code: "ORIGIN_NOT_ALLOWED", message: "This origin is not allowed to use the Praxi backend." }, requestId });
+        return;
+      }
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    }
+
+    if (req.method === "OPTIONS") {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    const url = new URL(req.url || "/", "http://127.0.0.1");
+
+    if (req.method === "GET" && url.pathname === "/health") {
+      json(res, 200, {
+        status: "ok",
+        service: "praxi-intelligence-backend",
+        providerConfigured: Boolean(env.PRAXIOM_API_KEY),
+        provider: "praxiom-cloud"
+      });
+      return;
+    }
+
+    if (req.method !== "POST" || url.pathname !== "/api/chat") {
+      json(res, 404, { error: { code: "NOT_FOUND", message: "Route not found." }, requestId });
+      return;
+    }
+
+    if (!env.PRAXIOM_API_KEY) {
+      json(res, 503, { error: { code: "PROVIDER_NOT_CONFIGURED", message: "The backend has no Praxiom API key configured." }, requestId });
+      return;
+    }
+
+    const clientKey = req.socket.remoteAddress || "unknown";
+    const bucket = rateBuckets.get(clientKey) || { startedAt: now(), count: 0 };
+    if (now() - bucket.startedAt >= RATE_WINDOW_MS) {
+      bucket.startedAt = now();
+      bucket.count = 0;
+    }
+    bucket.count += 1;
+    rateBuckets.set(clientKey, bucket);
+    if (bucket.count > RATE_LIMIT) {
+      json(res, 429, { error: { code: "LOCAL_RATE_LIMITED", message: "Too many requests. Wait a minute before trying again." }, requestId });
+      return;
+    }
+
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch (error) {
+      json(res, error.statusCode || 400, { error: { code: "INVALID_REQUEST_BODY", message: error.message || "Invalid request body." }, requestId });
+      return;
+    }
+
+    const validationError = validateMessages(body?.messages);
+    if (validationError) {
+      json(res, 400, { error: { code: "INVALID_MESSAGES", message: validationError }, requestId });
+      return;
+    }
+
+    const messages = [
+      { role: "developer", content: PRAxi_DEVELOPER_INSTRUCTION },
+      ...body.messages.map(({ role, content }) => ({ role, content }))
+    ];
+
+    let providerResponse;
+    try {
+      providerResponse = await fetchImpl(PRAXIOM_CHAT_URL, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${env.PRAXIOM_API_KEY}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": randomUUID()
+        },
+        body: JSON.stringify({
+          model: "praxiom",
+          messages,
+          max_tokens: MAX_OUTPUT_TOKENS,
+          temperature: 0.7
+        }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      });
+    } catch (error) {
+      const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
+      json(res, 502, {
+        error: {
+          code: timedOut ? "PRAXIOM_TIMEOUT" : "PRAXIOM_CONNECTION_FAILED",
+          message: timedOut ? "Praxiom Cloud took too long to respond." : "The backend could not reach Praxiom Cloud."
+        },
+        requestId
+      });
+      return;
+    }
+
+    let providerPayload;
+    try {
+      providerPayload = await providerResponse.json();
+    } catch {
+      providerPayload = null;
+    }
+
+    const providerRequestId = providerResponse.headers.get("x-praxiom-request-id") || undefined;
+
+    if (!providerResponse.ok) {
+      const mapped = providerError(providerResponse.status, providerPayload);
+      // Never log credentials, prompts or provider response bodies.
+      console.warn("[praxi-backend] Praxiom request failed", {
+        requestId,
+        providerRequestId,
+        providerStatus: providerResponse.status,
+        code: mapped.code
+      });
+      json(res, mapped.status, {
+        error: { code: mapped.code, message: mapped.message },
+        requestId,
+        providerRequestId
+      });
+      return;
+    }
+
+    const reply = providerPayload?.choices?.[0]?.message?.content;
+    if (typeof reply !== "string" || !reply.trim()) {
+      json(res, 502, {
+        error: { code: "EMPTY_PROVIDER_RESPONSE", message: "Praxiom Cloud returned an empty or unexpected response." },
+        requestId,
+        providerRequestId
+      });
+      return;
+    }
+
+    json(res, 200, {
+      reply,
+      model: "praxiom",
+      usage: providerPayload.usage || null,
+      requestId,
+      providerRequestId
+    });
+  });
+
+  return server;
+}
+
+const isDirectRun = process.argv[1]
+  && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
+
+if (isDirectRun) {
+  const port = Number.parseInt(process.env.PORT || "8787", 10);
+  const host = process.env.HOST || "127.0.0.1";
+
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("PORT must be a valid TCP port.");
+  }
+
+  const server = createPraxiServer();
+  server.listen(port, host, () => {
+    console.log(`Praxi backend listening on http://${host}:${port}`);
+    console.log("Health check: /health");
+    console.log("Chat endpoint: POST /api/chat");
+    if (host !== "127.0.0.1" && host !== "::1") {
+      console.warn("WARNING: Backend is not loopback-only. Do not expose it publicly without real user authentication and abuse protection.");
+    }
+  });
+}
