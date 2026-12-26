@@ -62,6 +62,7 @@ public class FloatingCompanionService extends Service {
     private final Runnable revealDismissControl = () -> {
         if (!active && eyesView != null && dismissButton != null) {
             longPressTriggered = true;
+            eyesView.setVisibility(View.GONE);
             dismissButton.setVisibility(View.VISIBLE);
         }
     };
@@ -332,6 +333,14 @@ public class FloatingCompanionService extends Service {
         }
     }
 
+    private void restoreDormantEyesAfterOutsideTouch() {
+        if (eyesView == null || dismissButton == null) return;
+        eyesView.setVisibility(View.VISIBLE);
+        dismissButton.setVisibility(View.GONE);
+        longPressTriggered = false;
+        updateDormantArtwork();
+    }
+
     private void showDormantEyes() {
         if (windowManager == null || !Settings.canDrawOverlays(this)) return;
         active = false;
@@ -369,6 +378,15 @@ public class FloatingCompanionService extends Service {
                 Gravity.TOP | (horizontalPosition >= 50f ? Gravity.LEFT : Gravity.RIGHT));
         closeLayout.setMargins(dp(2), dp(2), dp(2), dp(2));
         container.addView(close, closeLayout);
+        container.setOnTouchListener((view, event) -> {
+            if (!longPressTriggered) return false;
+            int action = event.getAction();
+            if (action == MotionEvent.ACTION_OUTSIDE || action == MotionEvent.ACTION_DOWN) {
+                restoreDormantEyesAfterOutsideTouch();
+                return true;
+            }
+            return true;
+        });
         close.setOnClickListener(v -> {
             getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).edit()
                     .putBoolean("floatingCompanionEnabled", false).apply();
@@ -377,6 +395,10 @@ public class FloatingCompanionService extends Service {
 
         companionView = container;
         params = newParams(size, size);
+        // Allow taps outside this small overlay to reach the app underneath,
+        // while still notifying this window so the Dormant Eye can return.
+        params.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
         setDormantArtwork("praxi-eyes-open.png");
         applyDockedPosition();
         eyes.setOnTouchListener((view, event) -> {
