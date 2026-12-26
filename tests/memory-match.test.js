@@ -105,3 +105,14 @@ test('Memory Match progress is persisted without replacing the shared coin walle
   assert.equal(stats.memoryMatch.bestMoves.medium, 8);
   assert.equal(stats.memoryMatch.levelsCompleted.medium, 1);
 });
+
+test('Memory Match sound and music switches control separate audio channels and persist', () => {
+  assert.match(html, /id="memory-match-sound-toggle"[^>]*role="switch"/);
+  assert.match(html, /id="memory-match-music-toggle"[^>]*role="switch"/);
+  assert.match(game, /function tone\([^]*?if\(!memorySettings\.sound\)return/);
+  assert.match(game, /function startMusic\(\)\{stopMusic\(\);if\(!memorySettings\.music\)return/);
+  assert.match(game, /localStorage\.setItem\('praxiMemoryMatchSettings'/);
+  assert.match(game, /memorySettings\[p\[1\]\]=!memorySettings\[p\[1\]\];saveMemorySettings\(\)/);
+  assert.match(game, /function startRound\(\)\{[^]*?audioContext\(\);/);
+  assert.match(game, /if\(p\[1\]==='music'&&!memorySettings\.music\)\{stopMusic\(\);\}/);
+});
