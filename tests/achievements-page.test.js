@@ -137,10 +137,11 @@ test('Tier changes preserve the existing shield selector and ease the changing c
   assert.match(styles, /cubic-bezier\(\.22,\.7,\.25,1\)/);
 });
 
-test('Badge heading is concise and count remains secondary', () => {
+test('Achievement heading is shown without a grey count counter', () => {
   assert.match(html, /<h2 id="achievement-tier-heading">Your Badges<\/h2>/);
+  assert.doesNotMatch(html, /achievement-badge-count/);
+  assert.doesNotMatch(achievements, /achievement-badge-count|const count = document\.getElementById/);
   assert.match(achievements, /heading\.textContent = 'Your Badges'/);
-  assert.doesNotMatch(achievements, /tier\.label \+ ' collection badges'/);
 });
 
 test('Real badge artwork has no extra empty shield layer in the detail view', () => {
@@ -164,9 +165,4 @@ test('Dormant Eye reveals an explicit disable control on long press', () => {
   assert.match(floatingService, /stopSelf\(\)/);
   assert.match(floatingService, /if \(!longPressTriggered\)\s*\{\s*showManualCompanion\(\)/);
   assert.match(floatingService, /return START_NOT_STICKY/);
-});
-
-test('Badge heading and muted count stack on narrow screens without overlapping', () => {
-  assert.match(styles, /@media\(max-width:520px\)\{\.achievement-badges-heading\{align-items:flex-start;flex-direction:column;gap:4px\}/);
-  assert.match(styles, /\.achievement-badge-count\{max-width:100%;text-align:left;white-space:normal/);
 });
