@@ -284,9 +284,12 @@ test('Word Scramble achievements are expanded and rewards require an explicit cl
   assert.match(gameUi, /data-claim-scramble/);
 });
 
-test('Word Scramble back button returns to menu before leaving the Arcade', () => {
-  assert.match(gameUi, /function back\(\)\{var menu=\$\('scramble-menu'\),menuVisible=menu&&!menu\.hidden;if\(menuVisible\)/);
+test('Word Scramble asks to save an active game before returning to its menu', () => {
+  assert.match(gameUi, /function back\(\)\{var menu=\$\('scramble-menu'\),play=\$\('scramble-play'\),menuVisible=menu&&!menu\.hidden,playVisible=play&&!play\.hidden,activeRound=/);
+  assert.match(gameUi, /Would you like to save your current Word Scramble game before leaving\?/);
+  assert.match(gameUi, /saveCurrentScrambleGame\(\)/);
+  assert.match(gameUi, /clearSavedScrambleGame\(\)/);
   assert.match(gameUi, /showScrambleScreen\('scramble-menu'\)/);
   assert.match(gameUi, /goTo\('games'\)/);
-  assert.match(gameUi, /scramble-results-back'\)\.addEventListener\('click',function\(\)\{settingsReturn=false;showScrambleScreen\('scramble-menu'\)/);
+  assert.match(gameUi, /A saved Word Scramble game was found\. Would you like to continue where you left off\?/);
 });
