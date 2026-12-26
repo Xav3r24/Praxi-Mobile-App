@@ -116,3 +116,14 @@ test('Memory Match sound and music switches control separate audio channels and 
   assert.match(game, /function startRound\s*\(\)\s*\{[^]*?audioContext\(\);/);
   assert.match(game, /if\(p\[1\]==='music'&&!memorySettings\.music\)\{stopMusic\(\);\}/);
 });
+
+test('Memory Match includes long-term challenges and claim-only achievement rewards', () => {
+  assert.match(game, /id: 'memory-marathon'/);
+  assert.match(game, /id: 'memory-legend'/);
+  assert.match(game, /id: 'grand-master'/);
+  assert.match(game, /function claimMemoryAchievement\(id\)/);
+  assert.match(game, /claimedAchievements/);
+  assert.match(game, /awardArcadeCoins\(item\.reward,'Memory Match achievement:/);
+  assert.match(game, /data-claim-memory/);
+  assert.match(game, /bestTime: bestTime/);
+});
