@@ -893,3 +893,10 @@ body.memory-match-immersive #page-memory-match{display:block}
 .memory-match-achievement.is-claimed{border-color:#5273e8;background:linear-gradient(110deg,rgba(82,115,232,.2),rgba(255,255,255,.025))}
 .memory-match-achievement-claim{padding:8px 11px;border:1px solid rgba(125,153,255,.55);border-radius:10px;background:rgba(82,115,232,.2);color:#e8edff;font-size:10px;font-weight:850}
 .memory-match-achievement-claim:disabled{opacity:.55}
+
+.memory-match-achievements-summary{padding:13px 14px;border:1px solid var(--mm-edge);border-radius:14px;background:var(--mm-panel-soft)}
+.memory-match-achievements-summary strong{color:var(--mm-text);font-size:12px}
+.memory-match-achievements-summary p{margin:5px 0 0;color:var(--mm-muted);font-size:10px;line-height:1.5}
+.memory-match-achievement-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.memory-match-achievement.is-claimed .memory-match-achievement-mark{border-color:#5273e8;background:#5273e8;color:#fff}
+.memory-match-achievement.is-claimed{border-color:rgba(82,115,232,.65);background:linear-gradient(110deg,rgba(82,115,232,.2),rgba(255,255,255,.025))}
