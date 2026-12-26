@@ -3433,52 +3433,59 @@
      MEMORY MATCH
      ========================================================= -->
 <section class="app-page games-game-page memory-match-page" id="page-memory-match" aria-label="Memory Match game">
-  <div class="scramble-wallet-row"><div class="scramble-wallet-pill" aria-label="Arcade coin balance"><span aria-hidden="true">🪙</span><strong id="memory-match-coin-balance">0</strong></div></div>
-  <div class="games-game-header memory-match-header">
-    <button id="memory-match-back" class="games-back-button" type="button" aria-label="Exit Memory Match">← EXIT</button>
-    <div class="memory-match-heading"><span class="memory-match-kicker">PRAXI ARCADE</span><strong>Memory Match</strong></div>
-    <div class="memory-match-header-spacer" aria-hidden="true"></div>
-  </div>
-  <div id="memory-match-setup" class="scramble-panel memory-match-setup">
-    <div class="memory-match-intro">
-      <div><span class="scramble-overline">A LITTLE BRAIN TRAINING</span><h2>Find the matching pairs.</h2><p>Flip two cards at a time. Remember what you see and match every picture.</p></div>
-      <div class="memory-match-intro-stack" aria-hidden="true"><span>✦</span><span>?</span><span>✦</span></div>
-    </div>
-    <div class="memory-match-difficulty">
-      <h3>Choose your challenge</h3>
+  <div class="memory-match-wallet"><span class="memory-match-coin-icon" aria-hidden="true"></span><strong id="memory-match-coin-balance">0</strong></div>
+  <div class="memory-match-shell">
+    <header class="memory-match-header">
+      <button id="memory-match-back" class="memory-match-icon-button" type="button" aria-label="Exit Memory Match"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="memory-match-heading"><span>PRAXI ARCADE</span><strong>Memory Match</strong></div>
+      <span class="memory-match-header-spacer"></span>
+    </header>
+    <section id="memory-match-menu" class="memory-match-screen memory-match-menu">
+      <div class="memory-match-menu-glow" aria-hidden="true"></div>
+      <div class="memory-match-title-art"><span class="memory-match-title-small">THE PICTURE PAIR GAME</span><h1>Memory <span>Match</span></h1><div class="memory-match-title-rule"></div></div>
+      <button id="memory-match-play-open" class="memory-match-play-button" type="button"><span class="memory-match-play-triangle"></span>Play</button>
+      <div class="memory-match-menu-actions">
+        <button id="memory-match-settings-open" class="memory-match-menu-button" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg><span>Settings</span></button>
+        <button id="memory-match-achievements-open" class="memory-match-menu-button" type="button" aria-label="Achievements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-7-3h6v3H9z"/></svg><span>Achievements</span></button>
+      </div>
+      <p class="memory-match-menu-footnote">A fresh mix of pictures every round.</p>
+    </section>
+    <section id="memory-match-settings" class="memory-match-screen memory-match-subpage" hidden>
+      <div class="memory-match-subpage-heading"><span>PERSONALISE YOUR GAME</span><h2>Settings</h2></div>
+      <div class="memory-match-setting-row"><div><strong>Sound effects</strong><small>Card flips, dealing and matches</small></div><button id="memory-match-sound-toggle" class="memory-match-toggle" type="button" role="switch" aria-checked="true"><span></span></button></div>
+      <div class="memory-match-setting-row"><div><strong>Background music</strong><small>Soft puzzle music while you play</small></div><button id="memory-match-music-toggle" class="memory-match-toggle" type="button" role="switch" aria-checked="true"><span></span></button></div>
+      <div class="memory-match-setting-row memory-match-setting-difficulty"><div><strong>Default difficulty</strong><small>Choose the level used when you press Play</small></div><select id="memory-match-default-difficulty"><option value="easy">Easy · 4 pairs</option><option value="medium">Medium · 6 pairs</option><option value="hard">Hard · 8 pairs</option></select></div>
+      <button class="memory-match-secondary-button" type="button" data-memory-back-menu>Back to menu</button>
+    </section>
+    <section id="memory-match-achievements" class="memory-match-screen memory-match-subpage" hidden>
+      <div class="memory-match-subpage-heading"><span>YOUR GAME MILESTONES</span><h2>Achievements</h2><p>Little victories earned as your memory gets sharper.</p></div>
+      <div id="memory-match-achievement-list" class="memory-match-achievement-list"></div>
+      <button class="memory-match-secondary-button" type="button" data-memory-back-menu>Back to menu</button>
+    </section>
+    <section id="memory-match-setup" class="memory-match-screen memory-match-setup" hidden>
+      <div class="memory-match-subpage-heading"><span>CHOOSE YOUR CHALLENGE</span><h2>Ready to match?</h2><p>Flip two cards at a time and find every picture pair.</p></div>
       <div class="memory-match-difficulty-grid">
         <button class="memory-match-difficulty-option is-selected" type="button" data-memory-difficulty="easy" aria-pressed="true"><strong>Easy</strong><span>4 pairs</span><small>8 cards</small></button>
         <button class="memory-match-difficulty-option" type="button" data-memory-difficulty="medium" aria-pressed="false"><strong>Medium</strong><span>6 pairs</span><small>12 cards</small></button>
         <button class="memory-match-difficulty-option" type="button" data-memory-difficulty="hard" aria-pressed="false"><strong>Hard</strong><span>8 pairs</span><small>16 cards</small></button>
       </div>
-    </div>
-    <div class="memory-match-reward-preview"><span aria-hidden="true">🪙</span><div><strong>Earn Arcade coins</strong><small id="memory-match-reward-preview">Complete an Easy board to earn 10 coins.</small></div></div>
-    <button id="memory-match-begin" class="scramble-primary memory-match-begin" type="button">Start matching <span aria-hidden="true">→</span></button>
-    <p class="memory-match-library-note"><span aria-hidden="true">✦</span> Pictures are shuffled from the collection each round.</p>
-  </div>
-  <div id="memory-match-play" class="scramble-panel memory-match-play" hidden>
-    <div class="memory-match-stats">
-      <div><span>MOVES</span><strong id="memory-match-moves">0</strong></div>
-      <div><span>PAIRS</span><strong id="memory-match-pairs">0 / 4</strong></div>
-      <div><span>TIME</span><strong id="memory-match-time">00:00</strong></div>
-    </div>
-    <div class="memory-match-progress-track"><span id="memory-match-progress-fill"></span></div>
-    <p id="memory-match-message" class="memory-match-message" aria-live="polite">Find your first pair.</p>
-    <div id="memory-match-board" class="memory-match-board" aria-label="Memory Match cards"></div>
-    <button id="memory-match-restart" class="scramble-quiet-control memory-match-restart" type="button">↻ Restart board</button>
-  </div>
-  <div id="memory-match-results" class="scramble-panel memory-match-results" hidden>
-    <div class="scramble-results-emblem">✦</div>
-    <span class="arcade-card-tag">BOARD COMPLETE</span>
-    <h2 id="memory-match-result-title">All pairs found!</h2>
-    <p class="scramble-results-intro">A sharp memory and a little patience go a long way.</p>
-    <div class="memory-match-result-grid">
-      <div><strong id="memory-match-result-moves">0</strong><span>Moves</span></div>
-      <div><strong id="memory-match-result-time">00:00</strong><span>Time</span></div>
-      <div><strong id="memory-match-result-best">0</strong><span>Best moves</span></div>
-    </div>
-    <p id="memory-match-coin-reward" class="scramble-coin-reward" aria-live="polite"></p>
-    <div class="scramble-actions"><button id="memory-match-replay" class="scramble-primary" type="button">Play again ↻</button><button id="memory-match-exit" class="scramble-secondary" type="button">Exit game</button></div>
+      <p class="memory-match-reward-preview" id="memory-match-reward-preview">Complete an Easy board to earn 10 coins.</p>
+      <button id="memory-match-begin" class="memory-match-play-button" type="button">Start matching</button>
+      <button class="memory-match-secondary-button" type="button" data-memory-back-menu>Back to menu</button>
+    </section>
+    <section id="memory-match-play" class="memory-match-screen memory-match-play" hidden>
+      <div class="memory-match-stats"><div><span>MOVES</span><strong id="memory-match-moves">0</strong></div><div><span>PAIRS</span><strong id="memory-match-pairs">0 / 4</strong></div><div><span>TIME</span><strong id="memory-match-time">00:00</strong></div></div>
+      <div class="memory-match-progress-track"><span id="memory-match-progress-fill"></span></div>
+      <p id="memory-match-message" class="memory-match-message" aria-live="polite">Find your first pair.</p>
+      <div id="memory-match-board" class="memory-match-board" aria-label="Memory Match cards"></div>
+      <button id="memory-match-restart" class="memory-match-secondary-button" type="button">Restart board</button>
+    </section>
+    <section id="memory-match-results" class="memory-match-screen memory-match-results" hidden>
+      <span class="memory-match-result-kicker">BOARD COMPLETE</span><h2 id="memory-match-result-title">All pairs found!</h2><p class="memory-match-results-intro">A sharp memory and a little patience go a long way.</p>
+      <div class="memory-match-result-grid"><div><strong id="memory-match-result-moves">0</strong><span>Moves</span></div><div><strong id="memory-match-result-time">00:00</strong><span>Time</span></div><div><strong id="memory-match-result-best">0</strong><span>Best moves</span></div></div>
+      <p id="memory-match-coin-reward" class="memory-match-coin-reward" aria-live="polite"></p>
+      <div class="memory-match-results-actions"><button id="memory-match-replay" class="memory-match-play-button" type="button">Play again</button><button id="memory-match-exit" class="memory-match-secondary-button" type="button">Main menu</button></div>
+    </section>
   </div>
 </section>
 
