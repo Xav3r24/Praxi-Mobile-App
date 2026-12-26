@@ -229,7 +229,6 @@
         type="button" data-tier-id="${tier.id}" aria-pressed="${selectedTierId === tier.id ? 'true' : 'false'}">
         <span class="achievement-tier-shield">
           <img src="${tierShieldPath(tier.id)}" alt="" loading="lazy" data-png-webp-fallback>
-          <span class="achievement-tier-shield-fallback" hidden aria-hidden="true" data-image-fallback>⬟</span>
         </span>
         <span class="achievement-tier-option-label">${tier.label}</span>
       </button>`).join('');
@@ -261,7 +260,6 @@
     panel.innerHTML = `
       <div class="achievement-progress-shield">
         <img src="${tierShieldPath(tier.id)}" alt="${tier.label} shield" loading="lazy" data-png-webp-fallback>
-        <span class="achievement-progress-shield-fallback" hidden data-image-fallback aria-hidden="true">⬟</span>
       </div>
       <div class="achievement-progress-copy">
         <div class="achievement-progress-topline">
@@ -327,7 +325,7 @@
         '<div class="achievement-badge-detail-art">' +
           (art
             ? '<img src="' + art + '" alt="' + escapeHTML(entry.name) + ' medallion" data-png-webp-fallback>'
-            : '<span class="achievement-badge-art-placeholder" aria-hidden="true"></span>') +
+            : '') +
         '</div>' +
         '<div class="achievement-badge-detail-copy">' +
           '<div class="achievement-badge-detail-topline"><span class="section-kicker">' + tier.label.toUpperCase() + ' ACHIEVEMENT</span><button class="achievement-badge-detail-close" type="button" aria-label="Close badge details">×</button></div>' +
@@ -394,7 +392,7 @@
                   <span class="achievement-badge-art">
                     ${art
                       ? `<img src="${art}" alt="" loading="lazy" data-png-webp-fallback>`
-                      : `<span class="achievement-badge-art-placeholder" aria-hidden="true"></span>`}
+                      : ''}
                   ${earned ? '' : '<span class="achievement-badge-lock" aria-hidden="true">🔒</span>'}
                   </span>
                   <strong>${escapeHTML(entry.name)}</strong>
