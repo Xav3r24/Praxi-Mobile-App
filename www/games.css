@@ -859,3 +859,6 @@ body.memory-match-immersive #page-memory-match{display:block}
 
 /* Keep the Aurora palette teal-green from the full-page backdrop through the panels and card backs. */
 #page-memory-match[data-board-theme="aurora"]{background:radial-gradient(ellipse at 50% 0%,rgba(104,204,160,.22),transparent 48%),linear-gradient(155deg,#102a25,#183a31 50%,#101f1c)}
+
+#page-word-scramble .scramble-menu-play{width:min(100%,290px);min-height:56px;border:1px solid rgba(255,236,190,.55);border-radius:16px;background:linear-gradient(110deg,#e9c36e,#bd8b37);box-shadow:0 9px 24px rgba(0,0,0,.25);color:#30200d;font-size:16px;font-weight:900;cursor:pointer}
+#page-word-scramble .scramble-menu-play:active{transform:translateY(1px)}

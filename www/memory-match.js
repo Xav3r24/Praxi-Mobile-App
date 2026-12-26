@@ -331,6 +331,9 @@
     goTo('memory-match');
     setGamesNav();
     showScreen('memory-match-menu'); updateSettingsUI();
+    var openingThemes=['aurora','citrus','berry','ocean'];
+    var openingPage=$('page-memory-match');
+    if(openingPage)openingPage.dataset.boardTheme=openingThemes[Math.floor(Math.random()*openingThemes.length)];
     updateWallet();
     updateArcadeCard();
     updateRewardPreview();
