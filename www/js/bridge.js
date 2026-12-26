@@ -381,24 +381,17 @@
   }
 
   function openDevotional() {
-    // Render the date-addressed devotional API entry. The official site's
-    // "latest" page can lag behind the user's local date around midnight.
-    ensureReader();
-    readerKind = 'rhapsody';
-    currentReaderUrl = RHAPSODY_SITE;
-    if (readerTitleEl) readerTitleEl.textContent = 'Rhapsody of Realities';
-    setReaderMode('devo');
-    if (readerRoot) readerRoot.classList.add('open');
-    document.body.classList.add('reader-open');
-    setNativeReaderOpen(true);
-    loadDevotional(devoLang);
+    // Load the official reader in Praxi's native in-app WebView. This avoids
+    // cross-origin API/CORS failures from the Capacitor page and never launches
+    // the phone's external browser.
+    openReader(RHAPSODY_URL, 'Rhapsody of Realities', 'rhapsody');
   }
 
   function openReader(url, title, kind) {
     if (!url) return;
     // Pray-A-Thon uses the native WebView. Rhapsody is rendered by its
     // date-specific API in openDevotional().
-    if (kind === 'prayathon' &&
+    if ((kind === 'prayathon' || kind === 'rhapsody') &&
         window.PraxiNative &&
         typeof window.PraxiNative.openInAppBrowser === 'function') {
       currentReaderUrl = url;
