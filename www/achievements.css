@@ -62,7 +62,7 @@
 .achievement-badges-section{margin-top:8px}
 .achievement-badges-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 0 18px}
 .achievement-badges-heading h2{margin:5px 0 0;font-size:20px;letter-spacing:-.03em}
-.achievement-badge-count{color:var(--text-muted);font-size:11px}
+
 .achievement-badge-grid{display:flex;flex-direction:column;gap:22px}
 .achievement-collection-section{padding:17px;border:1px solid var(--border);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.008));}
 .achievement-collection-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px}
@@ -237,4 +237,4 @@ body.achievement-celebration-open{overflow:hidden}
 }
 
 /* Badge heading fit, placeholder cleanup and modal art alignment */
-.achievement-badges-heading{align-items:center;gap:10px}.achievement-badges-heading>div{min-width:0}.achievement-badges-heading h2{font-size:clamp(16px,2.1vw,19px);white-space:nowrap}.achievement-badge-count{flex:0 0 auto;text-align:right;white-space:nowrap;font-size:clamp(9px,1.5vw,11px)}.achievement-badge-detail-art{align-self:center;justify-self:center}.achievement-badge-art-placeholder{clip-path:none;border-radius:22px;background:linear-gradient(145deg,rgba(130,145,180,.13),rgba(130,145,180,.035))}@media(max-width:520px){.achievement-badges-heading{align-items:flex-start;flex-direction:column;gap:4px}.achievement-badges-heading>div{width:100%}.achievement-badges-heading h2{font-size:18px;white-space:normal}.achievement-badge-count{max-width:100%;text-align:left;white-space:normal;font-size:10px;line-height:1.4}}@media(max-width:380px){.achievement-badges-heading{gap:3px}.achievement-badges-heading h2{font-size:17px}.achievement-badge-count{font-size:9px;letter-spacing:0}}
+.achievement-badges-heading{align-items:center;justify-content:flex-start}.achievement-badges-heading>div{min-width:0}.achievement-badges-heading h2{font-size:clamp(16px,2.1vw,19px);white-space:normal}.achievement-badge-detail-art{align-self:center;justify-self:center}.achievement-badge-art-placeholder{clip-path:none;border-radius:22px;background:linear-gradient(145deg,rgba(130,145,180,.13),rgba(130,145,180,.035))}@media(max-width:520px){.achievement-badges-heading h2{font-size:18px}}@media(max-width:380px){.achievement-badges-heading h2{font-size:17px}}
