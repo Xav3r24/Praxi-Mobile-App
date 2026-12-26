@@ -856,3 +856,6 @@ body.memory-match-immersive #page-memory-match{display:block}
 #page-memory-match .memory-match-toggle.is-on{background:var(--mm-accent-deep)}
 #page-memory-match .memory-match-setting-difficulty select{border-color:var(--mm-edge);background:var(--mm-panel);color:var(--mm-text)}
 @media(max-width:430px){#page-memory-match.games-game-page{padding-left:10px;padding-right:10px}#page-memory-match .memory-match-screen{padding:17px 12px}#page-memory-match .memory-match-header{margin-bottom:4px}}
+
+/* Keep the Aurora palette teal-green from the full-page backdrop through the panels and card backs. */
+#page-memory-match[data-board-theme="aurora"]{background:radial-gradient(ellipse at 50% 0%,rgba(104,204,160,.22),transparent 48%),linear-gradient(155deg,#102a25,#183a31 50%,#101f1c)}
