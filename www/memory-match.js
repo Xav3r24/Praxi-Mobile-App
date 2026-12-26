@@ -147,6 +147,83 @@
     if (progressElement) progressElement.style.width = (pairsFound / totalPairs * 100) + '%';
   }
 
+  var MEMORY_MATCH_SAVE_KEY = 'praxi.memoryMatch.savedGame';
+
+  function readSavedMemoryMatchGame() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(MEMORY_MATCH_SAVE_KEY) || 'null');
+      return saved && saved.version === 1 && Array.isArray(saved.deck) && saved.deck.length
+        && DIFFICULTIES[saved.difficulty] ? saved : null;
+    } catch (error) { return null; }
+  }
+
+  function clearSavedMemoryMatchGame() {
+    try { localStorage.removeItem(MEMORY_MATCH_SAVE_KEY); } catch (error) {}
+  }
+
+  function saveCurrentMemoryMatchGame() {
+    if (!deck.length || roundFinished) return false;
+    if (mismatchTimer && firstCard && secondCard) {
+      window.clearTimeout(mismatchTimer);
+      mismatchTimer = null;
+      firstCard.data.flipped = false;
+      secondCard.data.flipped = false;
+      firstCard.button.classList.remove('is-flipped');
+      secondCard.button.classList.remove('is-flipped');
+      firstCard.button.setAttribute('aria-pressed', 'false');
+      secondCard.button.setAttribute('aria-pressed', 'false');
+      clearSelection();
+      boardLocked = false;
+    }
+    stopTimer();
+    var page = $('page-memory-match');
+    try {
+      localStorage.setItem(MEMORY_MATCH_SAVE_KEY, JSON.stringify({
+        version: 1,
+        difficulty: difficulty,
+        deck: deck,
+        moves: moves,
+        pairsFound: pairsFound,
+        elapsedSeconds: elapsedSeconds,
+        roundStarted: roundStarted,
+        firstCardId: firstCard && firstCard.data ? firstCard.data.id : null,
+        theme: page && page.dataset.boardTheme ? page.dataset.boardTheme : 'aurora'
+      }));
+      return true;
+    } catch (error) { return false; }
+  }
+
+  function restoreMemoryMatchGame(saved) {
+    if (!saved || !Array.isArray(saved.deck) || !saved.deck.length) return false;
+    stopTimer();
+    stopMusic();
+    difficulty = DIFFICULTIES[saved.difficulty] ? saved.difficulty : 'easy';
+    memorySettings.difficulty = difficulty;
+    deck = saved.deck;
+    moves = Math.max(0, Number(saved.moves) || 0);
+    pairsFound = Math.max(0, Number(saved.pairsFound) || 0);
+    elapsedSeconds = Math.max(0, Number(saved.elapsedSeconds) || 0);
+    firstCard = null;
+    secondCard = null;
+    boardLocked = false;
+    roundStarted = false;
+    roundFinished = false;
+    var page = $('page-memory-match');
+    if (page) page.dataset.boardTheme = saved.theme || 'aurora';
+    showScreen('memory-match-play');
+    updateStats();
+    renderBoard();
+    if (saved.firstCardId) {
+      var index = deck.findIndex(function (card) { return String(card.id) === String(saved.firstCardId); });
+      if (index >= 0 && deck[index].flipped && !deck[index].matched) {
+        firstCard = { button: $('memory-match-board').children[index], data: deck[index] };
+      }
+    }
+    if (saved.roundStarted) startTimer();
+    startMusic();
+    return true;
+  }
+
   function startTimer() {
     if (timer || roundStarted) return;
     roundStarted = true;
@@ -200,7 +277,7 @@
     return button;
   }
 
-  function renderBoard() { var board=$('memory-match-board');if(!board)return;board.innerHTML='';dealTimers.forEach(window.clearTimeout);dealTimers=[];deck.forEach(function(card,index){var el=makeCard(card,index);board.appendChild(el);dealTimers.push(window.setTimeout(function(){el.classList.add('is-dealt');playDealSound();},index*58));}); }
+  function renderBoard() { var board=$('memory-match-board');if(!board)return;board.innerHTML='';dealTimers.forEach(window.clearTimeout);dealTimers=[];deck.forEach(function(card,index){var el=makeCard(card,index);if(card.matched){el.classList.add('is-flipped','is-matched');el.disabled=true;el.setAttribute('aria-pressed','true');el.setAttribute('aria-label','Matched card: '+card.image.label);}else if(card.flipped){el.classList.add('is-flipped');el.setAttribute('aria-pressed','true');el.setAttribute('aria-label','Revealed card: '+card.image.label);}board.appendChild(el);dealTimers.push(window.setTimeout(function(){el.classList.add('is-dealt');playDealSound();},index*58));}); }
 
   function setMessage(message) {
     var element = $('memory-match-message');
@@ -216,6 +293,7 @@
     if (boardLocked || roundFinished || button.classList.contains('is-flipped') || button.classList.contains('is-matched')) return;
     startTimer();
     button.classList.add('is-flipped');
+    cardData.flipped = true;
     playFlipSound();
     button.setAttribute('aria-pressed', 'true');
     button.setAttribute('aria-label', 'Revealed card: ' + cardData.image.label);
@@ -232,6 +310,10 @@
 
     if (CORE.isMatch(firstCard.data, secondCard.data)) {
       playMatchSound();
+      firstCard.data.matched = true;
+      secondCard.data.matched = true;
+      firstCard.data.flipped = true;
+      secondCard.data.flipped = true;
       firstCard.button.classList.add('is-matched');
       secondCard.button.classList.add('is-matched');
       firstCard.button.disabled = true;
@@ -251,11 +333,13 @@
     setMessage('Not a match. Take another look and remember the pictures.');
     mismatchTimer = window.setTimeout(function () {
       if (firstCard) {
+        firstCard.data.flipped = false;
         firstCard.button.classList.remove('is-flipped');
         firstCard.button.setAttribute('aria-pressed', 'false');
         firstCard.button.setAttribute('aria-label', 'Face-down memory card');
       }
       if (secondCard) {
+        secondCard.data.flipped = false;
         secondCard.button.classList.remove('is-flipped');
         secondCard.button.setAttribute('aria-pressed', 'false');
         secondCard.button.setAttribute('aria-label', 'Face-down memory card');
@@ -269,6 +353,7 @@
 
   function startRound() {
     if (!CORE) return;
+    clearSavedMemoryMatchGame();
     // Prime/resume Web Audio directly from the Play gesture. This keeps card
     // effects available even when background music is disabled.
     audioContext();
@@ -296,6 +381,7 @@
 
   function finishRound() {
     if (roundFinished) return;
+    clearSavedMemoryMatchGame();
     roundFinished = true;
     stopTimer();
     var progress = getProgress();
@@ -408,10 +494,10 @@
   function exitGame() {
     var play=$('memory-match-play'),setup=$('memory-match-setup'),menu=$('memory-match-menu');
     if(play&&!play.hidden){
-      stopTimer();stopMusic();showScreen('memory-match-setup');
-      difficulty=memorySettings.difficulty||difficulty||'easy';
-      document.querySelectorAll('[data-memory-difficulty]').forEach(function(button){var selected=button.dataset.memoryDifficulty===difficulty;button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected));});
-      updateRewardPreview();return;
+      if(window.confirm('Would you like to save your current Memory Match game before leaving?')){
+        if(!saveCurrentMemoryMatchGame())window.alert('Praxi could not save this game on this device.');
+      }else{clearSavedMemoryMatchGame();stopTimer();}
+      stopMusic();showScreen('memory-match-menu');startMusic();return;
     }
     if(setup&&!setup.hidden){
       stopMusic();showScreen('memory-match-menu');startMusic();return;
@@ -435,7 +521,7 @@
     $('memory-match-back').addEventListener('click', exitGame);
     $('memory-match-exit').addEventListener('click',function(){showScreen('memory-match-menu');startMusic();});
     $('memory-match-begin').addEventListener('click', startRound);
-    $('memory-match-play-open').addEventListener('click',function(){showScreen('memory-match-setup');difficulty=memorySettings.difficulty||'easy';document.querySelectorAll('[data-memory-difficulty]').forEach(function(b){var yes=b.dataset.memoryDifficulty===difficulty;b.classList.toggle('is-selected',yes);b.setAttribute('aria-pressed',String(yes));});updateRewardPreview();});
+    $('memory-match-play-open').addEventListener('click',function(){var saved=readSavedMemoryMatchGame();if(saved){if(window.confirm('A saved Memory Match game was found. Would you like to continue where you left off?')){if(restoreMemoryMatchGame(saved))return;}clearSavedMemoryMatchGame();}showScreen('memory-match-setup');difficulty=memorySettings.difficulty||'easy';document.querySelectorAll('[data-memory-difficulty]').forEach(function(b){var yes=b.dataset.memoryDifficulty===difficulty;b.classList.toggle('is-selected',yes);b.setAttribute('aria-pressed',String(yes));});updateRewardPreview();});
     $('memory-match-settings-open').addEventListener('click',function(){showScreen('memory-match-settings');updateSettingsUI();});
     $('memory-match-achievements-open').addEventListener('click',function(){showScreen('memory-match-achievements');renderAchievements();});$('memory-match-achievement-list').addEventListener('click',function(event){var button=event.target.closest('[data-claim-memory]');if(button)claimMemoryAchievement(button.dataset.claimMemory);});
     document.querySelectorAll('[data-memory-back-menu]').forEach(function(b){b.addEventListener('click',function(){showScreen('memory-match-menu');});});
