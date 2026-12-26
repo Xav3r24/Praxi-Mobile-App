@@ -95,10 +95,12 @@
       const fileSettings = await res.json();
       const savedSettings = readJSON(KEYS.settings, null);
       settings = deepMerge(fileSettings, savedSettings);
+      if (savedSettings && savedSettings.scrambleMusicEnabled === undefined && typeof savedSettings.musicEnabled === 'boolean') settings.scrambleMusicEnabled = savedSettings.musicEnabled;
       if (savedSettings && typeof savedSettings.userName === 'string' && savedSettings.userName.trim()) settings.userNamePrompted = true;
     } catch (e) {
       const savedSettings = readJSON(KEYS.settings, null);
       settings = deepMerge(FALLBACK_SETTINGS, savedSettings);
+      if (savedSettings && savedSettings.scrambleMusicEnabled === undefined && typeof savedSettings.musicEnabled === 'boolean') settings.scrambleMusicEnabled = savedSettings.musicEnabled;
       if (savedSettings && typeof savedSettings.userName === 'string' && savedSettings.userName.trim()) settings.userNamePrompted = true;
     }
     try {
