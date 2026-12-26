@@ -811,13 +811,17 @@ body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-
 
 
 /* Word Scramble menu and settings separation. */
-#page-word-scramble .scramble-menu{min-height:min(66vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;max-width:680px;margin:0 auto 14px;padding:30px 22px;border:1px solid rgba(255,226,159,.24);border-radius:24px;background:radial-gradient(ellipse at 50% 35%,rgba(229,185,94,.18),transparent 58%),linear-gradient(155deg,rgba(8,49,40,.92),rgba(4,28,25,.94));box-shadow:0 18px 48px rgba(0,0,0,.3)}
+#page-word-scramble .scramble-menu{min-height:min(66vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;max-width:680px;margin:0 auto 14px;padding:30px 22px;border:1px solid var(--ws-border);border-radius:24px;background:radial-gradient(ellipse at 50% 35%,var(--ws-selected),transparent 58%),linear-gradient(155deg,var(--ws-panel2),var(--ws-bg));box-shadow:0 18px 48px rgba(0,0,0,.3);color:var(--ws-muted)}
 #page-word-scramble .scramble-menu-brand{display:grid;justify-items:center;gap:10px;width:100%}
 #page-word-scramble .scramble-menu-brand img{display:block;width:min(82vw,420px);max-height:190px;object-fit:contain;filter:drop-shadow(0 12px 25px rgba(0,0,0,.34))}
 #page-word-scramble .scramble-menu-brand p{margin:0;color:var(--ws-muted);font-size:11px;letter-spacing:3px;text-transform:uppercase}
-#page-word-scramble .scramble-menu-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,390px)}
-#page-word-scramble .scramble-menu-button{display:grid;justify-items:center;gap:8px;min-height:94px;padding:14px 10px;border:1px solid var(--ws-border);border-radius:17px;background:var(--ws-panel);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
-#page-word-scramble .scramble-menu-button-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:var(--ws-selected);color:var(--ws-accent);font-size:21px}
+#page-word-scramble .scramble-menu-actions{display:flex;justify-content:center;gap:14px;width:min(100%,390px)}
+#page-word-scramble .scramble-menu-button{display:grid;place-items:center;width:54px;height:54px;padding:0;border:1px solid var(--ws-border);border-radius:16px;background:var(--ws-panel);color:var(--ws-muted);cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+#page-word-scramble .scramble-menu-button:hover{transform:translateY(-2px);background:var(--ws-selected);border-color:var(--ws-accent)}
+#page-word-scramble .scramble-menu-button-icon{display:grid;place-items:center;width:24px;height:24px;color:var(--ws-accent)}
+#page-word-scramble .scramble-menu-button-icon svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#page-word-scramble .scramble-menu-play{border-color:var(--ws-border);background:linear-gradient(110deg,var(--ws-accent),color-mix(in srgb,var(--ws-accent) 72%,#000));box-shadow:0 9px 24px rgba(0,0,0,.25);color:var(--ws-accent-ink)}
+#page-word-scramble .scramble-menu-play:active{transform:translateY(1px)}
 #page-word-scramble .scramble-settings-back-menu{margin-top:9px}
 #page-word-scramble .scramble-wallet-row{margin:7px auto 13px;max-width:760px}
 #page-word-scramble .games-game-header{margin-bottom:0}
@@ -871,3 +875,21 @@ body.memory-match-immersive #page-memory-match{display:block}
 .arcade-promo-art-memory img{object-position:center}
 .memory-match-title-art{display:flex;align-items:center;justify-content:center;width:100%;max-width:540px;min-height:170px;padding:6px}
 .memory-match-title-art img{display:block;width:100%;max-height:230px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.24))}
+
+/* Word Scramble menu controls and reward claims. */
+#page-word-scramble .scramble-achievement-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border:1px solid var(--ws-border);border-radius:15px;background:linear-gradient(110deg,var(--ws-panel2),var(--ws-panel))}
+#page-word-scramble .scramble-achievement-card.is-unlocked{border-color:var(--ws-accent)}
+#page-word-scramble .scramble-achievement-copy{min-width:0;display:grid;gap:5px}
+#page-word-scramble .scramble-achievement-copy h3{margin:0;color:var(--ws-muted);font-size:13px}
+#page-word-scramble .scramble-achievement-copy p{margin:0;color:var(--ws-muted);opacity:.8;font-size:10px;line-height:1.5}
+#page-word-scramble .scramble-achievement-status{color:var(--ws-accent);font-size:9px;font-weight:800;text-transform:uppercase}
+#page-word-scramble .scramble-achievement-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#page-word-scramble .scramble-achievement-mark{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--ws-border);border-radius:50%;color:var(--ws-muted)}
+#page-word-scramble .scramble-achievement-card.is-claimed .scramble-achievement-mark{background:#5273e8;border-color:#5273e8;color:#fff}
+#page-word-scramble .scramble-achievement-claim{padding:8px 11px;border:1px solid var(--ws-accent);border-radius:10px;background:var(--ws-selected);color:var(--ws-muted);font-size:10px;font-weight:850}
+#page-word-scramble .scramble-achievement-claim:disabled{opacity:.55}
+.arcade-reward-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:12500;transform:translate(-50%,16px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;padding:13px 18px;border:1px solid rgba(112,150,255,.48);border-radius:15px;background:linear-gradient(135deg,#202f5c,#121d3d);color:#fff;box-shadow:0 14px 36px rgba(0,0,0,.38);font-size:13px;font-weight:850;transition:opacity .2s ease,transform .2s ease}
+.arcade-reward-toast.is-visible{opacity:1;transform:translate(-50%,0)}
+.memory-match-achievement.is-claimed{border-color:#5273e8;background:linear-gradient(110deg,rgba(82,115,232,.2),rgba(255,255,255,.025))}
+.memory-match-achievement-claim{padding:8px 11px;border:1px solid rgba(125,153,255,.55);border-radius:10px;background:rgba(82,115,232,.2);color:#e8edff;font-size:10px;font-weight:850}
+.memory-match-achievement-claim:disabled{opacity:.55}
