@@ -28,20 +28,20 @@ test('A dismissed Dormant Eye stays disabled when Android restarts the service',
 });
 
 test('Long-pressing Dormant Eye hides the eyes and leaves only the red X', () => {
-  assert.match(service, /eyesView\\.setVisibility\\(View\\.GONE\\)/);
-  assert.match(service, /dismissButton\\.setVisibility\\(View\\.VISIBLE\\)/);
+  assert.match(service, /eyesView\.setVisibility\(View\.GONE\)/);
+  assert.match(service, /dismissButton\.setVisibility\(View\.VISIBLE\)/);
   assert.match(service, /FLAG_NOT_TOUCH_MODAL/);
   assert.match(service, /FLAG_WATCH_OUTSIDE_TOUCH/);
 });
 
 test('Tapping outside the red X restores Dormant Eye at its saved position', () => {
-  assert.match(service, /ACTION_OUTSIDE \\|\\| action == MotionEvent\\.ACTION_DOWN/);
-  assert.match(service, /restoreDormantEyesAfterOutsideTouch\\(\\)/);
-  assert.match(service, /eyesView\\.setVisibility\\(View\\.VISIBLE\\)/);
-  assert.match(service, /dismissButton\\.setVisibility\\(View\\.GONE\\)/);
-  assert.match(service, /private void restoreDormantEyesAfterOutsideTouch\\(\\)/);
+  assert.match(service, /ACTION_OUTSIDE \|\| action == MotionEvent\.ACTION_DOWN/);
+  assert.match(service, /restoreDormantEyesAfterOutsideTouch\(\)/);
+  assert.match(service, /eyesView\.setVisibility\(View\.VISIBLE\)/);
+  assert.match(service, /dismissButton\.setVisibility\(View\.GONE\)/);
+  assert.match(service, /private void restoreDormantEyesAfterOutsideTouch\(\)/);
 });
 
 test('Tapping the red X remains the separate permanent disable action', () => {
-  assert.match(service, /close\\.setOnClickListener[\\s\\S]{0,220}putBoolean\\("floatingCompanionEnabled", false\\)[\\s\\S]{0,120}stopSelf\\(\\)/);
+  assert.match(service, /close\.setOnClickListener[\s\S]{0,220}putBoolean\("floatingCompanionEnabled", false\)[\s\S]{0,120}stopSelf\(\)/);
 });
