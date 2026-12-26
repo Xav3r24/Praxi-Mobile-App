@@ -19,8 +19,16 @@ function walk(dir) {
 }
 
 walk(path.join(assetRoot, 'achievements'));
-const special = path.join(assetRoot, 'InShot_20261221_215139755.png');
-if (fs.existsSync(special)) targets.push(special);
+// The same supplied artwork is kept in the general asset directory and the
+// dedicated Memory Match collection. Optimize both copies because each path
+// is referenced independently by the app after PNG-to-WebP reference rewriting.
+const specialAssets = [
+  path.join(assetRoot, 'InShot_20261221_215139755.png'),
+  path.join(assetRoot, 'games', 'memory-match', 'images', 'InShot_20261221_215139755.png')
+];
+for (const special of specialAssets) {
+  if (fs.existsSync(special) && !targets.includes(special)) targets.push(special);
+}
 
 async function optimize(file) {
   const output = file.replace(/\.png$/i, '.webp');
