@@ -1,0 +1,14 @@
+{
+  "name": "praxi-intelligence-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Secure server-side Praxiom Cloud gateway for Praxi.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test"
+  }
+}
