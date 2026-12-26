@@ -183,7 +183,7 @@ test('Word Scramble background music is a local original loop with independent c
 
   assert.match(gameUi, /function startScrambleMusic\(\)/);
   assert.match(gameUi, /function stopScrambleMusic\(\)/);
-  assert.match(gameUi, /musicEnabled===false/);
+  assert.match(gameUi, /scrambleMusicEnabled===false/);
   assert.match(gameUi, /praxi:audio-settings-changed/);
   assert.match(gameUi, /midiFrequency/);
   assert.match(gameUi, /scrambleMusic\.melody/);
@@ -195,13 +195,13 @@ test('Word Scramble background music is a local original loop with independent c
   assert.match(gameUi, /scrambleMusic\.bus\.gain\.setTargetAtTime\(\.78/);
   assert.match(gameUi, /applyScrambleAudioSettings\(settings\)/);
   assert.equal(settings.musicEnabled, true);
+  assert.equal(settings.scrambleMusicEnabled, true);
   assert.equal(settings.scrambleSoundEnabled, true);
-  assert.match(store, /musicEnabled: true/);
-  assert.match(html, /id="settings-sound-toggle"/);
-  assert.match(html, /id="settings-music-toggle"/);
-  assert.match(html, /settings-audio-icon-off/);
+  assert.match(store, /scrambleMusicEnabled: true/);
+  assert.doesNotMatch(html, /id="settings-sound-toggle"/);
+  assert.doesNotMatch(html, /id="settings-music-toggle"/);
+  assert.doesNotMatch(html, /settings-audio-icon-off/);
   assert.match(home, /musicEnabled/);
-  assert.match(home, /updateAudioSettingButtons/);
   assert.match(home, /savePraxiSettings\(\)/);
 });
 
@@ -211,7 +211,7 @@ test('Word Scramble exposes independent, persistent sound and music settings', (
   assert.match(html, /Sound effects/);
   assert.match(html, /Background music/);
   assert.match(gameUi, /toggleScrambleAudio\('scrambleSoundEnabled'\)/);
-  assert.match(gameUi, /toggleScrambleAudio\('musicEnabled'\)/);
+  assert.match(gameUi, /toggleScrambleAudio\('scrambleMusicEnabled'\)/);
   assert.match(gameUi, /syncScrambleAudioControls\(settings\)/);
   assert.match(styles, /scramble-audio-toggle/);
 });
@@ -222,4 +222,35 @@ test('Rhapsody Read Now stays inside Praxi and uses the official native WebView'
   assert.match(bridge, /\(kind === 'prayathon' \|\| kind === 'rhapsody'\)/);
   assert.match(bridge, /PraxiNative\.openInAppBrowser/);
   assert.doesNotMatch(bridge, /function openDevotional\(\)[\s\S]{0,500}loadDevotional\(devoLang\)/);
+});
+
+
+test('Word Scramble has a dedicated themed achievement page with locked and unlocked states', () => {
+  for (const id of ['scramble-open-achievements', 'scramble-achievements', 'scramble-achievements-back', 'scramble-achievement-list']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing achievement UI: ' + id);
+  }
+  for (const name of ['Wordsmith', 'Quick Thinker', 'Sharp Mind', 'Flawless Vocabulary', 'Master of Words']) {
+    assert.ok(gameUi.includes(name), 'missing game achievement: ' + name);
+  }
+  assert.match(gameUi, /scramble-achievement-card/);
+  assert.match(gameUi, /is-unlocked/);
+  assert.match(gameUi, /is-locked/);
+  assert.match(styles, /scramble-achievement-card/);
+  for (const theme of ['midnight', 'meadow', 'sunrise', 'violet']) {
+    assert.ok(styles.includes('#page-word-scramble[data-board-theme="' + theme + '"]'));
+  }
+  assert.match(gameUi, /wordScrambleTheme/);
+});
+
+test('Arcade coin balance is shared and Word Scramble rewards completed difficulty rounds', () => {
+  assert.ok(html.includes('id="arcade-coin-balance"'));
+  assert.ok(html.includes('id="scramble-coin-balance"'));
+  assert.ok(html.includes('id="scramble-coin-reward"'));
+  assert.match(gameUi, /COIN_REWARDS=\{easy:10,medium:20,hard:35\}/);
+  assert.match(gameUi, /awardArcadeCoins\(reward/);
+  const store = fs.readFileSync(path.join(root, 'www', 'js', 'store.js'), 'utf8');
+  assert.match(store, /function awardArcadeCoins\(/);
+  assert.match(store, /function getWordScrambleProgress\(/);
+  assert.match(store, /coinsEarned/);
+  assert.match(store, /coinHistory/);
 });
