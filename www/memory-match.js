@@ -406,12 +406,21 @@
   }
 
   function exitGame() {
-    stopTimer(); stopMusic();
-    document.body.classList.remove('memory-match-immersive');
-    goTo('games');
-    setGamesNav();
-    updateWallet();
-    updateArcadeCard();
+    var play=$('memory-match-play'),setup=$('memory-match-setup'),menu=$('memory-match-menu');
+    if(play&&!play.hidden){
+      stopTimer();stopMusic();showScreen('memory-match-setup');
+      difficulty=memorySettings.difficulty||difficulty||'easy';
+      document.querySelectorAll('[data-memory-difficulty]').forEach(function(button){var selected=button.dataset.memoryDifficulty===difficulty;button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected));});
+      updateRewardPreview();return;
+    }
+    if(setup&&!setup.hidden){
+      stopMusic();showScreen('memory-match-menu');startMusic();return;
+    }
+    if(menu&&!menu.hidden){
+      stopTimer();stopMusic();document.body.classList.remove('memory-match-immersive');
+      goTo('games');setGamesNav();updateWallet();updateArcadeCard();return;
+    }
+    stopTimer();stopMusic();showScreen('memory-match-menu');startMusic();
   }
 
   function boot() {
@@ -424,7 +433,7 @@
 
     document.addEventListener('visibilitychange',function(){if(document.hidden)stopMusic();else if(document.body.classList.contains('memory-match-immersive'))startMusic();});
     $('memory-match-back').addEventListener('click', exitGame);
-    $('memory-match-exit').addEventListener('click', exitGame);
+    $('memory-match-exit').addEventListener('click',function(){showScreen('memory-match-menu');startMusic();});
     $('memory-match-begin').addEventListener('click', startRound);
     $('memory-match-play-open').addEventListener('click',function(){showScreen('memory-match-setup');difficulty=memorySettings.difficulty||'easy';document.querySelectorAll('[data-memory-difficulty]').forEach(function(b){var yes=b.dataset.memoryDifficulty===difficulty;b.classList.toggle('is-selected',yes);b.setAttribute('aria-pressed',String(yes));});updateRewardPreview();});
     $('memory-match-settings-open').addEventListener('click',function(){showScreen('memory-match-settings');updateSettingsUI();});
