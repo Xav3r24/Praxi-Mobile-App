@@ -2600,29 +2600,7 @@
       <input id="settings-musicEnabled" type="checkbox" hidden>
     </div>
 
-    <div class="settings-audio-controls" role="group" aria-label="Audio controls">
-      <div class="settings-audio-control">
-        <button id="settings-sound-toggle" class="settings-audio-button" type="button" aria-label="Turn sound effects off" aria-pressed="true" aria-controls="settings-soundEnabled">
-          <span class="settings-audio-button-icon" aria-hidden="true">
-            <svg class="settings-audio-icon-on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-            <svg class="settings-audio-icon-off" viewBox="0 0 24 24" hidden><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 8 6 8"/></svg>
-          </span>
-        </button>
-        <span class="settings-audio-label">Sound effects</span>
-        <span id="settings-sound-state" class="settings-audio-state">ON</span>
-      </div>
 
-      <div class="settings-audio-control">
-        <button id="settings-music-toggle" class="settings-audio-button" type="button" aria-label="Turn background music off" aria-pressed="true" aria-controls="settings-musicEnabled">
-          <span class="settings-audio-button-icon" aria-hidden="true">
-            <svg class="settings-audio-icon-on" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            <svg class="settings-audio-icon-off" viewBox="0 0 24 24" hidden><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="m3 3 18 18"/></svg>
-          </span>
-        </button>
-        <span class="settings-audio-label">Background music</span>
-        <span id="settings-music-state" class="settings-audio-state">ON</span>
-      </div>
-    </div>
 
   </div>
 
@@ -3357,6 +3335,9 @@
       <div class="arcade-heading-orbit" aria-hidden="true">
         <span class="arcade-orbit-letter">P</span><i class="arcade-orbit-dot arcade-orbit-dot-one"></i><i class="arcade-orbit-dot arcade-orbit-dot-two"></i>
       </div>
+      <div class="arcade-coin-pill" aria-label="Arcade coin balance">
+        <span aria-hidden="true">🪙</span><strong id="arcade-coin-balance">0</strong>
+      </div>
     </header>
     <div class="arcade-section-label"><span>READY TO PLAY</span><span class="arcade-section-line"></span></div>
     <div class="arcade-grid">
@@ -3399,6 +3380,7 @@
      WORD SCRAMBLE
      ========================================================= -->
 <section class="app-page games-game-page" id="page-word-scramble" aria-label="Word Scramble game">
+  <div class="scramble-wallet-row"><div class="scramble-wallet-pill" aria-label="Arcade coin balance"><span aria-hidden="true">🪙</span><strong id="scramble-coin-balance">0</strong></div></div>
   <div class="games-game-header"><button id="word-scramble-back" class="games-back-button" type="button" aria-label="Exit Word Scramble">← EXIT</button><img class="word-scramble-title-logo" src="assets/games/word-scramble/branding/word-scramble-logo.png" alt="Word Scramble"><div class="games-progress"><span class="games-progress-question" id="scramble-progress">Puzzle 1 of 10</span><span class="games-progress-score" id="scramble-score-label">0 pts</span></div></div>
   <div id="scramble-setup" class="scramble-panel scramble-setup">
     
@@ -3407,6 +3389,14 @@
     <div class="scramble-setting-group"><h3>Game theme</h3><div class="scramble-theme-row"><button class="scramble-theme" data-theme="midnight" type="button" aria-pressed="false"><i class="theme-swatch theme-midnight"></i>Midnight</button><button class="scramble-theme is-selected" data-theme="meadow" type="button" aria-pressed="true"><i class="theme-swatch theme-meadow"></i>Jungle</button><button class="scramble-theme" data-theme="sunrise" type="button" aria-pressed="false"><i class="theme-swatch theme-sunrise"></i>Sunrise</button><button class="scramble-theme" data-theme="violet" type="button" aria-pressed="false"><i class="theme-swatch theme-violet"></i>Violet</button></div></div>
      <div class="scramble-setting-group"><h3>Audio</h3><div class="scramble-audio-controls"><button id="scramble-sound-toggle" class="scramble-audio-toggle" type="button" aria-pressed="true"><span class="scramble-audio-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg></span><span class="scramble-audio-copy"><strong>Sound effects</strong><small>Button taps and game feedback</small></span><span class="scramble-audio-state">ON</span></button><button id="scramble-music-toggle" class="scramble-audio-toggle" type="button" aria-pressed="true"><span class="scramble-audio-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="scramble-audio-copy"><strong>Background music</strong><small>Soft instrumental game loop</small></span><span class="scramble-audio-state">ON</span></button></div></div>
     <button id="scramble-begin" class="scramble-primary scramble-begin" type="button">Start puzzling →</button>
+    <button id="scramble-open-achievements" class="scramble-achievements-open" type="button"><span aria-hidden="true">🏅</span><span><strong>Achievements</strong><small>View your Word Scramble challenges</small></span><span aria-hidden="true">→</span></button>
+  </div>
+  <div id="scramble-achievements" class="scramble-panel scramble-achievements-page" hidden>
+    <header class="scramble-achievements-header">
+      <button id="scramble-achievements-back" class="scramble-quiet-control" type="button">← Back</button>
+      <div><span class="scramble-overline">WORD SCRAMBLE</span><h2>Achievements</h2><p>Challenges to sharpen your word skills.</p></div>
+    </header>
+    <div id="scramble-achievement-list" class="scramble-achievement-list" aria-live="polite"></div>
   </div>
   <div id="scramble-play" class="scramble-panel" hidden>
     <div class="scramble-topline"><span class="scramble-round-label" id="scramble-active-difficulty">LEVEL 1</span><span id="scramble-round-label">ROUND 1 OF 10</span><button id="scramble-settings" class="scramble-quiet-control" type="button" aria-label="Open game settings">⚙</button></div>
@@ -3422,7 +3412,7 @@
     </div>
     <div class="scramble-next-wrap"><button id="scramble-next" class="scramble-tool-button scramble-next-button" type="button" aria-label="Next" title="Next" hidden><svg class="scramble-tool-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button><span id="scramble-next-label">NEXT</span></div>
   </div>
-  <div id="scramble-results" class="scramble-panel scramble-results" hidden><div class="scramble-results-emblem">✦</div><span class="arcade-card-tag">ROUND COMPLETE</span><h2 id="scramble-result-title">Nicely done!</h2><p class="scramble-results-intro">Every puzzle is a chance to learn something new.</p><div class="scramble-results-grid"><div class="scramble-result"><strong id="result-score">0</strong><span>Score</span></div><div class="scramble-result"><strong id="result-correct">0 / 10</strong><span>Words found</span></div><div class="scramble-result"><strong id="result-accuracy">0%</strong><span>Accuracy</span></div><div class="scramble-result"><strong id="result-best">0</strong><span>Best score</span></div></div><div class="scramble-actions"><button id="scramble-replay" class="scramble-primary" type="button">Play again ↻</button><button id="scramble-results-back" class="scramble-secondary" type="button">Exit game</button></div></div>
+  <div id="scramble-results" class="scramble-panel scramble-results" hidden><div class="scramble-results-emblem">✦</div><span class="arcade-card-tag">ROUND COMPLETE</span><h2 id="scramble-result-title">Nicely done!</h2><p class="scramble-results-intro">Every puzzle is a chance to learn something new.</p><div class="scramble-results-grid"><div class="scramble-result"><strong id="result-score">0</strong><span>Score</span></div><div class="scramble-result"><strong id="result-correct">0 / 10</strong><span>Words found</span></div><div class="scramble-result"><strong id="result-accuracy">0%</strong><span>Accuracy</span></div><div class="scramble-result"><strong id="result-best">0</strong><span>Best score</span></div></div><p id="scramble-coin-reward" class="scramble-coin-reward" aria-live="polite"></p><div class="scramble-actions"><button id="scramble-replay" class="scramble-primary" type="button">Play again ↻</button><button id="scramble-results-back" class="scramble-secondary" type="button">Exit game</button></div></div>
 </section>
 
 <!-- =========================================================
