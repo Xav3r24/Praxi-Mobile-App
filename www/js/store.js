@@ -367,6 +367,7 @@
       totalMoves: 0,
       levelsCompleted: { easy: 0, medium: 0, hard: 0 },
       bestMoves: { easy: 0, medium: 0, hard: 0 },
+      bestTime: { easy: 0, medium: 0, hard: 0 },
       lastPlayedAt: 0
     }
   };
@@ -402,10 +403,12 @@
     const source = value && typeof value === 'object' ? value : {};
     const levels = source.levelsCompleted && typeof source.levelsCompleted === 'object' ? source.levelsCompleted : {};
     const bestMoves = source.bestMoves && typeof source.bestMoves === 'object' ? source.bestMoves : {};
+    const bestTime = source.bestTime && typeof source.bestTime === 'object' ? source.bestTime : {};
     return {
       boardsCompleted: num(source.boardsCompleted, 0), totalMoves: num(source.totalMoves, 0),
       levelsCompleted: { easy: num(levels.easy, 0), medium: num(levels.medium, 0), hard: num(levels.hard, 0) },
       bestMoves: { easy: num(bestMoves.easy, 0), medium: num(bestMoves.medium, 0), hard: num(bestMoves.hard, 0) },
+      bestTime: { easy: num(bestTime.easy, 0), medium: num(bestTime.medium, 0), hard: num(bestTime.hard, 0) },
       achievements: source.achievements && typeof source.achievements === 'object' ? Object.assign({}, source.achievements) : {},
       claimedAchievements: source.claimedAchievements && typeof source.claimedAchievements === 'object' ? Object.assign({}, source.claimedAchievements) : {},
       lastPlayedAt: num(source.lastPlayedAt, 0)
