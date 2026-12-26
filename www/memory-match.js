@@ -365,7 +365,7 @@
     $('memory-match-settings-open').addEventListener('click',function(){showScreen('memory-match-settings');updateSettingsUI();});
     $('memory-match-achievements-open').addEventListener('click',function(){showScreen('memory-match-achievements');renderAchievements();});
     document.querySelectorAll('[data-memory-back-menu]').forEach(function(b){b.addEventListener('click',function(){showScreen('memory-match-menu');});});
-    [['memory-match-sound-toggle','sound'],['memory-match-music-toggle','music']].forEach(function(p){$(p[0]).addEventListener('click',function(){memorySettings[p[1]]=!memorySettings[p[1]];saveMemorySettings();updateSettingsUI();if(p[1]==='music'){if(memorySettings.music)startMusic();else stopMusic();}});});
+    [['memory-match-sound-toggle','sound'],['memory-match-music-toggle','music']].forEach(function(p){$(p[0]).addEventListener('click',function(){memorySettings[p[1]]=!memorySettings[p[1]];saveMemorySettings();updateSettingsUI();if(p[1]==='music'&&!memorySettings.music){stopMusic();}else if(p[1]==='music'){startMusic();}});});
     $('memory-match-default-difficulty').addEventListener('change',function(){memorySettings.difficulty=this.value;saveMemorySettings();});
     $('memory-match-restart').addEventListener('click', startRound);
     $('memory-match-replay').addEventListener('click', startRound);
