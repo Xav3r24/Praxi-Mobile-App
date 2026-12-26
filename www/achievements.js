@@ -355,14 +355,11 @@
   function renderBadgeGrid(entries, unlocked) {
     const grid = document.getElementById('achievement-badge-grid');
     const heading = document.getElementById('achievement-tier-heading');
-    const count = document.getElementById('achievement-badge-count');
     const detail = document.getElementById('achievement-badge-detail');
     if (!grid) return;
 
     const tier = tiers.find(item => item.id === selectedTierId) || tiers[0];
     if (heading) heading.textContent = 'Your Badges';
-    if (count) count.textContent = entries.length + ' achievements across ' +
-      collections.filter(collection => (collection.achievements || []).length).length + ' collections';
     if (detail) {
       detail.hidden = true;
       detail.innerHTML = '';
