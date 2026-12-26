@@ -338,6 +338,7 @@
     lastPlayedAt: 0,
     coins: 0,
     coinsEarned: 0,
+    coinsByGame: { wordScramble: 0, memoryMatch: 0, soar: 0 },
     coinHistory: [],
     wordScramble: {
       achievements: {
@@ -385,6 +386,7 @@
       lastPlayedAt: num(source.lastPlayedAt, ARCADE_DEFAULTS.lastPlayedAt),
       coins: num(source.coins, ARCADE_DEFAULTS.coins),
       coinsEarned: num(source.coinsEarned, ARCADE_DEFAULTS.coinsEarned),
+      coinsByGame: Object.assign({}, ARCADE_DEFAULTS.coinsByGame, source.coinsByGame || {}),
       coinHistory: Array.isArray(source.coinHistory) ? source.coinHistory.slice(-100) : [],
       wordScramble: normalizeWordScrambleProgress(source.wordScramble)
     };
@@ -397,6 +399,7 @@
     ['bestScore', 'roundsPlayed', 'bestAccuracy', 'lastPlayedAt', 'coins', 'coinsEarned'].forEach(function (key) {
       if (incoming[key] !== undefined) next[key] = num(incoming[key], current[key]);
     });
+    if (incoming.coinsByGame && typeof incoming.coinsByGame === 'object') next.coinsByGame = Object.assign({}, current.coinsByGame, incoming.coinsByGame);
     if (Array.isArray(incoming.coinHistory)) next.coinHistory = incoming.coinHistory.slice(-100);
     if (incoming.wordScramble && typeof incoming.wordScramble === 'object') {
       next.wordScramble = normalizeWordScrambleProgress(deepMerge(current.wordScramble, incoming.wordScramble));
@@ -428,6 +431,8 @@
     };
     current.coins += reward;
     current.coinsEarned += reward;
+    const gameKey = String(details && details.game || '').trim();
+    if (gameKey) current.coinsByGame[gameKey] = num(current.coinsByGame[gameKey], 0) + reward;
     current.coinHistory.push(entry);
     current.coinHistory = current.coinHistory.slice(-100);
     writeJSON(KEYS.arcade, current);
