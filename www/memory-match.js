@@ -37,23 +37,23 @@
   // A fresh subset is selected for each board, so the same small deck
   // is not repeated every time the player opens Memory Match.
   var MEMORY_IMAGES = [
-    { id: 'rhapsody-main', label: 'Rhapsody of Realities', src: 'assets/Rhapsody.jpg' },
-    { id: 'rhapsody-early-readers', label: 'Rhapsody Early Readers', src: 'assets/Rhapsody%20early%20readers.jpeg' },
-    { id: 'rhapsody-kids', label: 'Rhapsody for Kids', src: 'assets/Rhapsody%20kids.jpeg' },
-    { id: 'rhapsody-logo', label: 'Rhapsody of Realities logo', src: 'assets/ROR%20LOGO.png' },
-    { id: 'healing-nations', label: 'Healing to the Nations', src: 'assets/Healing%20to%20the%20Nations.jpeg' },
-    { id: 'healing-kids', label: 'Healing to the Nations for Kids', src: 'assets/Healing%20to%20the%20nations%20kids.jpeg' },
-    { id: 'pastor-chris', label: 'Pastor Chris', src: 'assets/Pastorchris.jpg' },
-    { id: 'loveworld-logo', label: 'LoveWorld logo', src: 'assets/Loveworld%20logo.png' },
-    { id: 'loveworld-uk', label: 'LoveWorld UK', src: 'assets/Loveworld%20Uk.png' },
-    { id: 'loveworld-satellite', label: 'LoveWorld Satellite', src: 'assets/loveworld%20sat.png' },
-    { id: 'loveworld-tv', label: 'LoveWorld TV Ministry', src: 'assets/loveworld%20tv%20ministry.png' },
-    { id: 'loveworld-usa', label: 'LoveWorld USA', src: 'assets/loveworld%20usa.png' },
-    { id: 'loveworld-xp', label: 'LoveWorld XP', src: 'assets/loveworld%20xp.png' },
-    { id: 'power-of-mind', label: 'The Power of Your Mind', src: 'assets/power%20of%20your%20mind.jpg' },
-    { id: 'power-of-mind-revised', label: 'The Power of Your Mind, Revised Edition', src: 'assets/the-power-of-your-mindrevised-edition-1793377697.jpg' },
-    { id: 'prayathon', label: 'Prayathon', src: 'assets/Prayathon%20Logo.png' },
-    { id: 'inshot-feature', label: 'LoveWorld collection artwork', src: 'assets/InShot_20261221_215139755.png' }
+    { id: 'rhapsody-main', label: 'Rhapsody of Realities', src: 'assets/games/memory-match/images/Rhapsody.jpg' },
+    { id: 'rhapsody-early-readers', label: 'Rhapsody Early Readers', src: 'assets/games/memory-match/images/Rhapsody%20early%20readers.jpeg' },
+    { id: 'rhapsody-kids', label: 'Rhapsody for Kids', src: 'assets/games/memory-match/images/Rhapsody%20kids.jpeg' },
+    { id: 'rhapsody-logo', label: 'Rhapsody of Realities logo', src: 'assets/games/memory-match/images/ROR%20LOGO.png' },
+    { id: 'healing-nations', label: 'Healing to the Nations', src: 'assets/games/memory-match/images/Healing%20to%20the%20Nations.jpeg' },
+    { id: 'healing-kids', label: 'Healing to the Nations for Kids', src: 'assets/games/memory-match/images/Healing%20to%20the%20nations%20kids.jpeg' },
+    { id: 'pastor-chris', label: 'Pastor Chris', src: 'assets/games/memory-match/images/Pastorchris.jpg' },
+    { id: 'loveworld-logo', label: 'LoveWorld logo', src: 'assets/games/memory-match/images/Loveworld%20logo.png' },
+    { id: 'loveworld-uk', label: 'LoveWorld UK', src: 'assets/games/memory-match/images/Loveworld%20Uk.png' },
+    { id: 'loveworld-satellite', label: 'LoveWorld Satellite', src: 'assets/games/memory-match/images/loveworld%20sat.png' },
+    { id: 'loveworld-tv', label: 'LoveWorld TV Ministry', src: 'assets/games/memory-match/images/loveworld%20tv%20ministry.png' },
+    { id: 'loveworld-usa', label: 'LoveWorld USA', src: 'assets/games/memory-match/images/loveworld%20usa.png' },
+    { id: 'loveworld-xp', label: 'LoveWorld XP', src: 'assets/games/memory-match/images/loveworld%20xp.png' },
+    { id: 'power-of-mind', label: 'The Power of Your Mind', src: 'assets/games/memory-match/images/power%20of%20your%20mind.jpg' },
+    { id: 'power-of-mind-revised', label: 'The Power of Your Mind, Revised Edition', src: 'assets/games/memory-match/images/the-power-of-your-mindrevised-edition-1793377697.jpg' },
+    { id: 'prayathon', label: 'Prayathon', src: 'assets/games/memory-match/images/Prayathon%20Logo.png' },
+    { id: 'inshot-feature', label: 'LoveWorld collection artwork', src: 'assets/games/memory-match/images/InShot_20261221_215139755.png' }
   ];
 
   function goTo(name) {
