@@ -1,0 +1,55 @@
+# Praxi Intelligence Backend (Foundation)
+
+This is a separate Node.js service for server-side communication between Praxi and Praxiom Cloud. The Android app must never contain the Praxiom API key.
+
+## Current scope
+
+- Local-only HTTP service, bound to `127.0.0.1` by default.
+- `GET /health` reports whether a key is configured, never the key itself.
+- `POST /api/chat` forwards a bounded user/assistant conversation to Praxiom's `praxiom` chat model.
+- Server-side Praxi product instructions are added without replacing Praxiom's own identity.
+- Basic request validation, request-size limits, local rate limiting, timeouts and safe error mapping.
+- No database, account system, deployed endpoint, mobile UI or automatic app-data access yet.
+
+## Requirements
+
+Node.js 20.12 or newer.
+
+## Run locally
+
+From this folder:
+
+1. Copy `.env.example` to `.env`.
+2. Put your Praxiom Cloud key in `.env` after `PRAXIOM_API_KEY=`. Do not include quotes unless your key itself requires them.
+3. Run `npm test`.
+4. Run `npm start`.
+5. Open `http://127.0.0.1:8787/health` to confirm the service is running.
+
+Example chat request (does not contain your API key):
+
+```bash
+curl -X POST http://127.0.0.1:8787/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"messages":[{"role":"user","content":"Hello, Praxiom. This is a connection test for Praxi."}]}'
+```
+
+The client sends conversation turns as `messages`. For continuity, it must send the relevant previous user/assistant turns again with each request. This first version does not store conversations on the server.
+
+## Security boundary
+
+- Keep `.env` private. It is ignored by Git.
+- Never put the API key in Android assets, JavaScript, Capacitor configuration, GitHub Actions logs or a mobile build.
+- This service is intentionally loopback-only by default. Do not set `HOST=0.0.0.0`, deploy it, or expose it to the internet yet.
+- The current service does not implement user authentication. Before a hosted/mobile connection, add real user authentication, per-user authorization, abuse controls, HTTPS and production secret management.
+- CORS is disabled unless explicit origins are listed in `CORS_ORIGINS`. CORS is not authentication.
+- Do not send the user's entire local Praxi database. A future context layer should select only relevant, consented summaries.
+
+## Praxiom API
+
+The gateway uses the documented OpenAI-compatible endpoint:
+
+- Base URL: `https://cloud.praxiomai.io/v1`
+- Chat endpoint: `POST /chat/completions`
+- Model: `praxiom`
+
+A successful live request uses Praxiom Cloud credit. Automated tests use a mocked provider and do not consume credit.
