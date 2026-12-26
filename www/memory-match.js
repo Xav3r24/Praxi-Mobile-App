@@ -80,7 +80,7 @@
   function playFlipSound(){tone([540,410],'triangle',.055,.018,.018);}
   function playDealSound(){tone([620],'triangle',.07,.012,0);}
   function stopMusic(){if(musicTimer)window.clearInterval(musicTimer);musicTimer=null;}
-  function startMusic(){stopMusic();if(!memorySettings.music)return;var ctx=audioContext();if(!ctx)return;var notes=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46],i=0;musicTimer=window.setInterval(function(){var at=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(.009,at+.04);g.gain.exponentialRampToValueAtTime(.0001,at+.4);o.connect(g);g.connect(ctx.destination);o.start(at);o.stop(at+.42);},520);}
+  function startMusic(){stopMusic();if(!memorySettings.music)return;var ctx=audioContext();if(!ctx)return;var notes=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46],i=0;function begin(){if(!memorySettings.music)return;musicTimer=window.setInterval(function(){if(!memorySettings.music||document.hidden)return;var at=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(.018,at+.04);g.gain.exponentialRampToValueAtTime(.0001,at+.4);o.connect(g);g.connect(ctx.destination);o.start(at);o.stop(at+.42);},520);}if(ctx.state==='suspended')ctx.resume().then(begin).catch(function(){});else begin();}
   function getStats() {
     try { return window.PraxiStore.getArcadeStats(); }
     catch (error) { return { coins: 0, memoryMatch: { boardsCompleted: 0, levelsCompleted: {}, bestMoves: {} } }; }
@@ -334,6 +334,7 @@
     updateWallet();
     updateArcadeCard();
     updateRewardPreview();
+    startMusic();
   }
 
   function exitGame() {
@@ -348,6 +349,12 @@
   function boot() {
     if (!$('page-memory-match') || !$('start-memory-match')) return;
     $('start-memory-match').addEventListener('click', openGame);
+
+    var memoryRoot=$('page-memory-match');
+
+    if(memoryRoot)memoryRoot.addEventListener('click',function(event){var button=event.target&&event.target.closest?event.target.closest('button'):null;if(!button||button.disabled||button.classList.contains('memory-match-card'))return;tone([880],'triangle',.075,.032,0);},true);
+
+    document.addEventListener('visibilitychange',function(){if(document.hidden)stopMusic();else if(document.body.classList.contains('memory-match-immersive'))startMusic();});
     $('memory-match-back').addEventListener('click', exitGame);
     $('memory-match-exit').addEventListener('click', exitGame);
     $('memory-match-begin').addEventListener('click', startRound);
@@ -355,7 +362,7 @@
     $('memory-match-settings-open').addEventListener('click',function(){showScreen('memory-match-settings');updateSettingsUI();});
     $('memory-match-achievements-open').addEventListener('click',function(){showScreen('memory-match-achievements');renderAchievements();});
     document.querySelectorAll('[data-memory-back-menu]').forEach(function(b){b.addEventListener('click',function(){showScreen('memory-match-menu');});});
-    [['memory-match-sound-toggle','sound'],['memory-match-music-toggle','music']].forEach(function(p){$(p[0]).addEventListener('click',function(){memorySettings[p[1]]=!memorySettings[p[1]];saveMemorySettings();updateSettingsUI();if(p[1]==='music'&&!memorySettings.music){stopMusic();}});});
+    [['memory-match-sound-toggle','sound'],['memory-match-music-toggle','music']].forEach(function(p){$(p[0]).addEventListener('click',function(){memorySettings[p[1]]=!memorySettings[p[1]];saveMemorySettings();updateSettingsUI();if(p[1]==='music'){if(memorySettings.music)startMusic();else stopMusic();}});});
     $('memory-match-default-difficulty').addEventListener('change',function(){memorySettings.difficulty=this.value;saveMemorySettings();});
     $('memory-match-restart').addEventListener('click', startRound);
     $('memory-match-replay').addEventListener('click', startRound);
