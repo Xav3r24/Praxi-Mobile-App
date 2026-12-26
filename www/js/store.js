@@ -348,10 +348,18 @@
         quickThinker: false,
         sharpMind: false,
         flawlessVocabulary: false,
-        masterOfWords: false
+        masterOfWords: false,
+        fastFingers: false, puzzleVeteran: false, crosswordScholar: false,
+        hardModeAce: false, hardcoreSolver: false, hintlessHero: false,
+        pureLogic: false, flawlessStreak: false, centuryClub: false
       },
+      claimedAchievements: {},
       puzzlesCompleted: 0,
       roundsCompleted: 0,
+      quickSolves: 0,
+      perfectRounds: 0,
+      noHintRounds: 0,
+      hardRounds: 0,
       levelsCompleted: { easy: 0, medium: 0, hard: 0 }
     },
     memoryMatch: {
@@ -375,8 +383,13 @@
     const levels = source.levelsCompleted && typeof source.levelsCompleted === 'object' ? source.levelsCompleted : {};
     return {
       achievements: achievements,
+      claimedAchievements: source.claimedAchievements && typeof source.claimedAchievements === 'object' ? Object.assign({}, source.claimedAchievements) : {},
       puzzlesCompleted: num(source.puzzlesCompleted, 0),
       roundsCompleted: num(source.roundsCompleted, 0),
+      quickSolves: num(source.quickSolves, 0),
+      perfectRounds: num(source.perfectRounds, 0),
+      noHintRounds: num(source.noHintRounds, 0),
+      hardRounds: num(source.hardRounds, 0),
       levelsCompleted: {
         easy: num(levels.easy, 0),
         medium: num(levels.medium, 0),
@@ -394,6 +407,7 @@
       levelsCompleted: { easy: num(levels.easy, 0), medium: num(levels.medium, 0), hard: num(levels.hard, 0) },
       bestMoves: { easy: num(bestMoves.easy, 0), medium: num(bestMoves.medium, 0), hard: num(bestMoves.hard, 0) },
       achievements: source.achievements && typeof source.achievements === 'object' ? Object.assign({}, source.achievements) : {},
+      claimedAchievements: source.claimedAchievements && typeof source.claimedAchievements === 'object' ? Object.assign({}, source.claimedAchievements) : {},
       lastPlayedAt: num(source.lastPlayedAt, 0)
     };
   }
