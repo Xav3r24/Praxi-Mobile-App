@@ -16,6 +16,16 @@
   var boardLocked = false;
   var roundStarted = false;
   var roundFinished = false;
+  var memorySettings = { sound: true, music: true, difficulty: 'easy' };
+  var musicTimer = null;
+  var dealTimers = [];
+  var achievementDefinitions = [
+    { id: 'keen-observer', name: 'Keen Observer', requirement: 'Complete your first matching board.' },
+    { id: 'picture-perfect', name: 'Picture Perfect', requirement: 'Complete a board without a single mismatch.' },
+    { id: 'sharp-recall', name: 'Sharp Recall', requirement: 'Complete a board in 12 moves or fewer.' },
+    { id: 'memory-master', name: 'Memory Master', requirement: 'Complete a Hard board.' },
+    { id: 'collection-complete', name: 'Collection Complete', requirement: 'Match every pair in a board.' }
+  ];
 
   var DIFFICULTIES = {
     easy: { pairs: 4, label: 'Easy' },
@@ -62,6 +72,15 @@
     });
   }
 
+  function getMemorySettings() { try { memorySettings = Object.assign(memorySettings, JSON.parse(localStorage.getItem('praxiMemoryMatchSettings') || '{}')); } catch(e) {} return memorySettings; }
+  function saveMemorySettings() { try { localStorage.setItem('praxiMemoryMatchSettings', JSON.stringify(memorySettings)); } catch(e) {} }
+  function audioContext() { var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioContext.ctx)audioContext.ctx=new C();if(audioContext.ctx.state==='suspended')audioContext.ctx.resume().catch(function(){});return audioContext.ctx; }
+  function tone(notes,type,duration,peak,spacing) { if(!memorySettings.sound)return;try{var ctx=audioContext();if(!ctx)return;var now=ctx.currentTime;notes.forEach(function(freq,i){var o=ctx.createOscillator(),g=ctx.createGain(),at=now+i*spacing;o.type=type;o.frequency.setValueAtTime(freq,at);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(peak,at+.012);g.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(g);g.connect(ctx.destination);o.start(at);o.stop(at+duration+.02);});}catch(e){} }
+  function playMatchSound(){tone([659.25,783.99,987.77],'sine',.2,.045,.085);}
+  function playFlipSound(){tone([540,410],'triangle',.055,.018,.018);}
+  function playDealSound(){tone([620],'triangle',.07,.012,0);}
+  function stopMusic(){if(musicTimer)window.clearInterval(musicTimer);musicTimer=null;}
+  function startMusic(){stopMusic();if(!memorySettings.music)return;var ctx=audioContext();if(!ctx)return;var notes=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46],i=0;musicTimer=window.setInterval(function(){var at=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(.009,at+.04);g.gain.exponentialRampToValueAtTime(.0001,at+.4);o.connect(g);g.connect(ctx.destination);o.start(at);o.stop(at+.42);},520);}
   function getStats() {
     try { return window.PraxiStore.getArcadeStats(); }
     catch (error) { return { coins: 0, memoryMatch: { boardsCompleted: 0, levelsCompleted: {}, bestMoves: {} } }; }
@@ -119,7 +138,7 @@
 
   function stopTimer() {
     if (timer) window.clearInterval(timer);
-    timer = null;
+    timer = null; dealTimers.forEach(window.clearTimeout); dealTimers=[];
     if (mismatchTimer) window.clearTimeout(mismatchTimer);
     mismatchTimer = null;
   }
@@ -160,14 +179,7 @@
     return button;
   }
 
-  function renderBoard() {
-    var board = $('memory-match-board');
-    if (!board) return;
-    board.innerHTML = '';
-    deck.forEach(function (card, index) {
-      board.appendChild(makeCard(card, index));
-    });
-  }
+  function renderBoard() { var board=$('memory-match-board');if(!board)return;board.innerHTML='';dealTimers.forEach(window.clearTimeout);dealTimers=[];deck.forEach(function(card,index){var el=makeCard(card,index);board.appendChild(el);dealTimers.push(window.setTimeout(function(){el.classList.add('is-dealt');playDealSound();},index*58));}); }
 
   function setMessage(message) {
     var element = $('memory-match-message');
@@ -183,6 +195,7 @@
     if (boardLocked || roundFinished || button.classList.contains('is-flipped') || button.classList.contains('is-matched')) return;
     startTimer();
     button.classList.add('is-flipped');
+    playFlipSound();
     button.setAttribute('aria-pressed', 'true');
     button.setAttribute('aria-label', 'Revealed card: ' + cardData.image.label);
 
@@ -197,6 +210,7 @@
     updateStats();
 
     if (CORE.isMatch(firstCard.data, secondCard.data)) {
+      playMatchSound();
       firstCard.button.classList.add('is-matched');
       secondCard.button.classList.add('is-matched');
       firstCard.button.disabled = true;
@@ -234,6 +248,7 @@
 
   function startRound() {
     if (!CORE) return;
+    stopMusic();
     stopTimer();
     difficulty = DIFFICULTIES[difficulty] ? difficulty : 'easy';
     var created = CORE.createDeck(MEMORY_IMAGES, DIFFICULTIES[difficulty].pairs);
@@ -250,13 +265,13 @@
     $('memory-match-results').hidden = true;
     $('memory-match-play').hidden = false;
     setMessage('Find your first pair.');
-    updateStats();
+    updateStats(); startMusic();
     renderBoard();
   }
 
   function finishRound() {
     if (roundFinished) return;
-    roundFinished = true;
+    roundFinished = true; stopMusic();
     stopTimer();
     var progress = getProgress();
     var levels = Object.assign({ easy: 0, medium: 0, hard: 0 }, progress.levelsCompleted || {});
@@ -264,6 +279,12 @@
     levels[difficulty] = (levels[difficulty] || 0) + 1;
     best[difficulty] = best[difficulty] ? Math.min(best[difficulty], moves) : moves;
     var completed = (progress.boardsCompleted || 0) + 1;
+    var achievements = Object.assign({}, progress.achievements || {});
+    achievements['keen-observer'] = true;
+    if (moves === DIFFICULTIES[difficulty].pairs) achievements['picture-perfect'] = true;
+    if (moves <= 12) achievements['sharp-recall'] = true;
+    if (difficulty === 'hard') achievements['memory-master'] = true;
+    achievements['collection-complete'] = true;
     var totalMoves = (progress.totalMoves || 0) + moves;
     try {
       window.PraxiStore.saveMemoryMatchProgress({
@@ -271,6 +292,7 @@
         totalMoves: totalMoves,
         levelsCompleted: levels,
         bestMoves: best,
+        achievements: achievements,
         lastPlayedAt: Date.now()
       });
     } catch (error) {}
@@ -297,21 +319,22 @@
     updateArcadeCard();
   }
 
+  function showScreen(id){['memory-match-menu','memory-match-settings','memory-match-achievements','memory-match-setup','memory-match-play','memory-match-results'].forEach(function(k){var e=$(k);if(e)e.hidden=k!==id;});}
+  function renderAchievements(){var host=$('memory-match-achievement-list');if(!host)return;var unlocked=getProgress().achievements||{};host.innerHTML=achievementDefinitions.map(function(item){var done=!!unlocked[item.id];return '<article class="memory-match-achievement '+(done?'is-unlocked':'is-locked')+'"><div class="memory-match-achievement-copy"><strong>'+item.name+'</strong><p>'+item.requirement+'</p><span>'+(done?'Completed':'Locked')+'</span></div><span class="memory-match-achievement-mark" aria-label="'+(done?'Completed':'Locked')+'">'+(done?'✓':'⌑')+'</span></article>';}).join('');}
+  function updateSettingsUI(){[['memory-match-sound-toggle',memorySettings.sound],['memory-match-music-toggle',memorySettings.music]].forEach(function(p){var e=$(p[0]);if(e){e.classList.toggle('is-on',!!p[1]);e.setAttribute('aria-checked',String(!!p[1]));}});var s=$('memory-match-default-difficulty');if(s)s.value=memorySettings.difficulty;}
   function openGame() {
-    stopTimer();
+    stopTimer(); stopMusic(); getMemorySettings();
     document.body.classList.add('memory-match-immersive');
     goTo('memory-match');
     setGamesNav();
-    $('memory-match-setup').hidden = false;
-    $('memory-match-play').hidden = true;
-    $('memory-match-results').hidden = true;
+    showScreen('memory-match-menu'); updateSettingsUI();
     updateWallet();
     updateArcadeCard();
     updateRewardPreview();
   }
 
   function exitGame() {
-    stopTimer();
+    stopTimer(); stopMusic();
     document.body.classList.remove('memory-match-immersive');
     goTo('games');
     setGamesNav();
@@ -325,12 +348,18 @@
     $('memory-match-back').addEventListener('click', exitGame);
     $('memory-match-exit').addEventListener('click', exitGame);
     $('memory-match-begin').addEventListener('click', startRound);
+    $('memory-match-play-open').addEventListener('click',function(){showScreen('memory-match-setup');difficulty=memorySettings.difficulty||'easy';document.querySelectorAll('[data-memory-difficulty]').forEach(function(b){var yes=b.dataset.memoryDifficulty===difficulty;b.classList.toggle('is-selected',yes);b.setAttribute('aria-pressed',String(yes));});updateRewardPreview();});
+    $('memory-match-settings-open').addEventListener('click',function(){showScreen('memory-match-settings');updateSettingsUI();});
+    $('memory-match-achievements-open').addEventListener('click',function(){showScreen('memory-match-achievements');renderAchievements();});
+    document.querySelectorAll('[data-memory-back-menu]').forEach(function(b){b.addEventListener('click',function(){showScreen('memory-match-menu');});});
+    [['memory-match-sound-toggle','sound'],['memory-match-music-toggle','music']].forEach(function(p){$(p[0]).addEventListener('click',function(){memorySettings[p[1]]=!memorySettings[p[1]];saveMemorySettings();updateSettingsUI();if(p[1]==='music'){if(memorySettings.music)startMusic();else stopMusic();}});});
+    $('memory-match-default-difficulty').addEventListener('change',function(){memorySettings.difficulty=this.value;saveMemorySettings();});
     $('memory-match-restart').addEventListener('click', startRound);
     $('memory-match-replay').addEventListener('click', startRound);
 
     document.querySelectorAll('[data-memory-difficulty]').forEach(function (button) {
       button.addEventListener('click', function () {
-        difficulty = button.dataset.memoryDifficulty;
+        difficulty = button.dataset.memoryDifficulty; memorySettings.difficulty=difficulty; saveMemorySettings();
         document.querySelectorAll('[data-memory-difficulty]').forEach(function (option) {
           var selected = option === button;
           option.classList.toggle('is-selected', selected);
@@ -340,6 +369,7 @@
       });
     });
 
+    getMemorySettings(); updateSettingsUI();
     if (window.PraxiStore && window.PraxiStore.ready) {
       window.PraxiStore.ready().then(function () {
         updateWallet();
