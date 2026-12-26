@@ -1,5 +1,10 @@
-﻿# ---- Dependencies ----
+# ---- Dependencies ----
 node_modules/
+
+# ---- Secrets and local environment ----
+.env
+.env.*
+!.env.example
 
 # ---- OS / editor cruft ----
 .DS_Store
