@@ -37,5 +37,7 @@
   "dormantEyeSize": 90,
   "userName": "",
   "userNamePrompted": false,
-  "scrambleSoundEnabled": true
+  "scrambleSoundEnabled": true,
+  "scrambleMusicEnabled": true,
+  "wordScrambleTheme": "meadow"
 }
