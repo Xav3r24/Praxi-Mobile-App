@@ -165,3 +165,8 @@ test('Dormant Eye reveals an explicit disable control on long press', () => {
   assert.match(floatingService, /if \(!longPressTriggered\)\s*\{\s*showManualCompanion\(\)/);
   assert.match(floatingService, /return START_NOT_STICKY/);
 });
+
+test('Badge heading and muted count stack on narrow screens without overlapping', () => {
+  assert.match(styles, /@media\(max-width:520px\)\{\.achievement-badges-heading\{align-items:flex-start;flex-direction:column;gap:4px\}/);
+  assert.match(styles, /\.achievement-badge-count\{max-width:100%;text-align:left;white-space:normal/);
+});
