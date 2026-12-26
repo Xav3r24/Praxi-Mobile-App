@@ -113,6 +113,6 @@ test('Memory Match sound and music switches control separate audio channels and 
   assert.match(game, /function startMusic\(\)\{stopMusic\(\);if\(!memorySettings\.music\)return/);
   assert.match(game, /localStorage\.setItem\('praxiMemoryMatchSettings'/);
   assert.match(game, /memorySettings\[p\[1\]\]=!memorySettings\[p\[1\]\];saveMemorySettings\(\)/);
-  assert.match(game, /function startRound\(\)\{[^]*?audioContext\(\);/);
+  assert.match(game, /function startRound\s*\(\)\s*\{[^]*?audioContext\(\);/);
   assert.match(game, /if\(p\[1\]==='music'&&!memorySettings\.music\)\{stopMusic\(\);\}/);
 });
