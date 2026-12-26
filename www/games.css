@@ -631,9 +631,9 @@ body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-
 
 
 /* Word Scramble utility controls: matching touch targets and crisp line icons. */
-#page-word-scramble .scramble-tool-button{width:60px;height:60px;min-width:60px;min-height:60px;padding:0;border:1px solid rgba(255,226,157,.78);border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f4d47e,#bd812e);color:#fff;box-shadow:0 4px 0 #75471c,0 8px 18px rgba(0,0,0,.26);font-size:0;line-height:1}
+#page-word-scramble .scramble-tool-button{width:60px;height:60px;min-width:60px;min-height:60px;padding:0;border:1px solid color-mix(in srgb,var(--ws-accent) 78%,white);border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,color-mix(in srgb,var(--ws-accent) 92%,white),color-mix(in srgb,var(--ws-accent) 78%,black));color:var(--ws-accent-ink);box-shadow:0 4px 0 color-mix(in srgb,var(--ws-accent) 55%,black),0 8px 18px rgba(0,0,0,.26);font-size:0;line-height:1}
 #page-word-scramble .scramble-tool-button .scramble-tool-icon{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#page-word-scramble .scramble-tool-button:active:not(:disabled){transform:translateY(2px) scale(.97);box-shadow:0 2px 0 #75471c,0 4px 10px rgba(0,0,0,.22)}
+#page-word-scramble .scramble-tool-button:active:not(:disabled){transform:translateY(2px) scale(.97);box-shadow:0 2px 0 color-mix(in srgb,var(--ws-accent) 55%,black),0 4px 10px rgba(0,0,0,.22)}
 #page-word-scramble .scramble-next-button{width:60px;height:60px;min-width:60px;min-height:60px;padding:0;font-size:0}
 #page-word-scramble .scramble-next-button .scramble-tool-icon{width:25px;height:25px}
 @media(max-width:380px){#page-word-scramble .scramble-tool-button,#page-word-scramble .scramble-next-button{width:60px;height:60px;min-width:60px;min-height:60px}}
@@ -864,7 +864,7 @@ body.memory-match-immersive #page-memory-match{display:block}
 /* Keep the Aurora palette teal-green from the full-page backdrop through the panels and card backs. */
 #page-memory-match[data-board-theme="aurora"]{background:radial-gradient(ellipse at 50% 0%,rgba(104,204,160,.22),transparent 48%),linear-gradient(155deg,#102a25,#183a31 50%,#101f1c)}
 
-#page-word-scramble .scramble-menu-play{width:min(100%,290px);min-height:56px;border:1px solid rgba(255,236,190,.55);border-radius:16px;background:linear-gradient(110deg,#e9c36e,#bd8b37);box-shadow:0 9px 24px rgba(0,0,0,.25);color:#30200d;font-size:16px;font-weight:900;cursor:pointer}
+#page-word-scramble .scramble-menu-play{width:min(100%,290px);min-height:56px;border:1px solid color-mix(in srgb,var(--ws-accent) 78%,white);border-radius:16px;background:linear-gradient(110deg,color-mix(in srgb,var(--ws-accent) 96%,white),color-mix(in srgb,var(--ws-accent) 72%,black));box-shadow:0 9px 24px rgba(0,0,0,.25);color:var(--ws-accent-ink);font-size:16px;font-weight:900;cursor:pointer}
 #page-word-scramble .scramble-menu-play:active{transform:translateY(1px)}
 
 /* Supplied promotional artwork for the two playable Arcade games. */
