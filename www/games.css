@@ -579,7 +579,7 @@ body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-
 #page-word-scramble .scramble-crossword{aspect-ratio:auto}
 #page-word-scramble .scramble-panel .scramble-challenge-heading{margin-top:14px}
 
-#page-word-scramble .scramble-hint{position:fixed;z-index:8003;left:50%;bottom:calc(env(safe-area-inset-bottom) + 82px);transform:translateX(-50%);width:min(88vw,380px);margin:0;padding:12px 16px;border-radius:14px;box-shadow:0 12px 35px #0008;text-align:center;font-weight:650}
+#page-word-scramble .scramble-hint{position:fixed;z-index:9500;left:50%;top:20px;bottom:auto;transform:translateX(-50%);width:min(88vw,380px);max-width:calc(100vw - 28px);margin:0;padding:12px 16px;border-radius:14px;box-shadow:0 12px 35px #0008;text-align:center;font-weight:650;pointer-events:none}
 
 /* Motion language: tactile controls, lively crossword reveal, gentle screen transitions */
 #page-word-scramble button,
@@ -610,7 +610,7 @@ body.word-scramble-immersive{overflow:hidden}body.word-scramble-immersive #page-
 @keyframes ws-screen-enter{0%{opacity:0;transform:translateY(14px) scale(.99);filter:blur(3px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @keyframes ws-answer-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 @keyframes ws-choice-select{0%{transform:scale(.96)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
-@keyframes ws-hint-appear{0%{opacity:0;transform:translateY(8px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ws-hint-appear{0%{opacity:0;transform:translateX(-50%) translateY(8px) scale(.97)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#page-word-scramble button,#page-word-scramble .scramble-choice,#page-word-scramble .scramble-theme,#page-word-scramble .crossword-cell,#page-word-scramble input{transition:none!important}#page-word-scramble .crossword-cell.tile-enter,#page-word-scramble .screen-enter,#page-word-scramble .answer-shake,#page-word-scramble .scramble-choice.is-selected,#page-word-scramble .scramble-theme.is-selected,#page-word-scramble .scramble-hint:not([hidden]),#page-word-scramble .crossword-cell.is-found{animation:none!important}}
 
 /* Word Scramble: compact circular action controls */
