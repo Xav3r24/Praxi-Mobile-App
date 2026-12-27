@@ -125,8 +125,8 @@ test('Word Scramble uses circular icon controls and a compact next-word action',
   assert.match(styles, /scramble-next-wrap/);
   assert.match(styles, /align-items:center!important/);
   assert.match(styles, /margin:0 auto!important/);
-    assert.match(styles, /@keyframes ws-hint-appear\{0%\{opacity:0;transform:translateY\(8px\) scale\(\.97\)\}100%\{opacity:1;transform:translateY\(0\) scale\(1\)\}\}/);
-  assert.doesNotMatch(styles, /@keyframes ws-hint-appear[^\n]*translate\(-50%/);});
+  assert.match(styles, /@keyframes ws-hint-appear\{0%\{opacity:0;transform:translateX\(-50%\) translateY\(8px\) scale\(\.97\)\}100%\{opacity:1;transform:translateX\(-50%\) translateY\(0\) scale\(1\)\}\}/);
+  assert.match(styles, /\.scramble-hint\{[^}]*position:fixed;z-index:9500;left:50%;top:20px/);});
 
 test('Word Scramble plays synthesized success and level-complete sound cues', () => {
   assert.match(gameUi, /function playGameSound\(kind\)/);
