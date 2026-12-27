@@ -7856,7 +7856,7 @@ border: 1px solid var(--accent-soft);
   transition: width .28s ease, background-color .2s ease;
 }
 
-/* Keep Quick Notes tools below notification/companion overlay layers. */
+/* Keep Quick Notes tools in the base layer so navigation can overlay them. */
 #page-new-note .new-note-sticky-tools,
 #page-new-note .new-note-toolbar {
   position: relative;
