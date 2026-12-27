@@ -3756,7 +3756,7 @@ if (openDailyGoalsDashboard) {
               'span:last-child'
             )?.textContent
               ?.trim() ===
-            'Daily Goals'
+            'Goals'
         );
 
 
