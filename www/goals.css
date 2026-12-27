@@ -487,3 +487,63 @@ body.goals-dialog-open { overflow: hidden; }
 .goal-dialog-cancel { border:1px solid var(--border,rgba(255,255,255,.12)); background:transparent; color:var(--text-secondary,#a7acb5); }
 .goal-dialog-confirm { border:0; background:#5273e8; color:white; }
 @media (max-width:760px) { .daily-goals-page { padding:20px 15px calc(30px + env(safe-area-inset-bottom)); } .daily-goals-header h1 { font-size:24px; } }
+
+
+/* Unified overview: one shared card containing the introduction and both
+   progress summaries, rather than three independent floating cards. */
+.goals-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px;
+  margin: 4px 0 22px;
+  padding: 22px;
+  border: 1px solid var(--border, rgba(255,255,255,.09));
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(82,115,232,.10), transparent 42%),
+    var(--surface, rgba(25,34,49,.94));
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+.goals-overview-intro,
+.goals-overview-stat {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.goals-overview-intro {
+  justify-content: center;
+}
+.goals-overview-stats {
+  align-self: center;
+  gap: 18px;
+}
+.goals-overview-stat + .goals-overview-stat {
+  padding-left: 18px;
+  border-left: 1px solid var(--border, rgba(255,255,255,.09));
+}
+.goals-overview-mini-fill.is-empty {
+  width: 0 !important;
+  background: transparent !important;
+}
+.goals-overview-mini-track {
+  border: 1px solid var(--border-strong, rgba(255,255,255,.14));
+  background: transparent;
+}
+@media (max-width: 760px) {
+  .goals-overview {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 18px;
+  }
+  .goals-overview-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .goals-overview-stat + .goals-overview-stat {
+    padding-left: 12px;
+  }
+}
