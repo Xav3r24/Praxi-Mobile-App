@@ -12,6 +12,7 @@
   const KEYS = {
     settings: 'praxi.settings',
     goals: 'praxi.dailyGoals',
+    seasonalGoals: 'praxi.seasonalGoals',
     moments: 'praxi.momentLedger',
     rhapsody: 'praxi.rhapsody',
     customConfessions: 'praxi.customConfessions',
@@ -164,6 +165,19 @@
   function saveGoals(goals) {
     writeJSON(KEYS.goals, goals || getGoals());
     return getGoals();
+  }
+
+  // Long-running goals are stored separately from the daily rollover
+  // structure so they are never archived or reset when a new day begins.
+  function getSeasonalGoals() {
+    const saved = readJSON(KEYS.seasonalGoals, []);
+    return Array.isArray(saved) ? saved.filter((goal) => goal && typeof goal === 'object') : [];
+  }
+
+  function saveSeasonalGoals(goals) {
+    const safeGoals = Array.isArray(goals) ? goals.filter((goal) => goal && typeof goal === 'object') : [];
+    writeJSON(KEYS.seasonalGoals, safeGoals);
+    return getSeasonalGoals();
   }
 
   function getMoments() { return readJSON(KEYS.moments, []); }
@@ -505,6 +519,8 @@
     getMessages: getMessages,
     getGoals: getGoals,
     saveGoals: saveGoals,
+    getSeasonalGoals: getSeasonalGoals,
+    saveSeasonalGoals: saveSeasonalGoals,
     ensureCurrentDay: ensureCurrentDay,
     todayStr: todayStr,
     getMoments: getMoments,
