@@ -126,23 +126,31 @@
     }
   }
 
-  function updateOverview() {
-    const dailyState = window.PraxiStore.ensureCurrentDay();
-    const daily = dailyState && dailyState.today && Array.isArray(dailyState.today.goals)
-      ? dailyState.today.goals : [];
-    const dailyDone = daily.filter(item => item && item.completed).length;
-    const dailyPercent = daily.length ? Math.round(dailyDone / daily.length * 100) : 0;
+  function updateOverview(dailyProgress) {
+    // Daily Goals is backed by the native bridge. Use the exact counts
+    // emitted by its working progress calculation, never a parallel store.
+    const daily = dailyProgress && Number.isFinite(dailyProgress.total)
+      ? dailyProgress : null;
     const active = goals.filter(goal => ['active', 'paused'].includes(goal.status));
     const seasonalPercent = active.length
       ? Math.round(active.reduce((sum, goal) => sum + progressFor(goal), 0) / active.length)
       : 0;
 
-    if (overviewDaily) overviewDaily.textContent = daily.length ? dailyDone + ' of ' + daily.length : 'No goals yet';
+    if (overviewDaily && daily) {
+      overviewDaily.textContent = daily.total
+        ? daily.completed + ' of ' + daily.total : 'No goals yet';
+    }
     if (overviewSeasonal) overviewSeasonal.textContent = active.length
       ? active.length + ' active · ' + seasonalPercent + '% avg.'
       : 'No active goals';
-    if (overviewDailyBar) overviewDailyBar.style.width = dailyPercent + '%';
-    if (overviewSeasonalBar) overviewSeasonalBar.style.width = seasonalPercent + '%';
+    if (overviewDailyBar && daily) {
+      overviewDailyBar.style.width = daily.percentage + '%';
+      overviewDailyBar.classList.toggle('is-empty', daily.percentage === 0);
+    }
+    if (overviewSeasonalBar) {
+      overviewSeasonalBar.style.width = seasonalPercent + '%';
+      overviewSeasonalBar.classList.toggle('is-empty', seasonalPercent === 0);
+    }
   }
 
   function makeEmptyState(title, message) {
