@@ -2432,7 +2432,7 @@ if (confessionCategoryBackButton) {
                 break;
 
 
-              case 'Daily Goals':
+              case 'Goals':
 
                 showPage(
                   'daily-goals'
