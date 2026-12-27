@@ -520,7 +520,7 @@
     }
   }
 
-  window.addEventListener('praxi:daily-goals-updated', updateOverview);
+  window.addEventListener('praxi:daily-goals-updated', event => updateOverview(event.detail));
   initialize();
   window.PraxiGoals = Object.freeze({
     refresh: initialize,
