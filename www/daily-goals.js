@@ -469,7 +469,7 @@ function renderTodayGoals() {
       typeof window.PraxiNative.postDailyGoalCompletion === 'function') {
     try {
       window.PraxiNative.postDailyGoalCompletion(
-        String(goal.title || 'Daily goal'),
+        String(goal.title || 'Goal'),
         completed,
         total,
         completed === total && total > 0
@@ -657,7 +657,7 @@ function openAddGoalDialog() {
   addGoalDialog
     .querySelector('h2')
     .textContent =
-      'Add Daily Goal';
+      'Add Goal';
 
 
   addGoalDialog
@@ -704,7 +704,7 @@ function openEditGoalDialog(
   addGoalDialog
     .querySelector('h2')
     .textContent =
-      'Edit Daily Goal';
+      'Edit Goal';
 
 
   addGoalDialog
@@ -754,7 +754,7 @@ function closeAddGoalDialog() {
   addGoalDialog
     .querySelector('h2')
     .textContent =
-      'Add Daily Goal';
+      'Add Goal';
 
 
   addGoalDialog
