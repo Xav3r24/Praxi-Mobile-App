@@ -631,6 +631,9 @@ function updateProgress() {
 
   progressBar.style.width =
     `${percentage}%`;
+
+  // Keep the unified Goals overview in sync with the existing daily engine.
+  window.dispatchEvent(new CustomEvent('praxi:daily-goals-updated'));
 }
 
 /* =========================================================
