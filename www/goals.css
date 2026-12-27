@@ -436,3 +436,54 @@ body.goals-dialog-open { overflow: hidden; }
   .seasonal-form-field.full { grid-column: auto; }
   .seasonal-toolbar { align-items: flex-start; }
 }
+
+/* Daily Goals view styling, retained under the unified Goals page. */
+.daily-goals-page { width:100%; min-height:100%; padding:32px 38px 44px; color:var(--text-primary,#f4f5f7); }
+.daily-goals-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.daily-goals-header h1 { margin:0; color:var(--text-primary,#f4f5f7); font-size:28px; font-weight:750; letter-spacing:-.04em; }
+.daily-goals-header p { margin:7px 0 0; color:var(--text-secondary,#a7acb5); font-size:12px; }
+.daily-goals-tabs { display:flex; gap:5px; width:fit-content; margin-bottom:17px; padding:4px; border:1px solid var(--border,rgba(255,255,255,.08)); border-radius:12px; background:var(--surface-soft,#111419); }
+.daily-goals-tab { min-height:34px; padding:0 15px; border:0; border-radius:9px; background:transparent; color:var(--text-secondary,#a7acb5); font:inherit; font-size:11px; font-weight:700; cursor:pointer; }
+.daily-goals-tab.active { background:var(--surface-hover,#191d23); color:var(--text-primary,#f4f5f7); box-shadow:0 2px 8px rgba(0,0,0,.12); }
+.daily-goals-section { width:100%; }
+.daily-goals-section:not(.hidden) { animation:goalsViewIn .2s ease-out; }
+.daily-goals-section .section-heading { margin:0 0 13px; }
+.daily-goals-section .section-heading h2 { margin:0; color:var(--text-primary,#f4f5f7); font-size:17px; }
+.daily-goals-section .section-heading p { margin:5px 0 0; color:var(--text-secondary,#a7acb5); font-size:11px; }
+.goals-list,.history-list { display:flex; flex-direction:column; gap:9px; margin-bottom:13px; }
+.goal-card { display:flex; align-items:center; gap:12px; width:100%; padding:13px 15px; border:1px solid var(--border,rgba(255,255,255,.08)); border-radius:13px; background:var(--surface,#14171c); box-shadow:0 5px 17px rgba(0,0,0,.07); transition:transform .16s ease,border-color .16s ease; }
+.goal-card.completed { opacity:.72; }
+.goal-checkbox { width:19px; height:19px; flex:0 0 auto; margin:0; accent-color:#5273e8; cursor:pointer; }
+.goal-title { flex:1; min-width:0; color:var(--text-primary,#f4f5f7); font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+.goal-card.completed .goal-title { color:var(--text-muted,#6f7580); text-decoration:line-through; }
+.edit-goal-button { width:30px; height:30px; flex:0 0 auto; border:0; border-radius:8px; background:transparent; color:var(--text-secondary,#a7acb5); cursor:pointer; }
+.edit-goal-button:hover { background:var(--accent-soft,rgba(82,115,232,.14)); color:var(--text-primary,#f4f5f7); }
+.add-goal-button { width:100%; min-height:43px; padding:10px 14px; border:1px dashed var(--border-strong,rgba(255,255,255,.12)); border-radius:12px; background:var(--surface-soft,#111419); color:var(--text-primary,#f4f5f7); font:inherit; font-size:12px; font-weight:700; cursor:pointer; transition:background .16s ease,border-color .16s ease; }
+.add-goal-button:hover { border-color:var(--accent,#5273e8); background:var(--accent-soft,rgba(82,115,232,.14)); }
+.progress-card { margin-top:15px; padding:15px; border:1px solid var(--border,rgba(255,255,255,.08)); border-radius:14px; background:var(--surface,#14171c); }
+.progress-text { margin-bottom:9px; color:var(--text-secondary,#a7acb5); font-size:11px; }
+.progress-text strong { color:var(--text-primary,#f4f5f7); }
+.progress-track { width:100%; height:7px; overflow:hidden; border-radius:99px; background:rgba(255,255,255,.09); }
+.progress-bar { height:100%; border-radius:inherit; background:linear-gradient(90deg,#5273e8,#86a0ff); transition:width .25s ease; }
+.history-day { padding:15px; border:1px solid var(--border,rgba(255,255,255,.08)); border-radius:13px; background:var(--surface,#14171c); }
+.history-date { margin-bottom:11px; color:var(--text-primary,#f4f5f7); font-size:12px; font-weight:750; }
+.history-goals { display:flex; flex-direction:column; gap:8px; }
+.history-goal { display:flex; align-items:center; gap:9px; color:var(--text-secondary,#a7acb5); font-size:11px; }
+.history-goal-box { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; border:1px solid var(--border-strong,rgba(255,255,255,.15)); border-radius:5px; }
+.history-goal.completed .history-goal-box { border-color:#5273e8; background:#5273e8; color:white; font-size:10px; }
+.history-goal.completed .history-goal-title { text-decoration:line-through; opacity:.7; }
+.history-summary { margin-top:12px; padding-top:10px; border-top:1px solid var(--border,rgba(255,255,255,.08)); color:var(--text-muted,#6f7580); font-size:10px; font-weight:700; }
+.empty-state { padding:30px 15px; color:var(--text-secondary,#a7acb5); text-align:center; font-size:11px; line-height:1.6; }
+.empty-state strong { display:block; margin-bottom:5px; color:var(--text-primary,#f4f5f7); font-size:13px; }
+.goal-dialog-overlay { position:fixed; inset:0; z-index:1100; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(4,9,18,.65); backdrop-filter:blur(7px); }
+.goal-dialog-overlay.hidden { display:none !important; }
+.goal-dialog { width:min(100%,420px); padding:23px; border:1px solid var(--border,rgba(255,255,255,.12)); border-radius:18px; background:var(--surface,#14171c); box-shadow:0 22px 65px rgba(0,0,0,.32); }
+.goal-dialog h2 { margin:0; color:var(--text-primary,#f4f5f7); font-size:19px; }
+.goal-dialog p { margin:7px 0 15px; color:var(--text-secondary,#a7acb5); font-size:11px; }
+#goalInput { width:100%; min-height:42px; padding:10px 12px; border:1px solid var(--border-strong,rgba(255,255,255,.13)); border-radius:10px; outline:none; background:var(--bg,#0d0f12); color:var(--text-primary,#f4f5f7); font:inherit; font-size:12px; }
+#goalInput:focus { border-color:var(--accent,#5273e8); box-shadow:0 0 0 3px var(--accent-soft,rgba(82,115,232,.14)); }
+.goal-dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+.goal-dialog-actions button { min-height:36px; padding:0 13px; border-radius:9px; font:inherit; font-size:11px; font-weight:700; cursor:pointer; }
+.goal-dialog-cancel { border:1px solid var(--border,rgba(255,255,255,.12)); background:transparent; color:var(--text-secondary,#a7acb5); }
+.goal-dialog-confirm { border:0; background:#5273e8; color:white; }
+@media (max-width:760px) { .daily-goals-page { padding:20px 15px calc(30px + env(safe-area-inset-bottom)); } .daily-goals-header h1 { font-size:24px; } }
