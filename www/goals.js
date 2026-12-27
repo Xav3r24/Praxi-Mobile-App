@@ -309,7 +309,18 @@
       });
       actions.appendChild(pause);
     }
-    if (goal.status !== 'archived') {
+    if (goal.status === 'archived') {
+      const restore = document.createElement('button');
+      restore.type = 'button';
+      restore.className = 'seasonal-action-secondary';
+      restore.textContent = 'Restore';
+      restore.addEventListener('click', async () => {
+        goal.status = 'active';
+        goal.updatedAt = new Date().toISOString();
+        await persist();
+      });
+      actions.appendChild(restore);
+    } else {
       const archive = document.createElement('button');
       archive.type = 'button';
       archive.className = 'seasonal-action-secondary';
@@ -497,7 +508,7 @@
       setMode('daily');
     } catch (error) {
       console.error('[goals] Could not initialize seasonal goals', error);
-      list.replaceChildren(makeEmptyState('Goals could not be loaded', 'Please close and reopen Praxi. Your existing Daily Goals have not been changed.'));
+      list.replaceChildren(makeEmptyState('Goals could not be loaded', 'Please close and reopen Praxi. Your existing daily goals have not been changed.'));
     }
   }
 
