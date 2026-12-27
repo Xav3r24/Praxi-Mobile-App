@@ -181,10 +181,11 @@
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.checked = milestone.completed;
+        checkbox.disabled = goal.status === 'archived';
         checkbox.addEventListener('change', async () => {
           const current = goals.find(item => item.id === goal.id);
           const target = current && current.milestones.find(item => item.id === milestone.id);
-          if (!target || current.status === 'completed' || current.status === 'archived') return;
+          if (!target || current.status === 'archived') return;
           target.completed = checkbox.checked;
           target.completedAt = checkbox.checked ? new Date().toISOString() : null;
           current.updatedAt = new Date().toISOString();
@@ -289,6 +290,13 @@
 
     const actions = document.createElement('div');
     actions.className = 'seasonal-goal-actions';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'seasonal-action-secondary';
+    edit.textContent = 'Edit';
+    edit.addEventListener('click', () => openDialog(goal));
+    if (goal.status !== 'archived') actions.appendChild(edit);
+
     if (goal.status === 'active' || goal.status === 'paused') {
       const pause = document.createElement('button');
       pause.type = 'button';
@@ -368,12 +376,22 @@
     if (seasonalView) seasonalView.hidden = currentMode !== 'seasonal';
   }
 
-  function openDialog() {
-    editingId = null;
+  function openDialog(goal) {
+    editingId = goal ? goal.id : null;
     form.reset();
-    $('#seasonal-goal-start').value = today();
-    durationInput.value = 'monthly';
-    endInput.value = addMonthsAsEndDate(today(), 1);
+    const source = goal ? normalizeGoal(goal) : null;
+    $('#seasonal-goal-title').value = source ? source.title : '';
+    $('#seasonal-goal-description').value = source ? source.description : '';
+    $('#seasonal-goal-category').value = source ? source.category : 'personal';
+    $('#seasonal-goal-priority').value = source ? source.priority : 'normal';
+    startInput.value = source ? source.startDate : today();
+    durationInput.value = source ? source.duration : 'monthly';
+    endInput.value = source ? source.endDate : addMonthsAsEndDate(today(), 1);
+    $('#seasonal-goal-milestones').value = source
+      ? source.milestones.map(item => item.title).join('\n') : '';
+    $('#seasonal-goal-dialog-title').textContent = source ? 'Edit seasonal goal' : 'Create a seasonal goal';
+    $('.seasonal-dialog-submit').textContent = source ? 'Save changes' : 'Create goal';
+    $('#seasonal-goal-form-status').textContent = '';
     dialog.hidden = false;
     document.body.classList.add('goals-dialog-open');
     $('#seasonal-goal-title').focus();
@@ -397,6 +415,7 @@
   $('#seasonal-goal-cancel').addEventListener('click', closeDialog);
   $('#seasonal-goal-close').addEventListener('click', closeDialog);
   dialog.addEventListener('click', event => { if (event.target === dialog) closeDialog(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !dialog.hidden) closeDialog(); });
   durationInput.addEventListener('change', updateSuggestedEnd);
   startInput.addEventListener('change', updateSuggestedEnd);
   if (filterInput) filterInput.addEventListener('change', () => { filter = filterInput.value; render(); });
@@ -418,20 +437,53 @@
         completed: false,
         completedAt: null
       }));
-    const goal = normalizeGoal({
-      id: 'seasonal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-      title,
-      description: $('#seasonal-goal-description').value.trim(),
-      category: $('#seasonal-goal-category').value,
-      duration: durationInput.value,
-      startDate,
-      endDate,
-      priority: $('#seasonal-goal-priority').value,
-      status: 'active',
-      milestones
-    });
-    goals.unshift(goal);
-    record('seasonal.goal.created', goal, { milestoneCount: milestones.length });
+    if (editingId) {
+      const existing = goals.find(item => item.id === editingId);
+      if (!existing) {
+        $('#seasonal-goal-form-status').textContent = 'This goal could not be found. Please close and try again.';
+        return;
+      }
+      const oldMilestones = existing.milestones || [];
+      const updatedMilestones = milestones.map(item => {
+        const previous = oldMilestones.find(old => old.title.toLowerCase() === item.title.toLowerCase());
+        return previous ? Object.assign({}, item, {
+          id: previous.id,
+          completed: previous.completed,
+          completedAt: previous.completedAt
+        }) : item;
+      });
+      Object.assign(existing, {
+        title,
+        description: $('#seasonal-goal-description').value.trim(),
+        category: $('#seasonal-goal-category').value,
+        duration: durationInput.value,
+        startDate,
+        endDate,
+        priority: $('#seasonal-goal-priority').value,
+        milestones: updatedMilestones,
+        updatedAt: new Date().toISOString()
+      });
+      if (existing.status === 'completed' && updatedMilestones.some(item => !item.completed)) {
+        existing.status = 'active';
+        existing.completedAt = null;
+      }
+      record('seasonal.goal.updated', existing);
+    } else {
+      const goal = normalizeGoal({
+        id: 'seasonal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+        title,
+        description: $('#seasonal-goal-description').value.trim(),
+        category: $('#seasonal-goal-category').value,
+        duration: durationInput.value,
+        startDate,
+        endDate,
+        priority: $('#seasonal-goal-priority').value,
+        status: 'active',
+        milestones
+      });
+      goals.unshift(goal);
+      record('seasonal.goal.created', goal, { milestoneCount: milestones.length });
+    }
     await persist();
     closeDialog();
     setMode('seasonal');
@@ -449,10 +501,12 @@
     }
   }
 
+  window.addEventListener('praxi:daily-goals-updated', updateOverview);
   initialize();
   window.PraxiGoals = Object.freeze({
     refresh: initialize,
     setMode,
+    refreshOverview: updateOverview,
     getSeasonalGoals: () => goals.map(goal => Object.assign({}, goal))
   });
 })();
