@@ -1,0 +1,438 @@
+/* =========================================================
+   PRAXI GOALS — UNIFIED DAILY + SEASONAL PAGE
+   Uses Praxi's existing dark/light theme and blue accent.
+   ========================================================= */
+.goals-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 14px;
+  margin: 4px 0 22px;
+}
+.goals-overview-intro,
+.goals-overview-stat {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border, rgba(255,255,255,.09));
+  border-radius: 18px;
+  background: var(--surface, rgba(25,34,49,.94));
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+.goals-overview-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(82,115,232,.22), transparent 48%),
+    var(--surface, #192231);
+}
+.goals-overview-kicker,
+.seasonal-eyebrow {
+  color: var(--accent, #6f91e8);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.goals-overview-intro h2 {
+  margin: 8px 0 6px;
+  color: var(--heading, #edf3ff);
+  font-size: clamp(20px, 3vw, 27px);
+  letter-spacing: -.035em;
+}
+.goals-overview-intro p {
+  max-width: 440px;
+  margin: 0;
+  color: var(--muted, #9aa9c0);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.goals-overview-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.goals-overview-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.goals-overview-stat-label {
+  color: var(--muted, #9aa9c0);
+  font-size: 11px;
+  font-weight: 650;
+}
+.goals-overview-stat strong {
+  color: var(--heading, #edf3ff);
+  font-size: 16px;
+  line-height: 1.35;
+}
+.goals-overview-mini-track,
+.seasonal-progress-track {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--progress-track, rgba(255,255,255,.1));
+}
+.goals-overview-mini-fill,
+.seasonal-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5273e8, #7e9aff);
+  transition: width .25s ease;
+}
+.goals-mode-switch {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 5px;
+  border: 1px solid var(--border, rgba(255,255,255,.09));
+  border-radius: 14px;
+  background: var(--surface-soft, rgba(28,39,56,.92));
+}
+.goals-mode-tab {
+  flex: 1;
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted, #9aa9c0);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.goals-mode-tab.active {
+  background: var(--surface-solid, #192231);
+  color: var(--heading, #edf3ff);
+  box-shadow: 0 3px 12px rgba(0,0,0,.13);
+}
+.goals-daily-view[hidden],
+.goals-seasonal-view[hidden],
+#seasonal-goal-dialog[hidden] {
+  display: none !important;
+}
+.goals-seasonal-view {
+  animation: goalsViewIn .2s ease-out;
+}
+@keyframes goalsViewIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.seasonal-view-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 4px 0 18px;
+}
+.seasonal-view-heading h2 {
+  margin: 5px 0 4px;
+  color: var(--heading, #edf3ff);
+  font-size: 22px;
+  letter-spacing: -.025em;
+}
+.seasonal-view-heading p {
+  margin: 0;
+  color: var(--muted, #9aa9c0);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.seasonal-create-button,
+.seasonal-action-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #5273e8;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .16s ease, background .16s ease;
+}
+.seasonal-create-button:hover,
+.seasonal-action-primary:hover { background: #4264d5; transform: translateY(-1px); }
+.seasonal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.seasonal-toolbar-label {
+  color: var(--muted, #9aa9c0);
+  font-size: 12px;
+  font-weight: 650;
+}
+.seasonal-filter {
+  min-height: 36px;
+  max-width: 160px;
+  padding: 0 30px 0 11px;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 10px;
+  outline: none;
+  background: var(--surface, #192231);
+  color: var(--text, #e8eef8);
+  font: inherit;
+  font-size: 12px;
+}
+.seasonal-goals-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.seasonal-goal-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--border, rgba(255,255,255,.09));
+  border-radius: 16px;
+  background: var(--surface, rgba(25,34,49,.94));
+  box-shadow: 0 7px 22px rgba(0,0,0,.07);
+}
+.seasonal-goal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.seasonal-goal-category,
+.seasonal-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(82,115,232,.11);
+  color: var(--accent, #8ea6ff);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.seasonal-status-completed { background: rgba(48,164,113,.12); color: #4fbd8b; }
+.seasonal-status-paused { background: rgba(180,145,75,.13); color: #d2ad67; }
+.seasonal-status-overdue { background: rgba(218,91,91,.12); color: #e58a8a; }
+.seasonal-status-upcoming { background: rgba(106,147,204,.13); color: #83b1e8; }
+.seasonal-goal-card h3 {
+  margin: 0 0 6px;
+  color: var(--heading, #edf3ff);
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.seasonal-goal-description {
+  min-height: 34px;
+  margin: 0 0 12px;
+  color: var(--muted, #9aa9c0);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.seasonal-goal-dates {
+  margin-bottom: 14px;
+  color: var(--soft-text, #8f9db3);
+  font-size: 10px;
+}
+.seasonal-progress-wrap { margin-bottom: 13px; }
+.seasonal-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  color: var(--muted, #9aa9c0);
+  font-size: 10px;
+}
+.seasonal-progress-label strong { color: var(--heading, #edf3ff); font-size: 11px; }
+.seasonal-goal-details {
+  border-top: 1px solid var(--border, rgba(255,255,255,.09));
+  padding-top: 11px;
+}
+.seasonal-goal-details summary {
+  color: var(--secondary-text, #d7e2f5);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.seasonal-goal-detail-body { padding-top: 12px; }
+.seasonal-milestone-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+  color: var(--heading, #edf3ff);
+  font-size: 11px;
+}
+.seasonal-milestone-heading span { color: var(--muted, #9aa9c0); font-weight: 600; }
+.seasonal-milestone-list { display: grid; gap: 9px; }
+.seasonal-milestone {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--text, #e8eef8);
+  font-size: 11px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.seasonal-milestone input { margin: 1px 0 0; accent-color: #5273e8; }
+.seasonal-milestone.is-complete span { color: var(--muted, #9aa9c0); text-decoration: line-through; }
+.seasonal-no-milestones {
+  margin: 0 0 10px;
+  color: var(--muted, #9aa9c0);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.seasonal-add-milestone {
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
+}
+.seasonal-add-milestone input {
+  flex: 1;
+  min-width: 0;
+  min-height: 35px;
+  padding: 0 10px;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 9px;
+  outline: none;
+  background: var(--surface-solid, #192231);
+  color: var(--text, #e8eef8);
+  font: inherit;
+  font-size: 11px;
+}
+.seasonal-add-milestone button {
+  padding: 0 11px;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 9px;
+  background: var(--accent-soft, rgba(111,145,232,.14));
+  color: var(--accent, #8ea6ff);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.seasonal-goal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 13px;
+}
+.seasonal-action-secondary {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted, #9aa9c0);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.seasonal-action-primary { min-height: 34px; padding: 0 11px; border-radius: 9px; font-size: 10px; }
+.seasonal-empty-state {
+  grid-column: 1 / -1;
+  padding: 42px 22px;
+  border: 1px dashed var(--border-strong, rgba(255,255,255,.16));
+  border-radius: 16px;
+  background: var(--surface-faint, rgba(28,39,56,.72));
+  text-align: center;
+}
+.seasonal-empty-state strong { color: var(--heading, #edf3ff); font-size: 14px; }
+.seasonal-empty-state p { max-width: 370px; margin: 8px auto 0; color: var(--muted, #9aa9c0); font-size: 11px; line-height: 1.6; }
+.seasonal-goal-dialog {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(4,9,18,.68);
+  backdrop-filter: blur(8px);
+}
+.seasonal-goal-dialog[hidden] { display: none !important; }
+.seasonal-goal-dialog-card {
+  width: min(100%, 540px);
+  max-height: min(90vh, 820px);
+  overflow-y: auto;
+  padding: 23px;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 20px;
+  background: var(--surface-solid, #192231);
+  box-shadow: 0 24px 70px rgba(0,0,0,.35);
+}
+.seasonal-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+.seasonal-dialog-header h2 { margin: 5px 0 4px; color: var(--heading, #edf3ff); font-size: 21px; }
+.seasonal-dialog-header p { margin: 0; color: var(--muted, #9aa9c0); font-size: 11px; line-height: 1.5; }
+.seasonal-dialog-close {
+  width: 34px; height: 34px; flex: 0 0 auto;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 10px; background: transparent; color: var(--muted, #9aa9c0);
+  font-size: 19px; cursor: pointer;
+}
+.seasonal-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.seasonal-form-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.seasonal-form-field.full { grid-column: 1 / -1; }
+.seasonal-form-field label { color: var(--secondary-text, #d7e2f5); font-size: 10px; font-weight: 750; }
+.seasonal-form-field input,
+.seasonal-form-field select,
+.seasonal-form-field textarea {
+  width: 100%; min-width: 0; min-height: 40px; padding: 9px 11px;
+  border: 1px solid var(--border, rgba(255,255,255,.13)); border-radius: 10px;
+  outline: none; background: var(--page-bg, #101722); color: var(--text, #e8eef8);
+  font: inherit; font-size: 12px;
+}
+.seasonal-form-field textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+.seasonal-form-field input:focus,
+.seasonal-form-field select:focus,
+.seasonal-form-field textarea:focus { border-color: var(--accent, #6f91e8); box-shadow: 0 0 0 3px var(--focus-ring, rgba(111,145,232,.2)); }
+.seasonal-form-hint { color: var(--muted, #9aa9c0); font-size: 9px; line-height: 1.45; }
+.seasonal-form-status { min-height: 17px; margin: 11px 0 0; color: #e58a8a; font-size: 10px; }
+.seasonal-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 13px; }
+.seasonal-dialog-actions button {
+  min-height: 39px; padding: 0 15px; border-radius: 10px;
+  font: inherit; font-size: 11px; font-weight: 750; cursor: pointer;
+}
+.seasonal-dialog-cancel { border: 1px solid var(--border, rgba(255,255,255,.12)); background: transparent; color: var(--muted, #9aa9c0); }
+.seasonal-dialog-submit { border: 0; background: #5273e8; color: white; }
+body.goals-dialog-open { overflow: hidden; }
+
+@media (max-width: 760px) {
+  .daily-goals-page { padding: 22px 16px calc(32px + env(safe-area-inset-bottom)); }
+  .daily-goals-header { margin-bottom: 17px; }
+  .daily-goals-header h1 { font-size: 25px; }
+  .goals-overview { grid-template-columns: 1fr; gap: 10px; margin-bottom: 17px; }
+  .goals-overview-intro { padding: 17px; }
+  .goals-overview-intro h2 { font-size: 21px; }
+  .goals-overview-stats { gap: 9px; }
+  .goals-overview-stat { padding: 13px; gap: 10px; }
+  .goals-mode-switch { margin-bottom: 18px; }
+  .seasonal-view-heading { align-items: flex-start; flex-direction: column; }
+  .seasonal-create-button { width: 100%; }
+  .seasonal-goals-list { grid-template-columns: 1fr; gap: 10px; }
+  .seasonal-goal-card { padding: 15px; }
+  .seasonal-goal-dialog { align-items: flex-end; padding: 0; }
+  .seasonal-goal-dialog-card { width: 100%; max-height: 92vh; border-radius: 20px 20px 0 0; padding: 21px 17px calc(20px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 390px) {
+  .seasonal-form-grid { grid-template-columns: 1fr; }
+  .seasonal-form-field.full { grid-column: auto; }
+  .seasonal-toolbar { align-items: flex-start; }
+}
