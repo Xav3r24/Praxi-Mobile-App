@@ -6446,6 +6446,11 @@ async function loadDashboardStats() {
   dashboardGoalsProgressBar.style.minWidth =
     '0';
 
+  dashboardGoalsProgressBar.classList.toggle(
+    'is-empty',
+    totalGoals === 0 || percentage === 0
+  );
+
 }
 
 
