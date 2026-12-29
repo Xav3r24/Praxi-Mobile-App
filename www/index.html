@@ -5,7 +5,7 @@
 
  <meta
   http-equiv="Content-Security-Policy"
-  content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.b-cdn.net; frame-src https:; connect-src 'self' https://read.rhapsodyofrealities.org https://*.rhapsodyofrealities.org;"
+  content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.b-cdn.net; frame-src https:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.googleapis.com https://*.firebaseapp.com https://read.rhapsodyofrealities.org https://*.rhapsodyofrealities.org;"
 >
 
   <meta
@@ -639,6 +639,28 @@
         <button type="button" class="praxiom-chat-clear" id="praxiom-clear">Clear chat</button>
       </header>
 
+      <section class="praxiom-auth" id="praxiom-auth" aria-label="Praxi account sign-in">
+        <div class="praxiom-auth-intro">
+          <h2>Connect to Praxiom</h2>
+          <p>Sign in or create your free Praxi account to start a private conversation with your companion.</p>
+        </div>
+        <form id="praxiom-auth-form" class="praxiom-auth-form">
+          <label for="praxiom-auth-email-input">Email address</label>
+          <input id="praxiom-auth-email-input" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+          <label for="praxiom-auth-password">Password</label>
+          <input id="praxiom-auth-password" type="password" autocomplete="current-password" minlength="6" maxlength="128" placeholder="At least 6 characters" required>
+          <button id="praxiom-auth-submit" class="praxiom-auth-primary" type="submit">Sign in</button>
+          <button id="praxiom-auth-mode" class="praxiom-auth-mode" type="button">New to Praxi? Create an account</button>
+          <p id="praxiom-auth-status" class="praxiom-auth-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div id="praxiom-auth-session" class="praxiom-auth-session" hidden>
+        <span>Signed in as <strong id="praxiom-auth-email"></strong></span>
+        <button id="praxiom-auth-signout" type="button">Sign out</button>
+      </div>
+
+      <div id="praxiom-chat-content" hidden>
       <div class="praxiom-connection" id="praxiom-connection" role="status" aria-live="polite">
         <span class="praxiom-connection-dot" aria-hidden="true"></span>
         <span>Preparing secure connection…</span>
@@ -652,6 +674,7 @@
         <button class="praxiom-send" id="praxiom-send" type="submit">Send</button>
       </form>
       <p class="praxiom-chat-footnote">Your conversation is stored locally on this device.</p>
+      </div>
     </section>
   </div>
 
@@ -3564,6 +3587,7 @@
 <script src="js/bridge.js"></script>
 <script src="js/praxiom-config.js"></script>
 <script src="js/praxiom-chat.js"></script>
+<script type="module" src="js/praxiom-auth.js"></script>
 <script src="js/name-personalization.js"></script>
 <script src="achievements.js"></script>
 <script src="daily-goals.js"></script>
