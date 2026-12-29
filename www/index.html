@@ -38,6 +38,7 @@
     rel="stylesheet"
     href="achievements.css"
   >
+  <link rel="stylesheet" href="praxiom-chat.css">
 </head>
 
 <body>
@@ -103,6 +104,11 @@
         <button class="nav-item active" type="button">
           <span>🏡</span>
           <span>Home</span>
+        </button>
+
+        <button class="nav-item" type="button">
+          <span aria-hidden="true">✦</span>
+          <span>Praxiom</span>
         </button>
 
         <button class="nav-item" type="button">
@@ -614,6 +620,38 @@
       </section>
 
       <section id="achievement-badge-detail" class="achievement-badge-detail" aria-live="polite" hidden></section>
+    </section>
+  </div>
+
+  <!-- PRAXIOM CHAT -->
+  <div id="page-praxiom" class="app-page">
+    <section class="praxiom-chat-shell" aria-label="Praxiom conversation">
+      <header class="praxiom-chat-header">
+        <div class="praxiom-chat-brand">
+          <div class="praxiom-chat-avatar">
+            <img src="assets/praxi-closeup.png" alt="">
+          </div>
+          <div class="praxiom-chat-heading">
+            <h1>Praxiom</h1>
+            <p>Your thinking partner inside Praxi</p>
+          </div>
+        </div>
+        <button type="button" class="praxiom-chat-clear" id="praxiom-clear">Clear chat</button>
+      </header>
+
+      <div class="praxiom-connection" id="praxiom-connection" role="status" aria-live="polite">
+        <span class="praxiom-connection-dot" aria-hidden="true"></span>
+        <span>Preparing secure connection…</span>
+      </div>
+
+      <div class="praxiom-messages" id="praxiom-messages" role="list" aria-label="Conversation"></div>
+
+      <form class="praxiom-composer" id="praxiom-composer">
+        <textarea id="praxiom-input" rows="1" maxlength="6000"
+          placeholder="Message Praxiom…" aria-label="Message Praxiom"></textarea>
+        <button class="praxiom-send" id="praxiom-send" type="submit">Send</button>
+      </form>
+      <p class="praxiom-chat-footnote">Your conversation is stored locally on this device.</p>
     </section>
   </div>
 
@@ -3524,6 +3562,8 @@
 <script src="js/personality.js"></script>
 <script src="js/intelligence.js"></script>
 <script src="js/bridge.js"></script>
+<script src="js/praxiom-config.js"></script>
+<script src="js/praxiom-chat.js"></script>
 <script src="js/name-personalization.js"></script>
 <script src="achievements.js"></script>
 <script src="daily-goals.js"></script>
