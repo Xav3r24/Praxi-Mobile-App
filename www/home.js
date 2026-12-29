@@ -2496,6 +2496,13 @@ if (confessionCategoryBackButton) {
                 break;
 
 
+              case 'Praxiom':
+
+                showPage('praxiom');
+
+                break;
+
+
               case 'Settings':
 
                 showPage(
