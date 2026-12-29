@@ -72,17 +72,33 @@
       list.scrollTop = list.scrollHeight;
     }
 
+    function isSignedIn() {
+      return Boolean(window.PraxiomAuth && window.PraxiomAuth.ready && window.PraxiomAuth.currentUser);
+    }
+
     function setBusy(value) {
       sending = value;
-      send.disabled = value || !apiBase;
-      input.disabled = value || !apiBase;
+      send.disabled = value || !apiBase || !isSignedIn();
+      input.disabled = value || !apiBase || !isSignedIn();
       send.textContent = value ? 'Sending…' : 'Send';
-      if (!value) input.focus();
+      if (!value && isSignedIn()) input.focus();
     }
 
     function connectionReady() {
       if (!apiBase) {
         setStatus('Praxiom is not connected yet. Secure backend hosting must be configured before messages can be sent.', 'offline');
+        input.disabled = true;
+        send.disabled = true;
+        return false;
+      }
+      if (!window.PraxiomAuth || !window.PraxiomAuth.ready) {
+        setStatus('Checking your Praxi sign-in…', 'offline');
+        input.disabled = true;
+        send.disabled = true;
+        return false;
+      }
+      if (!isSignedIn()) {
+        setStatus('Sign in to your Praxi account to start chatting with Praxiom.', 'offline');
         input.disabled = true;
         send.disabled = true;
         return false;
@@ -93,7 +109,7 @@
         send.disabled = true;
         return false;
       }
-      setStatus('Secure server address configured. Ready when you are.', 'online');
+      setStatus('Securely signed in. Ready when you are.', 'online');
       input.disabled = false;
       send.disabled = false;
       return true;
@@ -116,9 +132,13 @@
         const timeout = setTimeout(function () { controller.abort(); }, 45000);
         let response;
         try {
+          const idToken = await window.PraxiomAuth.getIdToken();
           response = await fetch(apiBase + '/api/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + idToken
+            },
             body: JSON.stringify({ messages: history.slice(-MAX_CONTEXT_MESSAGES) }),
             signal: controller.signal
           });
@@ -178,6 +198,10 @@
 
     render();
     connectionReady();
+    window.addEventListener('praxiom-auth-state', connectionReady);
+    if (window.PraxiomAuthReady) {
+      window.PraxiomAuthReady.then(connectionReady).catch(connectionReady);
+    }
   }
 
   if (document.readyState === 'loading') {
