@@ -16,7 +16,8 @@
     rhapsody: 'praxi.rhapsody',
     customConfessions: 'praxi.customConfessions',
     arcade: 'praxi.arcade',
-    quickNotes: 'praxiQuickNotes'
+    quickNotes: 'praxiQuickNotes',
+    praxiomChat: 'praxi.praxiomChat'
   };
 
   // Fallback defaults (mirror of desktop config/settings.json).
@@ -87,6 +88,34 @@
 
   function writeJSON(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function getPraxiomChatHistory() {
+    const history = readJSON(KEYS.praxiomChat, []);
+    if (!Array.isArray(history)) return [];
+    return history
+      .filter(function (item) {
+        return item && (item.role === 'user' || item.role === 'assistant')
+          && typeof item.content === 'string' && item.content.trim();
+      })
+      .slice(-60)
+      .map(function (item) {
+        return { role: item.role, content: item.content.slice(0, 6000) };
+      });
+  }
+
+  function savePraxiomChatHistory(history) {
+    const safeHistory = Array.isArray(history) ? history
+      .filter(function (item) {
+        return item && (item.role === 'user' || item.role === 'assistant')
+          && typeof item.content === 'string' && item.content.trim();
+      })
+      .slice(-60)
+      .map(function (item) {
+        return { role: item.role, content: item.content.slice(0, 6000) };
+      }) : [];
+    writeJSON(KEYS.praxiomChat, safeHistory);
+    return safeHistory;
   }
 
   async function init() {
@@ -523,6 +552,8 @@
     awardArcadeCoins: awardArcadeCoins,
     getQuickNotes: getQuickNotes,
     saveQuickNotes: saveQuickNotes,
+    getPraxiomChatHistory: getPraxiomChatHistory,
+    savePraxiomChatHistory: savePraxiomChatHistory,
     deepMerge: deepMerge
   };
 })();
