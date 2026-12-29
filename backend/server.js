@@ -2,6 +2,8 @@ import http from "node:http";
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 
 const PRAXIOM_CHAT_URL = "https://cloud.praxiomai.io/v1/chat/completions";
 const MAX_BODY_BYTES = 16 * 1024;
@@ -105,9 +107,32 @@ function providerError(status, providerPayload) {
 export function createPraxiServer({
   env = process.env,
   fetchImpl = fetch,
-  now = Date.now
+  now = Date.now,
+  verifyIdToken
 } = {}) {
   const rateBuckets = new Map();
+  let firebaseAuth;
+
+  async function authenticateRequest(req) {
+    const authorization = req.headers.authorization || "";
+    const match = authorization.match(/^Bearer\s+(.+)$/i);
+    if (!match) return null;
+
+    try {
+      if (!firebaseAuth) {
+        const app = getApps().find(item => item.name === "praxi-backend")
+          || initializeApp({
+            credential: applicationDefault(),
+            projectId: env.FIREBASE_PROJECT_ID
+          }, "praxi-backend");
+        firebaseAuth = getAuth(app);
+      }
+      const decoded = await firebaseAuth.verifyIdToken(match[1], true);
+      return typeof decoded.uid === "string" && decoded.uid ? decoded.uid : null;
+    } catch {
+      return null;
+    }
+  }
   const allowedOrigins = String(env.CORS_ORIGINS || "")
     .split(",")
     .map(value => value.trim())
@@ -156,7 +181,20 @@ export function createPraxiServer({
       return;
     }
 
-    const clientKey = req.socket.remoteAddress || "unknown";
+    if (!env.FIREBASE_PROJECT_ID) {
+      json(res, 503, { error: { code: "AUTH_NOT_CONFIGURED", message: "Firebase authentication is not configured on the backend." }, requestId });
+      return;
+    }
+
+    const userId = verifyIdToken
+      ? await verifyIdToken(req.headers.authorization || "")
+      : await authenticateRequest(req);
+    if (!userId) {
+      json(res, 401, { error: { code: "UNAUTHENTICATED", message: "Sign in to Praxi before using Praxiom." }, requestId });
+      return;
+    }
+
+    const clientKey = userId;
     const bucket = rateBuckets.get(clientKey) || { startedAt: now(), count: 0 };
     if (now() - bucket.startedAt >= RATE_WINDOW_MS) {
       bucket.startedAt = now();
@@ -270,7 +308,7 @@ const isDirectRun = process.argv[1]
 
 if (isDirectRun) {
   const port = Number.parseInt(process.env.PORT || "8787", 10);
-  const host = process.env.HOST || "127.0.0.1";
+  const host = process.env.HOST || (process.env.RENDER ? "0.0.0.0" : "127.0.0.1");
 
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("PORT must be a valid TCP port.");
