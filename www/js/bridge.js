@@ -614,7 +614,7 @@
     openDevTools: () => {},
     openDailyGoalsAdd: () => { fire('openAddGoalDialog', true); },
     openExternal: (url) => { openExternalUrl(url); return Promise.resolve(); },
-    chatWithPraxi: () => { console.info('[bridge] chatWithPraxi stub'); },
+    chatWithPraxi: () => { fire('navigateHomePage', 'praxiom'); },
     quit: () => { console.info('[bridge] quit stub'); },
 
     // ---- event registrations (real) ----
