@@ -2,14 +2,14 @@
  * This client uses Firebase's public web configuration only.
  * Admin credentials and the Praxiom provider key stay on the backend.
  */
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {
   getAuth,
   onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut
-} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 
 (function () {
   'use strict';
