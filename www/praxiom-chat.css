@@ -302,3 +302,9 @@
   .praxiom-auth { margin: 18px auto; padding: 20px; }
   .praxiom-auth-session { margin: 12px 12px 0; }
 }
+
+
+.praxiom-auth-session[hidden],
+#praxiom-chat-content[hidden] {
+  display: none !important;
+}
