@@ -9,7 +9,9 @@ This is a separate Node.js service for server-side communication between Praxi a
 - `POST /api/chat` forwards a bounded user/assistant conversation to Praxiom's `praxiom` chat model.
 - Server-side Praxi product instructions are added without replacing Praxiom's own identity.
 - Basic request validation, request-size limits, local rate limiting, timeouts and safe error mapping.
-- No database, account system, deployed endpoint, mobile UI or automatic app-data access yet.
+- Firebase ID-token verification is required for chat requests.
+- Per-user in-memory rate limiting is applied after authentication.
+- No database-backed quotas, subscription enforcement or automatic app-data access yet.
 
 ## Requirements
 
@@ -39,8 +41,11 @@ The client sends conversation turns as `messages`. For continuity, it must send 
 
 - Keep `.env` private. It is ignored by Git.
 - Never put the API key in Android assets, JavaScript, Capacitor configuration, GitHub Actions logs or a mobile build.
-- This service is intentionally loopback-only by default. Do not set `HOST=0.0.0.0`, deploy it, or expose it to the internet yet.
-- The current service does not implement user authentication. Before a hosted/mobile connection, add real user authentication, per-user authorization, abuse controls, HTTPS and production secret management.
+- Set `PRAXIOM_API_KEY` and `FIREBASE_PROJECT_ID=praxi-591db` as private backend environment variables.
+- Set `GOOGLE_APPLICATION_CREDENTIALS` to the path of the Firebase Admin service-account JSON secret file. Never commit that JSON file.
+- Hosted requests to `POST /api/chat` must include `Authorization: Bearer <Firebase ID token>`. The server verifies the token and rate-limits by Firebase UID.
+- CORS is not authentication. Add only the required app origins to `CORS_ORIGINS`.
+- The initial per-user rate limit is held in memory and resets when the service restarts. Add durable quotas and subscription enforcement before public launch.
 - CORS is disabled unless explicit origins are listed in `CORS_ORIGINS`. CORS is not authentication.
 - Do not send the user's entire local Praxi database. A future context layer should select only relevant, consented summaries.
 
