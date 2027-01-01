@@ -201,3 +201,30 @@ test("chat saves successful user and assistant turns to the selected conversatio
     assert.deepEqual(saved, [{ uid: "test-user", id: "conv-1", userText: "Remember this chat", assistantText: "Saved reply." }]);
   });
 });
+
+
+test("local conversation import is validated and remains scoped to the signed-in user", async () => {
+  let imported = null;
+  const store = {
+    async import(uid, id, messages) { if (uid !== "test-user" || id !== "conv-2") return false; imported = messages; return true; }
+  };
+  await withServer({
+    env: { FIREBASE_PROJECT_ID: "praxi-591db" },
+    verifyIdToken: auth,
+    conversationStore: store
+  }, async base => {
+    const response = await fetch(base + "/api/conversations/conv-2/import", {
+      method: "POST", headers: authHeaders,
+      body: JSON.stringify({ messages: [
+        { role: "user", content: "An earlier question" },
+        { role: "assistant", content: "An earlier answer" }
+      ] })
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).imported, 2);
+    assert.deepEqual(imported, [
+      { role: "user", content: "An earlier question" },
+      { role: "assistant", content: "An earlier answer" }
+    ]);
+  });
+});
