@@ -26,6 +26,29 @@ const PRAxi_DEVELOPER_INSTRUCTION = [
   "Be warm, clear, respectful and concise. Avoid pressure, shame and manipulative accountability."
 ].join(" ");
 
+function requestedConversationTitle(text) {
+  if (typeof text !== "string") return null;
+  const patterns = [
+    /\b(?:please\s+)?(?:rename|retitle)\s+(?:this\s+)?(?:particular\s+|current\s+|existing\s+)?(?:chat|conversation)(?:\s+(?:to|as))?\s*[:=-]?\s*["“]?(.+?)["”]?\s*[.!?]*$/i,
+    /\b(?:change|update)\s+(?:this\s+)?(?:chat|conversation)(?:'s)?\s+(?:title|name)\s+(?:to|as)\s*["“]?(.+?)["”]?\s*[.!?]*$/i,
+    /\bcall\s+(?:this\s+)?(?:chat|conversation)\s+["“]?(.+?)["”]?\s*[.!?]*$/i,
+    /\bmake\s+(?:the\s+)?(?:chat|conversation)\s+(?:title|name)\s+["“]?(.+?)["”]?\s*[.!?]*$/i
+  ];
+  for (const pattern of patterns) {
+    const match = text.trim().match(pattern);
+    const title = match?.[1]?.trim().replace(/^["“”'’]+|["“”'’]+$/g, "").replace(/[.!?]+$/g, "").trim();
+    if (title && title.length >= 2 && title.length <= 80) return title;
+  }
+  return null;
+}
+
+function cleanGeneratedTitle(value) {
+  if (typeof value !== "string") return null;
+  const title = value.trim().replace(/^["'“”]+|["'“”]+$/g, "").replace(/\s+/g, " ").replace(/[.!?]+$/g, "");
+  if (title.length < 2 || title.length > 60) return null;
+  return title;
+}
+
 function json(res, status, payload, extraHeaders = {}) {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
@@ -137,7 +160,7 @@ export function createPraxiServer({
       async create(uid) {
         const now = FieldValue.serverTimestamp();
         const ref = await firestore.collection("users").doc(uid).collection("praxiomConversations").add({
-          title: "New chat", createdAt: now, updatedAt: now, messageCount: 0
+          title: "New chat", titleSource: "auto", createdAt: now, updatedAt: now, messageCount: 0
         });
         const saved = await ref.get();
         return { id: ref.id, ...saved.data() };
@@ -153,7 +176,14 @@ export function createPraxiServer({
         const ref = firestore.collection("users").doc(uid).collection("praxiomConversations").doc(id);
         const doc = await ref.get();
         if (!doc.exists) return false;
-        await ref.update({ title, updatedAt: FieldValue.serverTimestamp() });
+        await ref.update({ title, titleSource: "manual", updatedAt: FieldValue.serverTimestamp() });
+        return true;
+      },
+      async setAutoTitle(uid, id, title) {
+        const ref = firestore.collection("users").doc(uid).collection("praxiomConversations").doc(id);
+        const doc = await ref.get();
+        if (!doc.exists || doc.data()?.titleSource === "manual") return false;
+        await ref.update({ title, titleSource: "auto", updatedAt: FieldValue.serverTimestamp() });
         return true;
       },
       async delete(uid, id) {
@@ -177,10 +207,7 @@ export function createPraxiServer({
         const currentCount = Number(data.messageCount) || 0;
         batch.set(messages.doc(), { role: "user", content: userText, messageIndex: currentCount + 1, createdAt: FieldValue.serverTimestamp() });
         batch.set(messages.doc(), { role: "assistant", content: assistantText, messageIndex: currentCount + 2, createdAt: FieldValue.serverTimestamp() });
-        const cleanPrompt = userText.trim().replace(/\s+/g, " ");
-        const generatedTitle = cleanPrompt.length > 48 ? cleanPrompt.slice(0, 45).trimEnd() + "…" : cleanPrompt;
-        const title = data.title && data.title !== "New chat" ? data.title : generatedTitle;
-        batch.update(ref, { title: title || "New chat", updatedAt: FieldValue.serverTimestamp(), messageCount: currentCount + 2 });
+        batch.update(ref, { updatedAt: FieldValue.serverTimestamp(), messageCount: currentCount + 2 });
         await batch.commit();
         return true;
       },
@@ -344,7 +371,7 @@ export function createPraxiServer({
         if (req.method === "PATCH" && conversationId && !conversationAction) {
           const body = await readJsonBody(req);
           const title = typeof body?.title === "string" ? body.title.trim().replace(/\s+/g, " ").slice(0, 80) : "";
-          if (!title) { json(res, 400, { error: { code: "INVALID_TITLE", message: "Enter a conversation title." }, requestId }); return; }
+          if (!title || title.length < 2) { json(res, 400, { error: { code: "INVALID_TITLE", message: "Enter a conversation title with at least two characters." }, requestId }); return; }
           const updated = await store.rename(userId, conversationId, title);
           if (!updated) { json(res, 404, { error: { code: "CONVERSATION_NOT_FOUND", message: "That conversation could not be found." }, requestId }); return; }
           json(res, 200, { ok: true, title });
@@ -401,14 +428,15 @@ export function createPraxiServer({
       return;
     }
 
+    let existingConversation = null;
     if (body?.conversationId) {
       if (typeof body.conversationId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(body.conversationId)) {
         json(res, 400, { error: { code: "INVALID_CONVERSATION_ID", message: "That conversation could not be opened." }, requestId });
         return;
       }
       try {
-        const existing = await getConversationStore().get(userId, body.conversationId);
-        if (!existing) { json(res, 404, { error: { code: "CONVERSATION_NOT_FOUND", message: "That conversation could not be found." }, requestId }); return; }
+        existingConversation = await getConversationStore().get(userId, body.conversationId);
+        if (!existingConversation) { json(res, 404, { error: { code: "CONVERSATION_NOT_FOUND", message: "That conversation could not be found." }, requestId }); return; }
       } catch {
         json(res, 503, { error: { code: "STORAGE_UNAVAILABLE", message: "Conversation storage is not available right now." }, requestId });
         return;
@@ -493,6 +521,45 @@ export function createPraxiServer({
           ? await store.replaceLastAssistant(userId, body.conversationId, lastMessage.content, reply.trim())
           : await store.append(userId, body.conversationId, lastMessage.content, reply.trim());
         if (!saved) throw new Error("Conversation could not be updated.");
+
+        if (body.retryAssistant !== true) {
+          const requestedTitle = requestedConversationTitle(lastMessage.content);
+          if (requestedTitle) {
+            await store.rename(userId, body.conversationId, requestedTitle);
+          } else {
+            const previousCount = Number(existingConversation?.messageCount) || 0;
+            const shouldRefreshTitle = previousCount === 0 || (previousCount > 0 && previousCount % 8 === 0);
+            if (shouldRefreshTitle && typeof store.setAutoTitle === "function") {
+              try {
+                const titleResponse = await fetchImpl(PRAXIOM_CHAT_URL, {
+                  method: "POST",
+                  headers: {
+                    "Authorization": `Bearer ${env.PRAXIOM_API_KEY}`,
+                    "Content-Type": "application/json",
+                    "Idempotency-Key": randomUUID()
+                  },
+                  body: JSON.stringify({
+                    model: "praxiom",
+                    messages: [
+                      { role: "developer", content: "Create a concise, useful title for this AI conversation. Identify its central topic from the conversation, not just the first sentence. Return only the title, with no quotation marks or explanation. Use 3 to 6 words, at most 60 characters." },
+                      ...body.messages.map(({ role, content }) => ({ role, content }))
+                    ],
+                    max_tokens: 40,
+                    temperature: 0.2
+                  }),
+                  signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+                });
+                if (titleResponse.ok) {
+                  const titlePayload = await titleResponse.json();
+                  const generatedTitle = cleanGeneratedTitle(titlePayload?.choices?.[0]?.message?.content);
+                  if (generatedTitle) await store.setAutoTitle(userId, body.conversationId, generatedTitle);
+                }
+              } catch {
+                // Title generation is best-effort; a successful chat must remain successful.
+              }
+            }
+          }
+        }
       } catch {
         json(res, 503, { error: { code: body.retryAssistant === true ? "CONVERSATION_RETRY_SAVE_FAILED" : "CONVERSATION_SAVE_FAILED", message: "Praxiom replied, but the conversation could not be saved. Please try again." }, requestId, reply: reply.trim() });
         return;
