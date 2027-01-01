@@ -144,7 +144,7 @@ test('Word Scramble places a dedicated shuffle action between hint and skip', ()
 test('Rhapsody study references normalize whitespace and no longer depend on native extraction', () => {
   const home = fs.readFileSync(path.join(root, 'www', 'home.js'), 'utf8');
   const native = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'MainActivity.java'), 'utf8');
-  assert.match(home, /replace\(\/\s\+\/g, ' '\)/);
+  assert.match(home, /replace\(\/\\s\+\/g, ' '\)/);
   assert.match(home, /populated === groups\.length/);
   assert.doesNotMatch(home, /async function renderRhapsodyStudyPlan/);
   assert.match(home, /return true;[\s\S]*catch \(error\)[\s\S]*return false;/);
