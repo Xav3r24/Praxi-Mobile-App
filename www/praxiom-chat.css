@@ -239,3 +239,13 @@ body.praxiom-workspace-active { position: fixed; inset: 0; width: 100%; height: 
   .praxiom-suggestions { gap: 7px; }
   .praxiom-suggestion { max-width: 100%; text-align: left; }
 }
+
+
+/* Praxiom product identity and persistent attribution. */
+.praxiom-chat-avatar { overflow: hidden; background: transparent; border: 1px solid var(--px-border); }
+.praxiom-chat-avatar img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+.praxiom-history-avatar { width: 32px; height: 32px; flex: 0 0 32px; object-fit: contain; padding: 3px; border-radius: 9px; background: var(--px-panel); border: 1px solid var(--px-border); }
+.praxiom-chat-footnote { display: grid; justify-items: center; gap: 4px; }
+.praxiom-powered-by { color: var(--px-text); font-size: 10px; font-weight: 600; letter-spacing: .015em; }
+.praxiom-powered-by strong { color: #a99af5; font-weight: 800; }
+.praxiom-privacy-note { color: var(--px-muted); font-size: 9px; }
