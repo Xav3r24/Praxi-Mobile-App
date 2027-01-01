@@ -272,6 +272,7 @@
       else document.getElementById('page-home')?.classList.add('active');
     });
     byId('praxiom-account-toggle')?.addEventListener('click', () => {
+      if (!signedIn()) return;
       const panel = byId('praxiom-auth-session');
       if (panel) panel.hidden = !panel.hidden;
     });
