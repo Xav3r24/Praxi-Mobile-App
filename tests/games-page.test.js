@@ -144,20 +144,12 @@ test('Word Scramble places a dedicated shuffle action between hint and skip', ()
 test('Rhapsody study references normalize whitespace and require all three sections', () => {
   const home = fs.readFileSync(path.join(root, 'www', 'home.js'), 'utf8');
   const native = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'MainActivity.java'), 'utf8');
-  const parser = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'RhapsodyReferenceParser.java'), 'utf8');
-  assert.match(home, /replace\(\/\\s\+\/g, ' '\)/);
-  assert.match(home, /populated === groups\.length/);
+  assert.match(home, /replace\\(\\/\\s\\+\\/g, ' '\\)/);
+  assert.match(home, /populated === groups\\.length/);
   assert.doesNotMatch(home, /async function renderRhapsodyStudyPlan/);
-  assert.match(home, /return true;[\s\S]*catch \(error\)[\s\S]*return false;/);
-  assert.match(parser, /\(\?:one\|1\)/);
-  assert.match(parser, /\(\?:two\|2\)/);
-  assert.match(parser, /public static StudyReferences parse/);
-  assert.match(parser, /public boolean isComplete/);
-  assert.match(native, /references\.isComplete\(\)/);
-  assert.match(native, /PraxiReceiveRhapsodyStudy/);
-  assert.match(native, /"true"\.equals\(result\)/);
-  assert.match(native, /rhapsodyStudyFetchedForDate = date/);
-  assert.match(native, /attempt < 60/);
+  assert.match(home, /return true;[\\s\\S]*catch \\(error\\)[\\s\\S]*return false;/);
+  assert.equal(fs.existsSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'RhapsodyReferenceParser.java')), false);
+  assert.doesNotMatch(native, /PraxiReceiveRhapsodyStudy|rhapsodyStudyFetchedForDate|references\\.isComplete\\(\\)|attempt < 60/);
 });
 
 test('Rhapsody rendering only acknowledges references when every visible target exists', () => {
@@ -178,10 +170,11 @@ test('Rhapsody extraction is wired to the official native reader and all three s
   ]) assert.ok(html.includes('id="' + id + '"'), 'missing Rhapsody target: ' + id);
   assert.match(bridge, /const RHAPSODY_URL = 'https:\/\/read\.rhapsodyofrealities\.org\/'/);
   assert.match(bridge, /PraxiNative\.openInAppBrowser/);
-  assert.match(native, /setJavaScriptEnabled\(true\)/);
-  assert.match(native, /setDomStorageEnabled\(true\)/);
-  assert.match(native, /endsWith\("\.rhapsodyofrealities\.org"\)/);
-  assert.match(native, /PraxiReceiveRhapsodyStudy/);
+  assert.match(native, /setJavaScriptEnabled\\(true\\)/);
+  assert.match(native, /setDomStorageEnabled\\(true\\)/);
+  assert.match(native, /web\\.loadUrl\\(url\\)/);
+  assert.doesNotMatch(native, /PraxiReceiveRhapsodyStudy|rhapsodyStudyFetchedForDate|attempt < 60/);
+  assert.doesNotMatch(bridge, /PraxiReceiveRhapsodyStudy/);
 });
 
 
