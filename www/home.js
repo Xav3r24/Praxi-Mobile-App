@@ -1289,7 +1289,14 @@ if (rhapsodyReaderBack) {
      */
  function showPage(pageName) {
   console.log('Praxi page:', pageName);
-  if (pageName !== 'praxiom') window.PraxiomLastPraxiPage = pageName;
+  if (pageName === 'praxiom') {
+    const activePage = document.querySelector('.app-page.active');
+    if (activePage && activePage.id !== 'page-praxiom') {
+      window.PraxiomLastPraxiPage = activePage.id.replace(/^page-/, '');
+    }
+  } else {
+    window.PraxiomLastPraxiPage = pageName;
+  }
   window.PraxiomCurrentPage = pageName;
   window.PraxiShowPage = showPage;
 
