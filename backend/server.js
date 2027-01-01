@@ -146,7 +146,7 @@ export function createPraxiServer({
         const ref = firestore.collection("users").doc(uid).collection("praxiomConversations").doc(id);
         const doc = await ref.get();
         if (!doc.exists) return null;
-        const messages = await ref.collection("messages").orderBy("createdAt", "asc").limit(200).get();
+        const messages = await ref.collection("messages").orderBy("messageIndex", "asc").limit(200).get();
         return { id: doc.id, ...doc.data(), messages: messages.docs.map(item => ({ id: item.id, ...item.data() })) };
       },
       async rename(uid, id, title) {
@@ -173,11 +173,12 @@ export function createPraxiServer({
         if (!doc.exists) return false;
         const batch = firestore.batch();
         const messages = ref.collection("messages");
-        batch.set(messages.doc(), { role: "user", content: userText, createdAt: FieldValue.serverTimestamp() });
-        batch.set(messages.doc(), { role: "assistant", content: assistantText, createdAt: FieldValue.serverTimestamp() });
         const data = doc.data() || {};
+        const currentCount = Number(data.messageCount) || 0;
+        batch.set(messages.doc(), { role: "user", content: userText, messageIndex: currentCount + 1, createdAt: FieldValue.serverTimestamp() });
+        batch.set(messages.doc(), { role: "assistant", content: assistantText, messageIndex: currentCount + 2, createdAt: FieldValue.serverTimestamp() });
         const title = data.title && data.title !== "New chat" ? data.title : userText.trim().replace(/\s+/g, " ").slice(0, 48);
-        batch.update(ref, { title: title || "New chat", updatedAt: FieldValue.serverTimestamp(), messageCount: (Number(data.messageCount) || 0) + 2 });
+        batch.update(ref, { title: title || "New chat", updatedAt: FieldValue.serverTimestamp(), messageCount: currentCount + 2 });
         await batch.commit();
         return true;
       }
@@ -418,7 +419,8 @@ export function createPraxiServer({
 
     if (body?.conversationId) {
       try {
-        await getConversationStore().append(userId, body.conversationId, body.messages[body.messages.length - 1].content, reply.trim());
+        const saved = await getConversationStore().append(userId, body.conversationId, body.messages[body.messages.length - 1].content, reply.trim());
+        if (!saved) throw new Error("Conversation no longer exists.");
       } catch {
         json(res, 503, { error: { code: "CONVERSATION_SAVE_FAILED", message: "Praxiom replied, but the conversation could not be saved. Please try again." }, requestId, reply: reply.trim() });
         return;
