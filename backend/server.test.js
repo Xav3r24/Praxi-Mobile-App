@@ -268,3 +268,61 @@ test("local conversation import is validated and remains scoped to the signed-in
     ]);
   });
 });
+
+
+test("chat rename requests become permanent manual titles instead of AI-generated titles", async () => {
+  let manualTitle = null, generated = false;
+  const store = {
+    async get(uid, id) { return { id, messageCount: 0 }; },
+    async append() { return true; },
+    async rename(uid, id, title) { manualTitle = title; return true; },
+    async setAutoTitle() { generated = true; return true; }
+  };
+  let providerCalls = 0;
+  const fetchImpl = async () => {
+    providerCalls++;
+    return new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content: "I've renamed this conversation." } }] }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  await withServer({
+    env: { PRAXIOM_API_KEY: "secret-test-key", FIREBASE_PROJECT_ID: "praxi-591db" },
+    fetchImpl, verifyIdToken: auth, conversationStore: store
+  }, async base => {
+    const response = await fetch(base + "/api/chat", {
+      method: "POST", headers: authHeaders,
+      body: JSON.stringify({ conversationId: "conv-title", messages: [{ role: "user", content: "Please rename this particular chat to My 2027 Business Plan" }] })
+    });
+    assert.equal(response.status, 200);
+    assert.equal(manualTitle, "My 2027 Business Plan");
+    assert.equal(generated, false);
+    assert.equal(providerCalls, 1);
+  });
+});
+
+test("new conversations receive an AI-generated title from the conversation context", async () => {
+  let generatedTitle = null, providerCalls = 0;
+  const store = {
+    async get(uid, id) { return { id, messageCount: 0 }; },
+    async append() { return true; },
+    async setAutoTitle(uid, id, title) { generatedTitle = title; return true; }
+  };
+  const fetchImpl = async (_url, options) => {
+    providerCalls++;
+    const requestBody = JSON.parse(options.body);
+    const isTitleRequest = requestBody.messages[0]?.content?.includes("Create a concise");
+    return new Response(JSON.stringify({
+      choices: [{ message: { role: "assistant", content: isTitleRequest ? "Planning a Small Business" : "Let's map out the idea." } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  await withServer({
+    env: { PRAXIOM_API_KEY: "secret-test-key", FIREBASE_PROJECT_ID: "praxi-591db" },
+    fetchImpl, verifyIdToken: auth, conversationStore: store
+  }, async base => {
+    const response = await fetch(base + "/api/chat", {
+      method: "POST", headers: authHeaders,
+      body: JSON.stringify({ conversationId: "conv-auto-title", messages: [{ role: "user", content: "I want to start a small business selling handmade bags." }] })
+    });
+    assert.equal(response.status, 200);
+    assert.equal(generatedTitle, "Planning a Small Business");
+    assert.equal(providerCalls, 2);
+  });
+});
