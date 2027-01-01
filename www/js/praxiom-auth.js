@@ -145,7 +145,7 @@ import {
     ready = true;
     const signedIn = Boolean(currentUser);
     panel.hidden = signedIn;
-    session.hidden = !signedIn;
+    session.hidden = true;
     chatContent.hidden = !signedIn;
     signedInEmail.textContent = signedIn ? currentUser.email || 'Praxi account' : '';
     if (!signedIn) showMode();
