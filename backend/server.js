@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
 const PRAXIOM_CHAT_URL = "https://cloud.praxiomai.io/v1/chat/completions";
 const MAX_BODY_BYTES = 16 * 1024;
@@ -108,10 +109,80 @@ export function createPraxiServer({
   env = process.env,
   fetchImpl = fetch,
   now = Date.now,
-  verifyIdToken
+  verifyIdToken,
+  conversationStore
 } = {}) {
   const rateBuckets = new Map();
   let firebaseAuth;
+  let firebaseApp;
+  let firestore;
+
+  function getAdminApp() {
+    if (!firebaseApp) {
+      firebaseApp = getApps().find(item => item.name === "praxi-backend")
+        || initializeApp({ credential: applicationDefault(), projectId: env.FIREBASE_PROJECT_ID }, "praxi-backend");
+    }
+    return firebaseApp;
+  }
+
+  function getConversationStore() {
+    if (conversationStore) return conversationStore;
+    if (!firestore) firestore = getFirestore(getAdminApp());
+    return {
+      async list(uid) {
+        const snapshot = await firestore.collection("users").doc(uid).collection("praxiomConversations")
+          .orderBy("updatedAt", "desc").limit(50).get();
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      },
+      async create(uid) {
+        const now = FieldValue.serverTimestamp();
+        const ref = await firestore.collection("users").doc(uid).collection("praxiomConversations").add({
+          title: "New chat", createdAt: now, updatedAt: now, messageCount: 0
+        });
+        const saved = await ref.get();
+        return { id: ref.id, ...saved.data() };
+      },
+      async get(uid, id) {
+        const ref = firestore.collection("users").doc(uid).collection("praxiomConversations").doc(id);
+        const doc = await ref.get();
+        if (!doc.exists) return null;
+        const messages = await ref.collection("messages").orderBy("createdAt", "asc").limit(200).get();
+        return { id: doc.id, ...doc.data(), messages: messages.docs.map(item => ({ id: item.id, ...item.data() })) };
+      },
+      async rename(uid, id, title) {
+        const ref = firestore.collection("users").doc(uid).collection("praxiomConversations").doc(id);
+        const doc = await ref.get();
+        if (!doc.exists) return false;
+        await ref.update({ title, updatedAt: FieldValue.serverTimestamp() });
+        return true;
+      },
+      async delete(uid, id) {
+        const ref = firestore.collection("users").doc(uid).collection("praxiomConversations").doc(id);
+        const doc = await ref.get();
+        if (!doc.exists) return false;
+        const messages = await ref.collection("messages").get();
+        const batch = firestore.batch();
+        messages.docs.forEach(item => batch.delete(item.ref));
+        batch.delete(ref);
+        await batch.commit();
+        return true;
+      },
+      async append(uid, id, userText, assistantText) {
+        const ref = firestore.collection("users").doc(uid).collection("praxiomConversations").doc(id);
+        const doc = await ref.get();
+        if (!doc.exists) return false;
+        const batch = firestore.batch();
+        const messages = ref.collection("messages");
+        batch.set(messages.doc(), { role: "user", content: userText, createdAt: FieldValue.serverTimestamp() });
+        batch.set(messages.doc(), { role: "assistant", content: assistantText, createdAt: FieldValue.serverTimestamp() });
+        const data = doc.data() || {};
+        const title = data.title && data.title !== "New chat" ? data.title : userText.trim().replace(/\s+/g, " ").slice(0, 48);
+        batch.update(ref, { title: title || "New chat", updatedAt: FieldValue.serverTimestamp(), messageCount: (Number(data.messageCount) || 0) + 2 });
+        await batch.commit();
+        return true;
+      }
+    };
+  }
 
   async function authenticateRequest(req) {
     const authorization = req.headers.authorization || "";
@@ -119,14 +190,7 @@ export function createPraxiServer({
     if (!match) return null;
 
     try {
-      if (!firebaseAuth) {
-        const app = getApps().find(item => item.name === "praxi-backend")
-          || initializeApp({
-            credential: applicationDefault(),
-            projectId: env.FIREBASE_PROJECT_ID
-          }, "praxi-backend");
-        firebaseAuth = getAuth(app);
-      }
+      if (!firebaseAuth) firebaseAuth = getAuth(getAdminApp());
       const decoded = await firebaseAuth.verifyIdToken(match[1], true);
       return typeof decoded.uid === "string" && decoded.uid ? decoded.uid : null;
     } catch {
@@ -149,7 +213,7 @@ export function createPraxiServer({
       }
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Vary", "Origin");
-      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
       res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     }
 
@@ -171,13 +235,11 @@ export function createPraxiServer({
       return;
     }
 
-    if (req.method !== "POST" || url.pathname !== "/api/chat") {
+    const isChatRoute = req.method === "POST" && url.pathname === "/api/chat";
+    const conversationMatch = url.pathname.match(/^\/api\/conversations(?:\/([^/]+))?$/);
+    const isConversationRoute = Boolean(conversationMatch) && ["GET", "POST", "PATCH", "DELETE"].includes(req.method);
+    if (!isChatRoute && !isConversationRoute) {
       json(res, 404, { error: { code: "NOT_FOUND", message: "Route not found." }, requestId });
-      return;
-    }
-
-    if (!env.PRAXIOM_API_KEY) {
-      json(res, 503, { error: { code: "PROVIDER_NOT_CONFIGURED", message: "The backend has no Praxiom API key configured." }, requestId });
       return;
     }
 
@@ -191,6 +253,55 @@ export function createPraxiServer({
       : await authenticateRequest(req);
     if (!userId) {
       json(res, 401, { error: { code: "UNAUTHENTICATED", message: "Sign in to Praxi before using Praxiom." }, requestId });
+      return;
+    }
+
+    if (isConversationRoute) {
+      let store;
+      try { store = getConversationStore(); } catch {
+        json(res, 503, { error: { code: "STORAGE_UNAVAILABLE", message: "Conversation storage is not available right now." }, requestId });
+        return;
+      }
+      const conversationId = conversationMatch[1];
+      try {
+        if (req.method === "GET" && !conversationId) {
+          json(res, 200, { conversations: await store.list(userId) });
+          return;
+        }
+        if (req.method === "POST" && !conversationId) {
+          json(res, 201, { conversation: await store.create(userId) });
+          return;
+        }
+        if (req.method === "GET" && conversationId) {
+          const conversation = await store.get(userId, conversationId);
+          if (!conversation) { json(res, 404, { error: { code: "CONVERSATION_NOT_FOUND", message: "That conversation could not be found." }, requestId }); return; }
+          json(res, 200, { conversation });
+          return;
+        }
+        if (req.method === "PATCH" && conversationId) {
+          const body = await readJsonBody(req);
+          const title = typeof body?.title === "string" ? body.title.trim().replace(/\s+/g, " ").slice(0, 80) : "";
+          if (!title) { json(res, 400, { error: { code: "INVALID_TITLE", message: "Enter a conversation title." }, requestId }); return; }
+          const updated = await store.rename(userId, conversationId, title);
+          if (!updated) { json(res, 404, { error: { code: "CONVERSATION_NOT_FOUND", message: "That conversation could not be found." }, requestId }); return; }
+          json(res, 200, { ok: true, title });
+          return;
+        }
+        if (req.method === "DELETE" && conversationId) {
+          const deleted = await store.delete(userId, conversationId);
+          if (!deleted) { json(res, 404, { error: { code: "CONVERSATION_NOT_FOUND", message: "That conversation could not be found." }, requestId }); return; }
+          json(res, 200, { ok: true });
+          return;
+        }
+        json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "That conversation operation is not supported." }, requestId });
+      } catch {
+        json(res, 500, { error: { code: "CONVERSATION_OPERATION_FAILED", message: "Could not complete that conversation action. Please try again." }, requestId });
+      }
+      return;
+    }
+
+    if (!env.PRAXIOM_API_KEY) {
+      json(res, 503, { error: { code: "PROVIDER_NOT_CONFIGURED", message: "The backend has no Praxiom API key configured." }, requestId });
       return;
     }
 
@@ -219,6 +330,20 @@ export function createPraxiServer({
     if (validationError) {
       json(res, 400, { error: { code: "INVALID_MESSAGES", message: validationError }, requestId });
       return;
+    }
+
+    if (body?.conversationId) {
+      if (typeof body.conversationId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(body.conversationId)) {
+        json(res, 400, { error: { code: "INVALID_CONVERSATION_ID", message: "That conversation could not be opened." }, requestId });
+        return;
+      }
+      try {
+        const existing = await getConversationStore().get(userId, body.conversationId);
+        if (!existing) { json(res, 404, { error: { code: "CONVERSATION_NOT_FOUND", message: "That conversation could not be found." }, requestId }); return; }
+      } catch {
+        json(res, 503, { error: { code: "STORAGE_UNAVAILABLE", message: "Conversation storage is not available right now." }, requestId });
+        return;
+      }
     }
 
     const messages = [
@@ -291,8 +416,18 @@ export function createPraxiServer({
       return;
     }
 
+    if (body?.conversationId) {
+      try {
+        await getConversationStore().append(userId, body.conversationId, body.messages[body.messages.length - 1].content, reply.trim());
+      } catch {
+        json(res, 503, { error: { code: "CONVERSATION_SAVE_FAILED", message: "Praxiom replied, but the conversation could not be saved. Please try again." }, requestId, reply: reply.trim() });
+        return;
+      }
+    }
+
     json(res, 200, {
       reply,
+      conversationId: body?.conversationId || null,
       model: "praxiom",
       usage: providerPayload.usage || null,
       requestId,
