@@ -45,15 +45,16 @@
     pushRemindersToNative();
     refreshDynamic();
     updateGreeting();
+    refreshNativeDeviceUsage();
 
     setInterval(refreshDynamic, 20000);
     // Keep the greeting in step with the clock, and re-check it
     // whenever the app comes back to the foreground.
     setInterval(updateGreeting, 30000);
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) updateGreeting();
+      if (!document.hidden) { updateGreeting(); refreshNativeDeviceUsage(); }
     });
-    window.addEventListener('focus', updateGreeting);
+    window.addEventListener('focus', function () { updateGreeting(); refreshNativeDeviceUsage(); });
     window.addEventListener('praxi:name-changed', function () {
       lastHomeMessageContext = '';
       updateGreeting();
@@ -521,6 +522,18 @@
     var remainder = value % 60;
     return hours ? hours + 'h ' + remainder + 'm' : value + ' min';
   }
+
+  function refreshNativeDeviceUsage() {
+    try {
+      if (window.PraxiNative && typeof window.PraxiNative.refreshDeviceUsageSummary === 'function') {
+        window.PraxiNative.refreshDeviceUsageSummary();
+      }
+    } catch (error) {
+      console.warn('[device-awareness] Background usage refresh unavailable', error);
+    }
+  }
+
+  window.PraxiRefreshDeviceUsage = renderMoments;
 
   function renderMoments() {
     var lists = document.querySelectorAll('#moments-list, #moments-page-list');
