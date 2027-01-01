@@ -22,6 +22,7 @@
     let history = [];
     let sending = false;
     let mobileHistoryOpen = false;
+    let loadedUid = null;
 
     function setStatus(message, mode) {
       status.classList.toggle('is-online', mode === 'online');
@@ -298,6 +299,7 @@
     async function onAuthState() {
       if (!window.PraxiomAuth || !window.PraxiomAuth.ready) return;
       if (!signedIn()) {
+        loadedUid = null;
         conversations = [];
         activeConversationId = null;
         history = [];
@@ -306,6 +308,9 @@
         setStatus('Sign in to your Praxi account to open your conversations.', 'offline');
         return;
       }
+      const uid = window.PraxiomAuth.currentUser.uid;
+      if (loadedUid === uid) return;
+      loadedUid = uid;
       if (!apiBase || !/^https:\/\//i.test(apiBase)) {
         setStatus('The secure Praxiom server address is not configured.', 'error');
         return;
@@ -317,6 +322,7 @@
         else await createConversation();
         setBusy(false);
       } catch (error) {
+        loadedUid = null;
         setStatus(error.message, 'error');
       }
     }
