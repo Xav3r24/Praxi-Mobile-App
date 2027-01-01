@@ -336,6 +336,22 @@ public class MainActivity extends BridgeActivity {
             return PraxiUsageMonitor.getUsageSummary(MainActivity.this);
         }
 
+        /** Start an off-thread refresh; the getter above only reads a cached snapshot. */
+        @JavascriptInterface
+        public void refreshDeviceUsageSummary() {
+            PraxiUsageMonitor.refreshUsageSummary(MainActivity.this, () -> runOnUiThread(() -> {
+                try {
+                    WebView webView = getBridge().getWebView();
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                                "window.PraxiRefreshDeviceUsage && window.PraxiRefreshDeviceUsage()", null);
+                    }
+                } catch (Exception ignored) {
+                    // The WebView may be closing while the background snapshot finishes.
+                }
+            }));
+        }
+
         /** Celebrate a Rhapsody entry only after it has been saved successfully. */
         @JavascriptInterface
         public void postRhapsodyCompletion(int streak, String topic) {
