@@ -623,26 +623,28 @@
     </section>
   </div>
 
-  <!-- PRAXIOM CHAT -->
+  <!-- PRAXIOM WORKSPACE -->
   <div id="page-praxiom" class="app-page">
-    <section class="praxiom-chat-shell" aria-label="Praxiom conversation">
-      <header class="praxiom-chat-header">
-        <div class="praxiom-chat-brand">
-          <div class="praxiom-chat-avatar">
-            <img src="assets/praxi-closeup.png" alt="">
-          </div>
-          <div class="praxiom-chat-heading">
-            <h1>Praxiom</h1>
-            <p>Your thinking partner inside Praxi</p>
+    <section class="praxiom-workspace" aria-label="Praxiom workspace">
+      <header class="praxiom-workspace-header">
+        <div class="praxiom-header-left">
+          <button id="praxiom-back" class="praxiom-back-button" type="button" aria-label="Back to Praxi" title="Back to Praxi">←</button>
+          <div class="praxiom-chat-brand">
+            <div class="praxiom-chat-avatar"><img src="assets/praxi-closeup.png" alt=""></div>
+            <div class="praxiom-chat-heading"><h1>Praxiom</h1><p>Your thinking partner</p></div>
           </div>
         </div>
-        <button type="button" class="praxiom-chat-clear" id="praxiom-clear">Clear chat</button>
+        <div class="praxiom-header-right">
+          <span class="praxiom-workspace-presence"><i></i> PRIVATE WORKSPACE</span>
+          <button type="button" class="praxiom-account-button" id="praxiom-account-toggle">Account</button>
+        </div>
       </header>
 
       <section class="praxiom-auth" id="praxiom-auth" aria-label="Praxi account sign-in">
         <div class="praxiom-auth-intro">
-          <h2>Connect to Praxiom</h2>
-          <p>Sign in or create your free Praxi account to start a private conversation with your companion.</p>
+          <span class="praxiom-auth-kicker">YOUR PERSONAL THINKING SPACE</span>
+          <h2>Step into Praxiom.</h2>
+          <p>Sign in to continue your conversations, explore ideas and think through what matters. Your chat history follows your Praxi account.</p>
         </div>
         <form id="praxiom-auth-form" class="praxiom-auth-form">
           <label for="praxiom-auth-email-input">Email address</label>
@@ -660,20 +662,51 @@
         <button id="praxiom-auth-signout" type="button">Sign out</button>
       </div>
 
-      <div id="praxiom-chat-content" hidden>
-      <div class="praxiom-connection" id="praxiom-connection" role="status" aria-live="polite">
-        <span class="praxiom-connection-dot" aria-hidden="true"></span>
-        <span>Preparing secure connection…</span>
-      </div>
+      <div id="praxiom-chat-content" class="praxiom-workspace-layout" hidden>
+        <aside class="praxiom-history-panel" aria-label="Conversation history">
+          <div class="praxiom-history-top">
+            <button id="praxiom-new-chat" class="praxiom-new-chat" type="button"><span>＋</span> New chat</button>
+            <label class="praxiom-history-search">
+              <span aria-hidden="true">⌕</span>
+              <input id="praxiom-history-search" type="search" placeholder="Search conversations" aria-label="Search conversations">
+            </label>
+          </div>
+          <div class="praxiom-history-label">YOUR CONVERSATIONS</div>
+          <div id="praxiom-history-list" class="praxiom-history-list" role="list" aria-label="Saved conversations">
+            <p class="praxiom-history-empty">Your conversations will appear here.</p>
+          </div>
+          <div class="praxiom-history-footer">
+            <span class="praxiom-history-avatar">P</span>
+            <div><strong>Praxiom</strong><small>Personal workspace</small></div>
+            <button id="praxiom-signout-shortcut" type="button" aria-label="Sign out" title="Sign out">↗</button>
+          </div>
+        </aside>
 
-      <div class="praxiom-messages" id="praxiom-messages" role="list" aria-label="Conversation"></div>
-
-      <form class="praxiom-composer" id="praxiom-composer">
-        <textarea id="praxiom-input" rows="1" maxlength="6000"
-          placeholder="Message Praxiom…" aria-label="Message Praxiom"></textarea>
-        <button class="praxiom-send" id="praxiom-send" type="submit">Send</button>
-      </form>
-      <p class="praxiom-chat-footnote">Your conversation is stored locally on this device.</p>
+        <main class="praxiom-conversation-area">
+          <div class="praxiom-conversation-toolbar">
+            <button id="praxiom-mobile-history" type="button" aria-label="Open conversation history">☰</button>
+            <div class="praxiom-current-conversation">
+              <strong id="praxiom-current-title">New chat</strong>
+              <span id="praxiom-current-meta">A fresh conversation</span>
+            </div>
+            <div class="praxiom-conversation-actions">
+              <button id="praxiom-rename" type="button" title="Rename conversation" aria-label="Rename conversation">✎</button>
+              <button id="praxiom-delete" type="button" title="Delete conversation" aria-label="Delete conversation">⌫</button>
+            </div>
+          </div>
+          <div class="praxiom-connection" id="praxiom-connection" role="status" aria-live="polite">
+            <span class="praxiom-connection-dot" aria-hidden="true"></span>
+            <span>Preparing secure connection…</span>
+          </div>
+          <div class="praxiom-messages" id="praxiom-messages" role="list" aria-label="Conversation">
+            <div class="praxiom-empty"><strong>A space to think things through.</strong><span>Ask a question, explore an idea or talk through your next step with Praxiom.</span></div>
+          </div>
+          <form class="praxiom-composer" id="praxiom-composer">
+            <textarea id="praxiom-input" rows="1" maxlength="6000" placeholder="Message Praxiom…" aria-label="Message Praxiom"></textarea>
+            <button class="praxiom-send" id="praxiom-send" type="submit">Send <span aria-hidden="true">↗</span></button>
+          </form>
+          <p class="praxiom-chat-footnote">Your conversations are securely saved to your Praxi account.</p>
+        </main>
       </div>
     </section>
   </div>
