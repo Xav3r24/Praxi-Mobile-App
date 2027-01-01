@@ -147,7 +147,14 @@ test("conversation routes are authenticated and scoped to the verified user", as
     async get(uid, id) { const item = records.get(id); return item && item.uid === uid ? { id, title: item.title, messages: item.messages } : null; },
     async rename(uid, id, title) { const item = records.get(id); if (!item || item.uid !== uid) return false; item.title = title; return true; },
     async delete(uid, id) { const item = records.get(id); if (!item || item.uid !== uid) return false; records.delete(id); return true; },
-    async append(uid, id, userText, assistantText) { const item = records.get(id); if (!item || item.uid !== uid) return false; item.messages.push({ role: "user", content: userText }, { role: "assistant", content: assistantText }); return true; }
+    async append(uid, id, userText, assistantText) { const item = records.get(id); if (!item || item.uid !== uid) return false; item.messages.push({ role: "user", content: userText }, { role: "assistant", content: assistantText }); return true; },
+    async replaceLastAssistant(uid, id, userText, assistantText) {
+      const item = records.get(id);
+      if (!item || item.uid !== uid || item.messages.length < 2) return false;
+      const last = item.messages[item.messages.length - 1], previous = item.messages[item.messages.length - 2];
+      if (last.role !== "assistant" || previous.role !== "user" || previous.content !== userText) return false;
+      last.content = assistantText; return true;
+    }
   };
   await withServer({
     env: { FIREBASE_PROJECT_ID: "praxi-591db" },
@@ -176,6 +183,39 @@ test("conversation routes are authenticated and scoped to the verified user", as
     const deleted = await fetch(base + "/api/conversations/conversation-1", { method: "DELETE", headers: authHeaders });
     assert.equal(deleted.status, 200);
     assert.equal(records.has("conversation-1"), false);
+  });
+});
+
+
+test("chat regeneration replaces the last assistant response without duplicating the user turn", async () => {
+  const record = { uid: "test-user", messages: [
+    { role: "user", content: "Explain this again" },
+    { role: "assistant", content: "First answer" }
+  ] };
+  const store = {
+    async get(uid, id) { return uid === record.uid && id === "conv-retry" ? { id } : null; },
+    async replaceLastAssistant(uid, id, userText, assistantText) {
+      if (uid !== record.uid || id !== "conv-retry") return false;
+      const last = record.messages.at(-1), previous = record.messages.at(-2);
+      if (last.role !== "assistant" || previous.role !== "user" || previous.content !== userText) return false;
+      last.content = assistantText; return true;
+    }
+  };
+  const fetchImpl = async () => new Response(JSON.stringify({ choices: [{ message: { role: "assistant", content: "A clearer answer." } }] }), { status: 200, headers: { "Content-Type": "application/json" } });
+  await withServer({
+    env: { PRAXIOM_API_KEY: "secret-test-key", FIREBASE_PROJECT_ID: "praxi-591db" },
+    fetchImpl, verifyIdToken: auth, conversationStore: store
+  }, async base => {
+    const response = await fetch(base + "/api/chat", {
+      method: "POST", headers: authHeaders,
+      body: JSON.stringify({ conversationId: "conv-retry", retryAssistant: true, messages: [{ role: "user", content: "Explain this again" }] })
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).reply, "A clearer answer.");
+    assert.deepEqual(record.messages, [
+      { role: "user", content: "Explain this again" },
+      { role: "assistant", content: "A clearer answer." }
+    ]);
   });
 });
 
