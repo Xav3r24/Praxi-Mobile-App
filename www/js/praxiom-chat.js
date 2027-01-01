@@ -337,7 +337,7 @@
         history.push({ role: 'assistant', content: payload.reply.trim(), createdAt: new Date().toISOString() });
         await refreshConversations();
         const current = conversations.find(item => item.id === activeConversationId);
-        updateConversationHeading(current || { title: payload.reply.trim().slice(0, 48) });
+        updateConversationHeading(current || { title: 'New chat' });
         renderMessages();
         setStatus('Connected. Your conversation is saved.', 'online');
       } catch (error) {
