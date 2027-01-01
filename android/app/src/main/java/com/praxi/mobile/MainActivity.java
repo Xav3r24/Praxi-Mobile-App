@@ -210,24 +210,6 @@ public class MainActivity extends BridgeActivity {
 
 
         @JavascriptInterface
-        public void onRhapsodyStudyData(final String payload) {
-            if (payload == null || payload.length() > 200000) return;
-            runOnUiThread(() -> {
-                try {
-                    WebView appWebView = getBridge().getWebView();
-                    if (appWebView != null) {
-                        appWebView.evaluateJavascript(
-                                "window.PraxiReceiveRhapsodyStudy && window.PraxiReceiveRhapsodyStudy("
-                                        + JSONObject.quote(payload) + ")",
-                                null);
-                    }
-                } catch (Exception ignored) {
-                    // The main Praxi page may be transitioning.
-                }
-            });
-        }
-
-        @JavascriptInterface
         public void openInAppBrowser(final String url, final String title) {
             runOnUiThread(() -> showInAppBrowser(url, title));
         }
@@ -529,13 +511,7 @@ public class MainActivity extends BridgeActivity {
             root.addView(progress, new LinearLayout.LayoutParams(-1, dp(3)));
 
             final WebView web = new WebView(this);
-            inAppBrowserView = web;
-            if (Build.VERSION.SDK_INT >= 23) {
-                web.setOnScrollChangeListener((v, x, y, oldX, oldY) -> {
-                    if (y != oldY && web == inAppBrowserView) extractRhapsodyStudyData(web, 0);
-                });
-            }
-            android.webkit.WebSettings settings = web.getSettings();
+            inAppBrowserView = web;            android.webkit.WebSettings settings = web.getSettings();
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true);
             settings.setDatabaseEnabled(true);
@@ -549,19 +525,7 @@ public class MainActivity extends BridgeActivity {
                 settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
                 CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
             }
-            web.setWebViewClient(new WebViewClient() {
-                @Override public void onPageFinished(WebView view, String finishedUrl) {
-                    super.onPageFinished(view, finishedUrl);
-                    try {
-                        Uri page = Uri.parse(finishedUrl);
-                        if (page.getHost() != null && ("rhapsodyofrealities.org".equalsIgnoreCase(page.getHost()) || page.getHost().toLowerCase(java.util.Locale.US).endsWith(".rhapsodyofrealities.org"))) {
-                            extractRhapsodyStudyData(view, 0);
-                        }
-                    } catch (Exception ignored) {
-                        // Ignore non-Rhapsody or malformed navigation targets.
-                    }
-                }
-                @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            web.setWebViewClient(new WebViewClient() {                @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     String scheme = request.getUrl().getScheme();
                     return !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme));
                 }
@@ -602,103 +566,6 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-
-    /** Date of the last successful on-page Rhapsody extraction. */
-    private volatile String rhapsodyStudyFetchedForDate = null;
-    private volatile String rhapsodyStudyDeliveryInProgressForDate = null;
-
-    /** Read the visible devotional document; no separate API or clipboard is needed. */
-    private void extractRhapsodyStudyData(final WebView page, final int attempt) {
-        if (page == null || page != inAppBrowserView) return;
-        final String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-                .format(java.util.Calendar.getInstance().getTime());
-        if (today.equals(rhapsodyStudyFetchedForDate)) return;
-        final String script = "(function(){var parts=[];function add(doc){try{if(doc&&doc.body){var value=doc.body.innerText||doc.body.textContent||'';if(value)parts.push(value);}}catch(e){}}add(document);Array.prototype.forEach.call(document.querySelectorAll('iframe'),function(frame){try{add(frame.contentDocument);}catch(e){}});return JSON.stringify(parts.join('\\n'));})()";
-        page.evaluateJavascript(script, result -> {
-            String pageText = "";
-            try {
-                Object decoded = new org.json.JSONTokener(result == null ? "\"\"" : result).nextValue();
-                if (decoded instanceof String) pageText = (String) decoded;
-            } catch (Exception ignored) { }
-            org.json.JSONObject payload = buildRhapsodyStudyPayload(pageText, today);
-            if (payload != null) {
-                if (!today.equals(rhapsodyStudyDeliveryInProgressForDate)) {
-                    rhapsodyStudyDeliveryInProgressForDate = today;
-                    deliverRhapsodyStudyPayload(payload, today, 0);
-                }
-                return;
-            }
-            if (attempt < 30 && page == inAppBrowserView) {
-                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-                        () -> extractRhapsodyStudyData(page, attempt + 1), 1000);
-            } else {
-                android.util.Log.w("PraxiRhapsody", "Rhapsody study extraction incomplete after waiting for all three reference sections.");
-            }
-        });
-    }
-
-    /** Deliver only when Praxi's main WebView confirms that all references were rendered. */
-    private void deliverRhapsodyStudyPayload(final org.json.JSONObject payload,
-                                             final String date,
-                                             final int attempt) {
-        if (payload == null || date.equals(rhapsodyStudyFetchedForDate)) return;
-        WebView appWebView = null;
-        try {
-            appWebView = getBridge().getWebView();
-        } catch (Exception ignored) { }
-        if (appWebView == null) {
-            retryRhapsodyStudyDelivery(payload, date, attempt);
-            return;
-        }
-        final String javascript =
-                "(function(){if(typeof window.PraxiReceiveRhapsodyStudy!=='function')return false;"
-                + "return window.PraxiReceiveRhapsodyStudy("
-                + org.json.JSONObject.quote(payload.toString())
-                + ")===true;})()";
-        try {
-            appWebView.evaluateJavascript(javascript, result -> {
-                if ("true".equals(result)) {
-                    rhapsodyStudyFetchedForDate = date;
-                    rhapsodyStudyDeliveryInProgressForDate = null;
-                    android.util.Log.i("PraxiRhapsody", "Praxi confirmed that all three study-reference sections were received and rendered.");
-                } else {
-                    retryRhapsodyStudyDelivery(payload, date, attempt);
-                }
-            });
-        } catch (Exception error) {
-            retryRhapsodyStudyDelivery(payload, date, attempt);
-        }
-    }
-
-    private void retryRhapsodyStudyDelivery(final org.json.JSONObject payload,
-                                             final String date,
-                                             final int attempt) {
-        if (attempt < 60) {
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-                    () -> deliverRhapsodyStudyPayload(payload, date, attempt + 1), 1000);
-        } else {
-            rhapsodyStudyDeliveryInProgressForDate = null;
-            android.util.Log.e("PraxiRhapsody", "Could not hand the extracted references to Praxi after 60 attempts.");
-        }
-    }
-
-    private org.json.JSONObject buildRhapsodyStudyPayload(String pageText, String date) {
-        RhapsodyReferenceParser.StudyReferences references =
-                RhapsodyReferenceParser.parse(pageText);
-        if (!references.isComplete()) return null;
-        try {
-            org.json.JSONObject payload = new org.json.JSONObject();
-            payload.put("upload_date", date);
-            payload.put("title", "Today's Rhapsody");
-            payload.put("further_study_title", "Further Study");
-            payload.put("further_study", references.furtherStudy);
-            payload.put("one_yearbb_title", "One-Year Bible Reading Plan");
-            payload.put("one_yearbb", references.oneYear);
-            payload.put("two_yearbb_title", "Two-Year Bible Reading Plan");
-            payload.put("two_yearbb", references.twoYear);
-            return payload;
-        } catch (Exception ignored) { return null; }
-    }
 
     /** Close the native devotional reader and hand control back to Praxi's
      * existing Rhapsody reflection/completion flow. The reader's visible
