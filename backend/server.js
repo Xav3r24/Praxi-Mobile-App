@@ -7,7 +7,7 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
 const PRAXIOM_CHAT_URL = "https://cloud.praxiomai.io/v1/chat/completions";
-const MAX_BODY_BYTES = 16 * 1024;
+const MAX_BODY_BYTES = 64 * 1024;
 const MAX_MESSAGES = 12;
 const MAX_TOTAL_MESSAGE_CHARS = 12000;
 const MAX_OUTPUT_TOKENS = 300;
