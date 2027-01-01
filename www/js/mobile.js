@@ -510,13 +510,6 @@
   }
 
   function formatActivityDuration(minutes) {
-    minutes = Math.max(0, Number(minutes) || 0);
-    var hours = Math.floor(minutes / 60);
-    var remainder = minutes % 60;
-    return hours ? hours + 'h ' + remainder + 'm' : remainder + ' min';
-  }
-
-  function formatActivityDuration(minutes) {
     var value = Math.max(0, Math.floor(Number(minutes) || 0));
     var hours = Math.floor(value / 60);
     var remainder = value % 60;
