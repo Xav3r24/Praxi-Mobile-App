@@ -137,3 +137,67 @@ test("provider credit errors are mapped without exposing provider payloads", asy
     assert.equal(JSON.stringify(data).includes("Secret internal detail"), false);
   });
 });
+
+
+test("conversation routes are authenticated and scoped to the verified user", async () => {
+  const records = new Map();
+  const store = {
+    async list(uid) { return [...records.values()].filter(item => item.uid === uid).map(({ uid: _uid, ...item }) => item); },
+    async create(uid) { const item = { id: "conversation-1", uid, title: "New chat", messages: [] }; records.set(item.id, item); return { id: item.id, title: item.title }; },
+    async get(uid, id) { const item = records.get(id); return item && item.uid === uid ? { id, title: item.title, messages: item.messages } : null; },
+    async rename(uid, id, title) { const item = records.get(id); if (!item || item.uid !== uid) return false; item.title = title; return true; },
+    async delete(uid, id) { const item = records.get(id); if (!item || item.uid !== uid) return false; records.delete(id); return true; },
+    async append(uid, id, userText, assistantText) { const item = records.get(id); if (!item || item.uid !== uid) return false; item.messages.push({ role: "user", content: userText }, { role: "assistant", content: assistantText }); return true; }
+  };
+  await withServer({
+    env: { FIREBASE_PROJECT_ID: "praxi-591db" },
+    verifyIdToken: auth,
+    conversationStore: store
+  }, async base => {
+    const createdResponse = await fetch(base + "/api/conversations", { method: "POST", headers: authHeaders, body: "{}" });
+    assert.equal(createdResponse.status, 201);
+    const created = (await createdResponse.json()).conversation;
+    assert.equal(created.id, "conversation-1");
+
+    const readResponse = await fetch(base + "/api/conversations/conversation-1", { headers: authHeaders });
+    assert.equal(readResponse.status, 200);
+
+    const renameResponse = await fetch(base + "/api/conversations/conversation-1", {
+      method: "PATCH", headers: authHeaders, body: JSON.stringify({ title: "A better title" })
+    });
+    assert.equal(renameResponse.status, 200);
+    assert.equal((await renameResponse.json()).title, "A better title");
+
+    const stranger = await fetch(base + "/api/conversations/conversation-1", {
+      headers: { "Authorization": "Bearer another-token" }
+    });
+    assert.equal(stranger.status, 401);
+
+    const deleted = await fetch(base + "/api/conversations/conversation-1", { method: "DELETE", headers: authHeaders });
+    assert.equal(deleted.status, 200);
+    assert.equal(records.has("conversation-1"), false);
+  });
+});
+
+test("chat saves successful user and assistant turns to the selected conversation", async () => {
+  const saved = [];
+  const store = {
+    async get(uid, id) { return id === "conv-1" ? { id, title: "New chat" } : null; },
+    async append(uid, id, userText, assistantText) { saved.push({ uid, id, userText, assistantText }); return true; }
+  };
+  const fetchImpl = async () => new Response(JSON.stringify({
+    choices: [{ message: { role: "assistant", content: "Saved reply." } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  await withServer({
+    env: { PRAXIOM_API_KEY: "secret-test-key", FIREBASE_PROJECT_ID: "praxi-591db" },
+    fetchImpl, verifyIdToken: auth, conversationStore: store
+  }, async base => {
+    const response = await fetch(base + "/api/chat", {
+      method: "POST", headers: authHeaders,
+      body: JSON.stringify({ conversationId: "conv-1", messages: [{ role: "user", content: "Remember this chat" }] })
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).conversationId, "conv-1");
+    assert.deepEqual(saved, [{ uid: "test-user", id: "conv-1", userText: "Remember this chat", assistantText: "Saved reply." }]);
+  });
+});
