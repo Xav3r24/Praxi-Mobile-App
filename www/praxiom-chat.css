@@ -214,3 +214,28 @@ body.praxiom-workspace-active { position: fixed; inset: 0; width: 100%; height: 
   .praxiom-conversation-actions button { width: 31px; height: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .praxiom-history-panel { transition: none; } }
+
+
+/* Conversation history, message controls and first-chat suggestions. */
+.praxiom-history-group { margin: 17px 9px 5px; color: var(--px-muted); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.praxiom-history-group:first-child { margin-top: 4px; }
+.praxiom-message-group { display: flex; flex-direction: column; gap: 5px; max-width: min(82%, 740px); }
+.praxiom-message-group.user { align-self: flex-end; align-items: flex-end; }
+.praxiom-message-group.assistant { align-self: flex-start; align-items: flex-start; }
+.praxiom-message-group .praxiom-message { max-width: 100%; }
+.praxiom-message-footer { display: flex; align-items: center; gap: 12px; padding: 0 5px; }
+.praxiom-message-time { color: var(--px-muted); font-size: 9px; opacity: .8; }
+.praxiom-message-actions { display: flex; gap: 5px; opacity: .7; transition: opacity .15s ease; }
+.praxiom-message-group:hover .praxiom-message-actions, .praxiom-message-actions:focus-within { opacity: 1; }
+.praxiom-message-actions button { min-height: 26px; padding: 3px 8px; border: 1px solid var(--px-border); border-radius: 8px; color: var(--px-muted); background: var(--px-panel); font-size: 10px; cursor: pointer; }
+.praxiom-message-actions button:hover { color: var(--px-text); background: var(--px-soft); }
+.praxiom-suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.praxiom-suggestion { padding: 9px 12px; border: 1px solid var(--px-border); border-radius: 999px; color: var(--px-text); background: var(--px-panel); font: inherit; font-size: 11px; cursor: pointer; }
+.praxiom-suggestion:hover { border-color: rgba(155,139,244,.55); background: var(--px-soft); }
+@media (max-width: 760px) {
+  .praxiom-message-group { max-width: 94%; }
+  .praxiom-message-actions { opacity: 1; }
+  .praxiom-message-actions button { min-height: 30px; }
+  .praxiom-suggestions { gap: 7px; }
+  .praxiom-suggestion { max-width: 100%; text-align: left; }
+}
