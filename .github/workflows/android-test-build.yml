@@ -7,6 +7,7 @@ on:
     branches:
       - feature/praxi-companion-foundation
       - feature/praxi-notification-intelligence
+      - fix/rhapsody-reader-performance-reset
   workflow_dispatch:
 
 permissions:
