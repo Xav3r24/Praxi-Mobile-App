@@ -547,7 +547,7 @@ export function createPraxiServer({
                     max_tokens: 40,
                     temperature: 0.2
                   }),
-                  signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+                  signal: AbortSignal.timeout(10_000)
                 });
                 if (titleResponse.ok) {
                   const titlePayload = await titleResponse.json();
