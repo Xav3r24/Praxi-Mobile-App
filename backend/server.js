@@ -177,8 +177,24 @@ export function createPraxiServer({
         const currentCount = Number(data.messageCount) || 0;
         batch.set(messages.doc(), { role: "user", content: userText, messageIndex: currentCount + 1, createdAt: FieldValue.serverTimestamp() });
         batch.set(messages.doc(), { role: "assistant", content: assistantText, messageIndex: currentCount + 2, createdAt: FieldValue.serverTimestamp() });
-        const title = data.title && data.title !== "New chat" ? data.title : userText.trim().replace(/\s+/g, " ").slice(0, 48);
+        const cleanPrompt = userText.trim().replace(/\s+/g, " ");
+        const generatedTitle = cleanPrompt.length > 48 ? cleanPrompt.slice(0, 45).trimEnd() + "…" : cleanPrompt;
+        const title = data.title && data.title !== "New chat" ? data.title : generatedTitle;
         batch.update(ref, { title: title || "New chat", updatedAt: FieldValue.serverTimestamp(), messageCount: currentCount + 2 });
+        await batch.commit();
+        return true;
+      },
+      async replaceLastAssistant(uid, id, userText, assistantText) {
+        const ref = firestore.collection("users").doc(uid).collection("praxiomConversations").doc(id);
+        const doc = await ref.get();
+        if (!doc.exists) return false;
+        const recent = await ref.collection("messages").orderBy("messageIndex", "desc").limit(2).get();
+        if (recent.size !== 2) return false;
+        const latest = recent.docs[0], preceding = recent.docs[1];
+        if (latest.data()?.role !== "assistant" || preceding.data()?.role !== "user" || preceding.data()?.content !== userText) return false;
+        const batch = firestore.batch();
+        batch.update(latest.ref, { content: assistantText, createdAt: FieldValue.serverTimestamp() });
+        batch.update(ref, { updatedAt: FieldValue.serverTimestamp() });
         await batch.commit();
         return true;
       },
@@ -374,6 +390,12 @@ export function createPraxiServer({
     }
 
     const validationError = validateMessages(body?.messages);
+    if (body?.retryAssistant === true &&
+        (!Array.isArray(body.messages) || body.messages.length < 1 ||
+         body.messages[body.messages.length - 1]?.role !== "user")) {
+      json(res, 400, { error: { code: "INVALID_RETRY", message: "Only the most recent assistant response can be regenerated." }, requestId });
+      return;
+    }
     if (validationError) {
       json(res, 400, { error: { code: "INVALID_MESSAGES", message: validationError }, requestId });
       return;
@@ -465,10 +487,14 @@ export function createPraxiServer({
 
     if (body?.conversationId) {
       try {
-        const saved = await getConversationStore().append(userId, body.conversationId, body.messages[body.messages.length - 1].content, reply.trim());
-        if (!saved) throw new Error("Conversation no longer exists.");
+        const store = getConversationStore();
+        const lastMessage = body.messages[body.messages.length - 1];
+        const saved = body.retryAssistant === true
+          ? await store.replaceLastAssistant(userId, body.conversationId, lastMessage.content, reply.trim())
+          : await store.append(userId, body.conversationId, lastMessage.content, reply.trim());
+        if (!saved) throw new Error("Conversation could not be updated.");
       } catch {
-        json(res, 503, { error: { code: "CONVERSATION_SAVE_FAILED", message: "Praxiom replied, but the conversation could not be saved. Please try again." }, requestId, reply: reply.trim() });
+        json(res, 503, { error: { code: body.retryAssistant === true ? "CONVERSATION_RETRY_SAVE_FAILED" : "CONVERSATION_SAVE_FAILED", message: "Praxiom replied, but the conversation could not be saved. Please try again." }, requestId, reply: reply.trim() });
         return;
       }
     }
