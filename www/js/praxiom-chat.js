@@ -24,6 +24,50 @@
     let mobileHistoryOpen = false;
     let loadedUid = null;
 
+    function askUser({ title, message, value = '', input = false, confirmText = 'Continue', danger = false }) {
+      const dialog = byId('praxiom-action-dialog');
+      const heading = byId('praxiom-dialog-title');
+      const copy = byId('praxiom-dialog-message');
+      const field = byId('praxiom-dialog-input');
+      const cancel = byId('praxiom-dialog-cancel');
+      const confirm = byId('praxiom-dialog-confirm');
+      if (!dialog || !heading || !copy || !field || !cancel || !confirm) return Promise.resolve(null);
+      heading.textContent = title;
+      copy.textContent = message;
+      field.hidden = !input;
+      field.value = value;
+      confirm.textContent = confirmText;
+      confirm.style.background = danger ? '#b84d5b' : '';
+      dialog.hidden = false;
+      if (input) setTimeout(() => field.focus(), 40);
+      return new Promise(resolve => {
+        let settled = false;
+        const finish = result => {
+          if (settled) return;
+          settled = true;
+          dialog.hidden = true;
+          cancel.removeEventListener('click', onCancel);
+          confirm.removeEventListener('click', onConfirm);
+          field.removeEventListener('keydown', onKey);
+          dialog.removeEventListener('click', onBackdrop);
+          resolve(result);
+        };
+        const onCancel = () => finish(null);
+        const onConfirm = () => finish(input ? field.value.trim() : true);
+        const onKey = event => {
+          if (event.key === 'Enter' && input) { event.preventDefault(); onConfirm(); }
+          if (event.key === 'Escape') onCancel();
+        };
+        const onBackdrop = event => {
+          if (event.target && event.target.hasAttribute('data-praxiom-dialog-close')) onCancel();
+        };
+        cancel.addEventListener('click', onCancel);
+        confirm.addEventListener('click', onConfirm);
+        field.addEventListener('keydown', onKey);
+        dialog.addEventListener('click', onBackdrop);
+      });
+    }
+
     function setStatus(message, mode) {
       status.classList.toggle('is-online', mode === 'online');
       status.classList.toggle('is-error', mode === 'error');
@@ -94,9 +138,7 @@
         actions.title = 'Rename or delete';
         actions.addEventListener('click', event => {
           event.stopPropagation();
-          const action = window.prompt('Type "rename" or "delete" for this conversation.');
-          if (action && action.trim().toLowerCase() === 'rename') renameConversation(item.id);
-          if (action && action.trim().toLowerCase() === 'delete') deleteConversation(item.id);
+          renameConversation(item.id);
         });
         row.append(open, actions);
         historyList.appendChild(row);
@@ -192,8 +234,14 @@
 
     async function renameConversation(id) {
       const item = conversations.find(conversation => conversation.id === id);
-      const title = window.prompt('Give this conversation a name:', item?.title || 'New chat');
-      if (!title || !title.trim()) return;
+      const title = await askUser({
+        title: 'Rename conversation',
+        message: 'Choose a name that will help you find this chat later.',
+        value: item?.title || 'New chat',
+        input: true,
+        confirmText: 'Save'
+      });
+      if (!title) return;
       try {
         await request('/api/conversations/' + encodeURIComponent(id), {
           method: 'PATCH', body: JSON.stringify({ title: title.trim() })
@@ -204,7 +252,13 @@
     }
 
     async function deleteConversation(id) {
-      if (!window.confirm('Delete this conversation and its saved messages? This cannot be undone.')) return;
+      const confirmed = await askUser({
+        title: 'Delete conversation?',
+        message: 'This will permanently delete this conversation and its saved messages.',
+        confirmText: 'Delete',
+        danger: true
+      });
+      if (!confirmed) return;
       try {
         await request('/api/conversations/' + encodeURIComponent(id), { method: 'DELETE' });
         if (id === activeConversationId) {
@@ -275,6 +329,7 @@
       mobileHistoryOpen = !mobileHistoryOpen;
       page.classList.toggle('history-open', mobileHistoryOpen);
     });
+    byId('praxiom-history-backdrop')?.addEventListener('click', closeMobileHistory);
     byId('praxiom-back')?.addEventListener('click', () => {
       const previous = window.PraxiomLastPraxiPage || 'home';
       if (typeof window.PraxiShowPage === 'function') window.PraxiShowPage(previous);
@@ -344,7 +399,11 @@
               legacy.unshift({ role: message.role, content: message.content });
             }
           } catch (_) { legacy = []; }
-          const shouldMigrate = legacy.length && window.confirm('Move your previous Praxiom chat saved on this device into this signed-in account?');
+          const shouldMigrate = legacy.length ? await askUser({
+            title: 'Bring your previous chats?',
+            message: 'We found an older Praxiom conversation saved on this device. Move it into your signed-in Praxi account so it can follow you across devices?',
+            confirmText: 'Move chats'
+          }) : false;
           await createConversation(shouldMigrate ? legacy : []);
         }
         setBusy(false);
