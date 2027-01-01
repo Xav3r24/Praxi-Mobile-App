@@ -141,15 +141,15 @@ test('Word Scramble plays synthesized success and level-complete sound cues', ()
 test('Word Scramble places a dedicated shuffle action between hint and skip', () => { const hint = html.indexOf('id="scramble-hint-button"'); const shuffle = html.indexOf('id="scramble-shuffle-button"'); const skip = html.indexOf('id="scramble-skip"'); assert.ok(hint >= 0 && shuffle > hint && skip > shuffle); assert.match(gameUi, /function shuffleSelected\(\)/); assert.match(gameUi, /candidate===answer/); assert.match(gameUi, /score is unchanged/); });
 
 
-test('Rhapsody study references normalize whitespace and require all three sections', () => {
+test('Rhapsody study references normalize whitespace and no longer depend on native extraction', () => {
   const home = fs.readFileSync(path.join(root, 'www', 'home.js'), 'utf8');
   const native = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'MainActivity.java'), 'utf8');
-  assert.match(home, /replace\\(\\/\\s\\+\\/g, ' '\\)/);
-  assert.match(home, /populated === groups\\.length/);
+  assert.match(home, /replace\(\/\s\+\/g, ' '\)/);
+  assert.match(home, /populated === groups\.length/);
   assert.doesNotMatch(home, /async function renderRhapsodyStudyPlan/);
-  assert.match(home, /return true;[\\s\\S]*catch \\(error\\)[\\s\\S]*return false;/);
+  assert.match(home, /return true;[\s\S]*catch \(error\)[\s\S]*return false;/);
   assert.equal(fs.existsSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'RhapsodyReferenceParser.java')), false);
-  assert.doesNotMatch(native, /PraxiReceiveRhapsodyStudy|rhapsodyStudyFetchedForDate|references\\.isComplete\\(\\)|attempt < 60/);
+  assert.doesNotMatch(native, /PraxiReceiveRhapsodyStudy|rhapsodyStudyFetchedForDate|references\.isComplete\(\)|attempt < 60/);
 });
 
 test('Rhapsody rendering only acknowledges references when every visible target exists', () => {
@@ -159,20 +159,14 @@ test('Rhapsody rendering only acknowledges references when every visible target 
 });
 
 
-test('Rhapsody extraction is wired to the official native reader and all three study cards', () => {
-  const html = fs.readFileSync(path.join(root, 'www', 'index.html'), 'utf8');
+test('Rhapsody reader opens the official site in the native WebView without study extraction', () => {
   const bridge = fs.readFileSync(path.join(root, 'www', 'js', 'bridge.js'), 'utf8');
   const native = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'praxi', 'mobile', 'MainActivity.java'), 'utf8');
-  for (const id of [
-    'rhapsody-further-title', 'rhapsody-further-reading', 'rhapsody-further-open',
-    'rhapsody-one-year-title', 'rhapsody-one-year-reading', 'rhapsody-one-year-open',
-    'rhapsody-two-year-title', 'rhapsody-two-year-reading', 'rhapsody-two-year-open'
-  ]) assert.ok(html.includes('id="' + id + '"'), 'missing Rhapsody target: ' + id);
   assert.match(bridge, /const RHAPSODY_URL = 'https:\/\/read\.rhapsodyofrealities\.org\/'/);
   assert.match(bridge, /PraxiNative\.openInAppBrowser/);
-  assert.match(native, /setJavaScriptEnabled\\(true\\)/);
-  assert.match(native, /setDomStorageEnabled\\(true\\)/);
-  assert.match(native, /web\\.loadUrl\\(url\\)/);
+  assert.match(native, /setJavaScriptEnabled\(true\)/);
+  assert.match(native, /setDomStorageEnabled\(true\)/);
+  assert.match(native, /web\.loadUrl\(url\)/);
   assert.doesNotMatch(native, /PraxiReceiveRhapsodyStudy|rhapsodyStudyFetchedForDate|attempt < 60/);
   assert.doesNotMatch(bridge, /PraxiReceiveRhapsodyStudy/);
 });
