@@ -1,310 +1,159 @@
-/* =========================================================
-   PRAXIOM CHAT
-   Uses the existing Praxi theme tokens for dark and light mode.
-   ========================================================= */
-#page-praxiom {
-  min-height: 100vh;
-  padding: 34px 42px 42px;
+/* Praxiom: a distinct, full-screen thinking workspace. */
+body.praxiom-workspace-active { overflow: hidden; }
+body.praxiom-workspace-active .sidebar,
+body.praxiom-workspace-active .mobile-app-bar,
+body.praxiom-workspace-active .mobile-overlay { display: none !important; }
+body.praxiom-workspace-active .main-content {
+  width: 100% !important; max-width: none !important; min-height: 100dvh;
+  margin: 0 !important; padding: 0 !important;
 }
-.praxiom-chat-shell {
-  width: min(100%, 980px);
-  min-height: min(760px, calc(100vh - 110px));
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-large);
-  background: var(--surface);
-  box-shadow: 0 18px 55px var(--card-shadow);
+#page-praxiom { min-height: 100dvh; padding: 0 !important; }
+#page-praxiom.active { display: block !important; }
+.praxiom-workspace {
+  --px-bg: var(--background, #10131d);
+  --px-panel: var(--surface, #171b28);
+  --px-soft: var(--surface-soft, #202637);
+  --px-border: var(--border, rgba(255,255,255,.09));
+  --px-text: var(--text-primary, #f5f6fb);
+  --px-muted: var(--text-secondary, #a6adbf);
+  width: 100%; height: 100dvh; min-height: 520px; display: flex; flex-direction: column;
+  overflow: hidden; color: var(--px-text); background:
+    radial-gradient(ellipse at 78% 0%, rgba(115,94,210,.13), transparent 38%), var(--px-bg);
 }
-.praxiom-chat-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 24px;
-  border-bottom: 1px solid var(--border);
+.praxiom-workspace-header {
+  position: relative; z-index: 5; min-height: 76px; display: flex; align-items: center;
+  justify-content: space-between; gap: 18px; padding: 12px 28px;
+  border-bottom: 1px solid var(--px-border); background: color-mix(in srgb, var(--px-panel) 94%, transparent);
 }
-.praxiom-chat-brand {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  min-width: 0;
+.praxiom-header-left,.praxiom-header-right,.praxiom-chat-brand { display: flex; align-items: center; }
+.praxiom-header-left { gap: 18px; min-width: 0; }
+.praxiom-header-right { gap: 18px; }
+.praxiom-back-button {
+  width: 38px; height: 38px; border: 1px solid var(--px-border); border-radius: 12px;
+  color: var(--px-muted); background: transparent; font-size: 23px; cursor: pointer;
 }
+.praxiom-back-button:hover,.praxiom-conversation-actions button:hover { color: var(--px-text); background: var(--px-soft); }
+.praxiom-chat-brand { gap: 12px; min-width: 0; }
 .praxiom-chat-avatar {
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 15px;
-  background: var(--accent-soft);
+  width: 43px; height: 43px; flex: 0 0 43px; overflow: hidden; display: grid; place-items: center;
+  border: 1px solid rgba(150,130,255,.2); border-radius: 14px; background: rgba(130,110,230,.13);
 }
-.praxiom-chat-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.praxiom-chat-heading h1 {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: 21px;
-  letter-spacing: -0.035em;
-}
-.praxiom-chat-heading p {
-  margin: 4px 0 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-.praxiom-chat-clear {
-  padding: 9px 12px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-.praxiom-chat-clear:hover { background: var(--surface-hover); color: var(--text-primary); }
-.praxiom-connection {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 18px 22px 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: var(--surface-soft);
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.praxiom-connection-dot {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
-  margin-top: 4px;
-  border-radius: 50%;
-  background: var(--warning);
-}
-.praxiom-connection.is-online .praxiom-connection-dot { background: var(--success); }
-.praxiom-connection.is-error .praxiom-connection-dot { background: var(--danger); }
-.praxiom-messages {
-  flex: 1;
-  min-height: 280px;
-  max-height: 58vh;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 24px;
-  overscroll-behavior: contain;
-}
-.praxiom-message {
-  max-width: min(78%, 680px);
-  padding: 13px 16px;
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  color: var(--text-primary);
-  font-size: 14px;
-  line-height: 1.65;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.praxiom-message.assistant {
-  align-self: flex-start;
-  border-top-left-radius: 5px;
-  background: var(--surface-soft);
-}
-.praxiom-message.user {
-  align-self: flex-end;
-  border-color: transparent;
-  border-top-right-radius: 5px;
-  background: var(--accent);
-  color: #fff;
-}
-.praxiom-message.pending {
-  color: var(--text-muted);
-  font-style: italic;
-}
-.praxiom-empty {
-  max-width: 520px;
-  margin: auto;
-  padding: 28px 18px;
-  text-align: center;
-  color: var(--text-secondary);
-}
-.praxiom-empty strong {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--text-primary);
-  font-size: 16px;
-}
-.praxiom-composer {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  padding: 16px 20px 20px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-.praxiom-composer textarea {
-  flex: 1;
-  min-width: 0;
-  min-height: 48px;
-  max-height: 140px;
-  resize: vertical;
-  padding: 13px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: 14px;
-  outline: none;
-  background: var(--surface-soft);
-  color: var(--text-primary);
-  font-size: 14px;
-  line-height: 1.5;
-}
-.praxiom-composer textarea:focus { border-color: var(--accent); }
-.praxiom-composer textarea:disabled { opacity: .65; }
-.praxiom-send {
-  min-width: 86px;
-  height: 48px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 650;
-  cursor: pointer;
-}
-.praxiom-send:disabled { opacity: .45; cursor: not-allowed; }
-.praxiom-chat-footnote {
-  margin: 0;
-  padding: 0 20px 15px;
-  color: var(--text-muted);
-  font-size: 11px;
-  text-align: center;
-}
-@media (max-width: 760px) {
-  #page-praxiom { padding: 68px 12px 18px; }
-  .praxiom-chat-shell {
-    min-height: calc(100dvh - 88px);
-    border-radius: 18px;
-  }
-  .praxiom-chat-header { padding: 16px; }
-  .praxiom-chat-avatar { width: 40px; height: 40px; flex-basis: 40px; }
-  .praxiom-chat-heading h1 { font-size: 18px; }
-  .praxiom-messages { min-height: 240px; max-height: none; padding: 18px 14px; }
-  .praxiom-message { max-width: 88%; font-size: 13px; }
-  .praxiom-composer { padding: 12px; gap: 8px; }
-  .praxiom-send { min-width: 68px; padding: 0 12px; }
-  .praxiom-connection { margin: 12px 12px 0; }
-}
-
-
-/* Praxiom account access */
+.praxiom-chat-avatar img { width: 100%; height: 100%; object-fit: contain; }
+.praxiom-chat-heading h1 { margin: 0; color: var(--px-text); font-size: 19px; letter-spacing: -.035em; }
+.praxiom-chat-heading p { margin: 3px 0 0; color: var(--px-muted); font-size: 12px; }
+.praxiom-workspace-presence { display: inline-flex; align-items: center; gap: 8px; color: var(--px-muted); font-size: 10px; font-weight: 750; letter-spacing: .13em; }
+.praxiom-workspace-presence i { width: 7px; height: 7px; border-radius: 50%; background: #68cda0; box-shadow: 0 0 12px rgba(104,205,160,.55); }
+.praxiom-account-button { border: 1px solid var(--px-border); border-radius: 11px; padding: 9px 13px; color: var(--px-text); background: transparent; cursor: pointer; font: inherit; font-size: 12px; }
 .praxiom-auth {
-  width: min(100%, 520px);
-  margin: 28px auto;
-  padding: 26px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: 0 14px 40px var(--card-shadow);
+  width: min(92%, 470px); margin: auto; padding: 34px; border: 1px solid var(--px-border);
+  border-radius: 24px; background: var(--px-panel); box-shadow: 0 24px 80px rgba(0,0,0,.22);
 }
-.praxiom-auth-intro h2 {
-  margin: 0 0 7px;
-  color: var(--text-primary);
-  font-size: 20px;
-}
-.praxiom-auth-intro p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.6;
-}
-.praxiom-auth-form {
-  display: grid;
-  gap: 10px;
-  margin-top: 22px;
-}
-.praxiom-auth-form label {
-  color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 650;
-}
+.praxiom-auth-kicker { color: #a99af5; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.praxiom-auth-intro h2 { margin: 12px 0 9px; color: var(--px-text); font-size: 27px; letter-spacing: -.045em; }
+.praxiom-auth-intro p { margin: 0; color: var(--px-muted); font-size: 13px; line-height: 1.7; }
+.praxiom-auth-form { display: grid; gap: 10px; margin-top: 25px; }
+.praxiom-auth-form label { color: var(--px-text); font-size: 12px; font-weight: 650; }
 .praxiom-auth-form input {
-  width: 100%;
-  min-height: 46px;
-  padding: 11px 13px;
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  outline: none;
-  background: var(--surface-soft);
-  color: var(--text-primary);
-  font: inherit;
+  width: 100%; min-height: 47px; padding: 11px 13px; border: 1px solid var(--px-border);
+  border-radius: 12px; outline: none; color: var(--px-text); background: var(--px-bg); font: inherit;
 }
-.praxiom-auth-form input:focus { border-color: var(--accent); }
-.praxiom-auth-primary {
-  min-height: 46px;
-  margin-top: 7px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-}
-.praxiom-auth-mode {
-  padding: 8px;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font-size: 13px;
-  cursor: pointer;
-}
-.praxiom-auth-primary:disabled,
-.praxiom-auth-mode:disabled,
-.praxiom-auth-session button:disabled { opacity: .55; cursor: wait; }
-.praxiom-auth-status {
-  min-height: 18px;
-  margin: 2px 0 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-}
+.praxiom-auth-form input:focus { border-color: #9a89ef; }
+.praxiom-auth-primary { min-height: 47px; margin-top: 8px; border: 0; border-radius: 12px; background: #7968d8; color: white; font-weight: 750; cursor: pointer; }
+.praxiom-auth-mode { padding: 8px; border: 0; background: transparent; color: #aa9cf5; font-size: 12px; cursor: pointer; }
+.praxiom-auth-primary:disabled,.praxiom-auth-mode:disabled { opacity: .55; cursor: wait; }
+.praxiom-auth-status { min-height: 18px; margin: 2px 0 0; color: var(--px-muted); font-size: 12px; line-height: 1.5; }
 .praxiom-auth-status.is-error { color: var(--danger); }
 .praxiom-auth-session {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 14px 22px 0;
-  padding: 12px 15px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  color: var(--text-secondary);
-  font-size: 12px;
+  position: absolute; z-index: 12; top: 68px; right: 26px; display: flex; align-items: center;
+  justify-content: space-between; gap: 14px; max-width: min(420px, calc(100vw - 28px)); padding: 13px 15px;
+  border: 1px solid var(--px-border); border-radius: 13px; background: var(--px-panel);
+  color: var(--px-muted); font-size: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25);
 }
-.praxiom-auth-session strong {
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
+.praxiom-auth-session[hidden],#praxiom-chat-content[hidden] { display: none !important; }
+.praxiom-auth-session strong { color: var(--px-text); overflow-wrap: anywhere; }
+.praxiom-auth-session button { padding: 7px 10px; border: 1px solid var(--px-border); border-radius: 9px; color: var(--px-text); background: transparent; cursor: pointer; }
+.praxiom-workspace-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 278px minmax(0,1fr); }
+.praxiom-history-panel {
+  min-height: 0; display: flex; flex-direction: column; padding: 20px 14px 13px;
+  border-right: 1px solid var(--px-border); background: color-mix(in srgb, var(--px-panel) 72%, transparent);
 }
-.praxiom-auth-session button {
-  padding: 8px 11px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
+.praxiom-history-top { display: grid; gap: 12px; }
+.praxiom-new-chat {
+  min-height: 43px; display: flex; align-items: center; justify-content: center; gap: 9px;
+  border: 1px solid rgba(155,139,244,.38); border-radius: 12px; color: white; background: #7161cc;
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
 }
+.praxiom-new-chat span { font-size: 19px; line-height: 1; }
+.praxiom-history-search { min-height: 40px; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid var(--px-border); border-radius: 11px; color: var(--px-muted); background: var(--px-bg); }
+.praxiom-history-search span { font-size: 19px; }
+.praxiom-history-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--px-text); background: transparent; font: inherit; font-size: 12px; }
+.praxiom-history-search input::placeholder { color: var(--px-muted); }
+.praxiom-history-label { margin: 25px 9px 10px; color: var(--px-muted); font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+.praxiom-history-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+.praxiom-history-item { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid transparent; border-radius: 11px; }
+.praxiom-history-item.is-active { border-color: rgba(155,139,244,.2); background: rgba(126,108,218,.13); }
+.praxiom-history-open { flex: 1; min-width: 0; display: grid; gap: 5px; padding: 7px 8px; border: 0; text-align: left; color: var(--px-text); background: transparent; cursor: pointer; }
+.praxiom-history-open strong { overflow: hidden; color: var(--px-text); font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.praxiom-history-open span { color: var(--px-muted); font-size: 10px; }
+.praxiom-history-more { width: 29px; height: 29px; border: 0; border-radius: 8px; color: var(--px-muted); background: transparent; cursor: pointer; }
+.praxiom-history-more:hover { color: var(--px-text); background: var(--px-soft); }
+.praxiom-history-empty { margin: 14px 9px; color: var(--px-muted); font-size: 12px; line-height: 1.6; }
+.praxiom-history-footer { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 13px 5px 3px; border-top: 1px solid var(--px-border); }
+.praxiom-history-avatar { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; color: #c9c0ff; background: rgba(126,108,218,.18); font-weight: 800; }
+.praxiom-history-footer div { flex: 1; display: grid; gap: 3px; }
+.praxiom-history-footer strong { color: var(--px-text); font-size: 11px; }
+.praxiom-history-footer small { color: var(--px-muted); font-size: 10px; }
+.praxiom-history-footer button { width: 30px; height: 30px; border: 0; border-radius: 8px; color: var(--px-muted); background: transparent; cursor: pointer; }
+.praxiom-conversation-area { min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.praxiom-conversation-toolbar { min-height: 67px; display: flex; align-items: center; gap: 13px; padding: 10px 30px; border-bottom: 1px solid var(--px-border); }
+.praxiom-mobile-history { display: none; }
+.praxiom-current-conversation { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.praxiom-current-conversation strong { overflow: hidden; color: var(--px-text); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.praxiom-current-conversation span { color: var(--px-muted); font-size: 10px; }
+.praxiom-conversation-actions { display: flex; gap: 6px; }
+.praxiom-conversation-actions button { width: 34px; height: 34px; border: 1px solid transparent; border-radius: 10px; color: var(--px-muted); background: transparent; font-size: 16px; cursor: pointer; }
+.praxiom-connection { display: flex; align-items: center; gap: 9px; min-height: 31px; margin: 10px 30px 0; color: var(--px-muted); font-size: 10px; }
+.praxiom-connection-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #d6a65b; }
+.praxiom-connection.is-online .praxiom-connection-dot { background: #68cda0; }
+.praxiom-connection.is-error .praxiom-connection-dot { background: #e47783; }
+.praxiom-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 25px max(30px, calc((100% - 820px)/2)); overscroll-behavior: contain; }
+.praxiom-message { max-width: min(78%, 720px); padding: 14px 17px; border: 1px solid var(--px-border); border-radius: 17px; color: var(--px-text); font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.praxiom-message.assistant { align-self: flex-start; border-top-left-radius: 5px; background: var(--px-panel); }
+.praxiom-message.user { align-self: flex-end; border-color: transparent; border-top-right-radius: 5px; color: white; background: #7161cc; }
+.praxiom-message.pending { color: var(--px-muted); font-style: italic; }
+.praxiom-empty { max-width: 510px; margin: auto; padding: 30px 18px; text-align: center; color: var(--px-muted); }
+.praxiom-empty strong { display: block; margin-bottom: 10px; color: var(--px-text); font-size: clamp(19px,2.2vw,25px); letter-spacing: -.035em; }
+.praxiom-empty span { font-size: 13px; line-height: 1.7; }
+.praxiom-composer { width: min(100% - 60px, 850px); display: flex; align-items: flex-end; gap: 10px; margin: 0 auto; padding: 12px; border: 1px solid var(--px-border); border-radius: 17px; background: var(--px-panel); box-shadow: 0 10px 34px rgba(0,0,0,.12); }
+.praxiom-composer textarea { flex: 1; min-width: 0; min-height: 45px; max-height: 150px; resize: vertical; padding: 12px 11px; border: 0; outline: none; color: var(--px-text); background: transparent; font: inherit; font-size: 13px; line-height: 1.5; }
+.praxiom-composer textarea::placeholder { color: var(--px-muted); }
+.praxiom-send { min-width: 84px; height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 12px; color: white; background: #7161cc; font-size: 12px; font-weight: 700; cursor: pointer; }
+.praxiom-send:disabled { opacity: .45; cursor: not-allowed; }
+.praxiom-chat-footnote { margin: 0; padding: 10px 20px 13px; color: var(--px-muted); font-size: 9px; text-align: center; }
 @media (max-width: 760px) {
-  .praxiom-auth { margin: 18px auto; padding: 20px; }
-  .praxiom-auth-session { margin: 12px 12px 0; }
+  .praxiom-workspace-header { min-height: 66px; padding: 9px 13px; }
+  .praxiom-header-left { gap: 10px; }
+  .praxiom-back-button { width: 34px; height: 34px; }
+  .praxiom-chat-avatar { width: 37px; height: 37px; flex-basis: 37px; }
+  .praxiom-chat-heading h1 { font-size: 17px; }
+  .praxiom-workspace-presence { display: none; }
+  .praxiom-account-button { padding: 8px 10px; }
+  .praxiom-workspace-layout { grid-template-columns: minmax(0,1fr); position: relative; }
+  .praxiom-history-panel { position: absolute; z-index: 8; inset: 0 auto 0 0; width: min(84vw,310px); transform: translateX(-105%); transition: transform .22s ease; box-shadow: 18px 0 45px rgba(0,0,0,.22); }
+  .praxiom-workspace-layout.history-open .praxiom-history-panel { transform: translateX(0); }
+  .praxiom-conversation-toolbar { min-height: 58px; padding: 8px 13px; }
+  .praxiom-mobile-history { width: 33px; height: 33px; display: block; border: 1px solid var(--px-border); border-radius: 9px; color: var(--px-muted); background: transparent; }
+  .praxiom-connection { margin: 8px 15px 0; }
+  .praxiom-messages { padding: 18px 14px; gap: 12px; }
+  .praxiom-message { max-width: 90%; padding: 12px 14px; font-size: 13px; }
+  .praxiom-composer { width: calc(100% - 24px); padding: 8px; gap: 6px; }
+  .praxiom-composer textarea { min-height: 42px; padding: 10px 8px; }
+  .praxiom-send { min-width: 68px; height: 40px; }
+  .praxiom-chat-footnote { padding-bottom: 8px; }
+  .praxiom-auth { padding: 25px 21px; }
+  .praxiom-auth-intro h2 { font-size: 24px; }
+  .praxiom-auth-session { top: 61px; right: 10px; }
 }
-
-
-.praxiom-auth-session[hidden],
-#praxiom-chat-content[hidden] {
-  display: none !important;
+@media (prefers-reduced-motion: reduce) {
+  .praxiom-history-panel { transition: none; }
 }
