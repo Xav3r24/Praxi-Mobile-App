@@ -1289,6 +1289,9 @@ if (rhapsodyReaderBack) {
      */
  function showPage(pageName) {
   console.log('Praxi page:', pageName);
+  if (pageName !== 'praxiom') window.PraxiomLastPraxiPage = pageName;
+  window.PraxiomCurrentPage = pageName;
+  window.PraxiShowPage = showPage;
 
   if (pageName !== 'rhapsody') {
     window.praxiAPI.closeRhapsodyReader();
