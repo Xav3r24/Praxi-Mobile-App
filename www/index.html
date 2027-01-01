@@ -681,10 +681,11 @@
             <button id="praxiom-signout-shortcut" type="button" aria-label="Sign out" title="Sign out">↗</button>
           </div>
         </aside>
+        <button id="praxiom-history-backdrop" class="praxiom-history-backdrop" type="button" aria-label="Close conversation history" tabindex="-1"></button>
 
         <main class="praxiom-conversation-area">
           <div class="praxiom-conversation-toolbar">
-            <button id="praxiom-mobile-history" type="button" aria-label="Open conversation history">☰</button>
+            <button id="praxiom-mobile-history" type="button" aria-label="Open conversation history" title="Chat history">☰ <span>Chats</span></button>
             <div class="praxiom-current-conversation">
               <strong id="praxiom-current-title">New chat</strong>
               <span id="praxiom-current-meta">A fresh conversation</span>
@@ -707,6 +708,19 @@
           </form>
           <p class="praxiom-chat-footnote">Your conversations are securely saved to your Praxi account.</p>
         </main>
+      </div>
+
+      <div id="praxiom-action-dialog" class="praxiom-action-dialog" hidden>
+        <div class="praxiom-dialog-backdrop" data-praxiom-dialog-close></div>
+        <section class="praxiom-dialog-card" role="dialog" aria-modal="true" aria-labelledby="praxiom-dialog-title">
+          <h2 id="praxiom-dialog-title">Praxiom</h2>
+          <p id="praxiom-dialog-message"></p>
+          <input id="praxiom-dialog-input" type="text" maxlength="80" autocomplete="off" hidden>
+          <div class="praxiom-dialog-actions">
+            <button id="praxiom-dialog-cancel" type="button">Cancel</button>
+            <button id="praxiom-dialog-confirm" type="button">Continue</button>
+          </div>
+        </section>
       </div>
     </section>
   </div>
