@@ -35,6 +35,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class PraxiUsageMonitor {
     private static final String PREFS = "praxi_device_awareness";
@@ -42,6 +45,13 @@ public final class PraxiUsageMonitor {
     private static final String ACTION_CHECK = "com.praxi.mobile.DEVICE_USAGE_CHECK";
     private static final int ALARM_ID = 7391;
     private static final long CHECK_INTERVAL = 30L * 60L * 1000L;
+    private static final String KEY_USAGE_SUMMARY_CACHE = "usage_summary_cache";
+    private static final ExecutorService SUMMARY_EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "Praxi-usage-summary");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private static final AtomicBoolean SUMMARY_REFRESHING = new AtomicBoolean(false);
 
     private PraxiUsageMonitor() {}
 
@@ -97,8 +107,32 @@ public final class PraxiUsageMonitor {
         pending.cancel();
     }
 
-    /** Compact, permission-aware usage snapshot for Praxi's home activity feed. */
+    /** Return the last background-computed snapshot without blocking the WebView. */
     public static String getUsageSummary(Context context) {
+        return prefs(context).getString(KEY_USAGE_SUMMARY_CACHE, "{\"available\":false}");
+    }
+
+    /** Refresh usage data away from the UI thread and notify the WebView when ready. */
+    public static void refreshUsageSummary(Context context, Runnable onComplete) {
+        if (!SUMMARY_REFRESHING.compareAndSet(false, true)) return;
+        Context appContext = context.getApplicationContext();
+        SUMMARY_EXECUTOR.execute(() -> {
+            try {
+                String snapshot = buildUsageSummary(appContext);
+                prefs(appContext).edit().putString(KEY_USAGE_SUMMARY_CACHE, snapshot).apply();
+            } catch (Exception ignored) {
+                // Keep the last good snapshot if Android usage reporting is temporarily unavailable.
+            } finally {
+                SUMMARY_REFRESHING.set(false);
+                if (onComplete != null) {
+                    try { onComplete.run(); } catch (Exception ignored) {}
+                }
+            }
+        });
+    }
+
+    /** Build the usage snapshot off the WebView thread. */
+    private static String buildUsageSummary(Context context) {
         JSONObject result = new JSONObject();
         try {
             result.put("available", hasUsageAccess(context));
