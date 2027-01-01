@@ -6,7 +6,9 @@ This is a separate Node.js service for server-side communication between Praxi a
 
 - Local-only HTTP service, bound to `127.0.0.1` by default.
 - `GET /health` reports whether a key is configured, never the key itself.
-- `POST /api/chat` forwards a bounded user/assistant conversation to Praxiom's `praxiom` chat model.
+- `POST /api/chat` forwards a bounded user/assistant conversation to Praxiom's `praxiom` chat model and saves successful turns to the selected conversation.
+- Authenticated conversation endpoints create, list, read, rename and delete a user's cloud conversations.
+- Conversation metadata and ordered message documents are stored under the verified Firebase UID in Firestore.
 - Server-side Praxi product instructions are added without replacing Praxiom's own identity.
 - Basic request validation, request-size limits, local rate limiting, timeouts and safe error mapping.
 - Firebase ID-token verification is required for chat requests.
@@ -35,7 +37,7 @@ curl -X POST http://127.0.0.1:8787/api/chat \
   -d '{"messages":[{"role":"user","content":"Hello, Praxiom. This is a connection test for Praxi."}]}'
 ```
 
-The client sends conversation turns as `messages`. For continuity, it must send the relevant previous user/assistant turns again with each request. This first version does not store conversations on the server.
+The client sends a `conversationId` and up to 12 recent user/assistant turns as `messages`. The backend stores only the new user turn and Praxiom reply, while the conversation's message history remains in Firestore. Conversation documents are scoped to the UID from the verified Firebase ID token. Firestore client rules can remain deny-all because the backend uses Firebase Admin.
 
 ## Security boundary
 
@@ -45,7 +47,7 @@ The client sends conversation turns as `messages`. For continuity, it must send 
 - Set `GOOGLE_APPLICATION_CREDENTIALS` to the path of the Firebase Admin service-account JSON secret file. Never commit that JSON file.
 - Hosted requests to `POST /api/chat` must include `Authorization: Bearer <Firebase ID token>`. The server verifies the token and rate-limits by Firebase UID.
 - CORS is not authentication. Add only the required app origins to `CORS_ORIGINS`.
-- The initial per-user rate limit is held in memory and resets when the service restarts. Add durable quotas and subscription enforcement before public launch.
+- The initial per-user chat rate limit is held in memory and resets when the service restarts. Add durable quotas and subscription enforcement before public launch.
 - CORS is disabled unless explicit origins are listed in `CORS_ORIGINS`. CORS is not authentication.
 - Do not send the user's entire local Praxi database. A future context layer should select only relevant, consented summaries.
 
