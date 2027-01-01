@@ -157,3 +157,7 @@ body.praxiom-workspace-active .main-content {
 @media (prefers-reduced-motion: reduce) {
   .praxiom-history-panel { transition: none; }
 }
+
+.praxiom-auth[hidden],
+.praxiom-auth-session[hidden],
+#praxiom-chat-content[hidden] { display: none !important; }
