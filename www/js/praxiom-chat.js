@@ -344,7 +344,8 @@
               legacy.unshift({ role: message.role, content: message.content });
             }
           } catch (_) { legacy = []; }
-          await createConversation(legacy);
+          const shouldMigrate = legacy.length && window.confirm('Move your previous Praxiom chat saved on this device into this signed-in account?');
+          await createConversation(shouldMigrate ? legacy : []);
         }
         setBusy(false);
       } catch (error) {
