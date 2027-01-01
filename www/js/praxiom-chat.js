@@ -92,16 +92,31 @@
       return payload;
     }
 
+    function dateValue(value) {
+      if (!value) return null;
+      if (typeof value.toDate === 'function') return value.toDate();
+      if (typeof value === 'object' && Number.isFinite(value._seconds)) return new Date(value._seconds * 1000);
+      if (typeof value === 'object' && Number.isFinite(value.seconds)) return new Date(value.seconds * 1000);
+      const date = new Date(value);
+      return Number.isFinite(date.getTime()) ? date : null;
+    }
     function niceDate(value) {
-      const date = value && typeof value === 'object' && value._seconds
-        ? new Date(value._seconds * 1000)
-        : new Date(value || 0);
-      if (!Number.isFinite(date.getTime()) || !value) return '';
+      const date = dateValue(value);
+      if (!date) return '';
       const today = new Date();
-      if (date.toDateString() === today.toDateString()) {
-        return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      }
+      if (date.toDateString() === today.toDateString()) return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
+    function dateGroup(value) {
+      const date = dateValue(value);
+      if (!date) return 'Older';
+      const today = new Date(), startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const startDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const days = Math.round((startToday - startDate) / 86400000);
+      if (days <= 0) return 'Today';
+      if (days === 1) return 'Yesterday';
+      if (days < 7) return 'Previous 7 days';
+      return 'Older';
     }
 
     function renderHistory() {
@@ -115,54 +130,73 @@
         historyList.appendChild(empty);
         return;
       }
+      let currentGroup = '';
       filtered.forEach(item => {
+        const group = dateGroup(item.updatedAt);
+        if (group !== currentGroup) {
+          currentGroup = group;
+          const heading = document.createElement('div');
+          heading.className = 'praxiom-history-group';
+          heading.textContent = group;
+          historyList.appendChild(heading);
+        }
         const row = document.createElement('div');
         row.className = 'praxiom-history-item' + (item.id === activeConversationId ? ' is-active' : '');
         row.setAttribute('role', 'listitem');
-
         const open = document.createElement('button');
-        open.type = 'button';
-        open.className = 'praxiom-history-open';
-        const title = document.createElement('strong');
-        title.textContent = item.title || 'New chat';
-        const meta = document.createElement('span');
-        meta.textContent = niceDate(item.updatedAt) || 'New conversation';
-        open.append(title, meta);
-        open.addEventListener('click', () => loadConversation(item.id));
-
+        open.type = 'button'; open.className = 'praxiom-history-open';
+        const title = document.createElement('strong'); title.textContent = item.title || 'New chat';
+        const meta = document.createElement('span'); meta.textContent = niceDate(item.updatedAt) || 'New conversation';
+        open.append(title, meta); open.addEventListener('click', () => loadConversation(item.id));
         const actions = document.createElement('button');
-        actions.type = 'button';
-        actions.className = 'praxiom-history-more';
-        actions.textContent = '···';
-        actions.setAttribute('aria-label', 'Conversation actions');
-        actions.title = 'Rename or delete';
-        actions.addEventListener('click', event => {
-          event.stopPropagation();
-          renameConversation(item.id);
-        });
-        row.append(open, actions);
-        historyList.appendChild(row);
+        actions.type = 'button'; actions.className = 'praxiom-history-more'; actions.textContent = '···';
+        actions.setAttribute('aria-label', 'Rename conversation'); actions.title = 'Rename conversation';
+        actions.addEventListener('click', event => { event.stopPropagation(); renameConversation(item.id); });
+        row.append(open, actions); historyList.appendChild(row);
       });
     }
 
+    async function copyMessage(content) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(content);
+        else {
+          const field = document.createElement('textarea'); field.value = content;
+          field.style.position = 'fixed'; field.style.opacity = '0'; document.body.appendChild(field);
+          field.select(); const copied = document.execCommand('copy'); field.remove();
+          if (!copied) throw new Error('Clipboard unavailable');
+        }
+        setStatus('Message copied to clipboard.', 'online');
+      } catch (_) { setStatus('Could not copy this message on this device.', 'error'); }
+    }
     function renderMessages() {
       list.textContent = '';
       if (!history.length) {
-        const welcome = document.createElement('div');
-        welcome.className = 'praxiom-empty';
-        const heading = document.createElement('strong');
-        heading.textContent = 'A space to think things through.';
-        const copy = document.createElement('span');
-        copy.textContent = 'Ask a question, explore an idea or talk through your next step with Praxiom.';
-        welcome.append(heading, copy);
-        list.appendChild(welcome);
+        const welcome = document.createElement('div'); welcome.className = 'praxiom-empty';
+        const heading = document.createElement('strong'); heading.textContent = 'A space to think things through.';
+        const copy = document.createElement('span'); copy.textContent = 'Ask a question, explore an idea or talk through your next step with Praxiom.';
+        const suggestions = document.createElement('div'); suggestions.className = 'praxiom-suggestions';
+        ['Help me organise my thoughts', 'Explain something I am learning', 'Help me plan my next step'].forEach(prompt => {
+          const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'praxiom-suggestion'; chip.textContent = prompt;
+          chip.addEventListener('click', () => { input.value = prompt; input.focus(); }); suggestions.appendChild(chip);
+        });
+        welcome.append(heading, copy, suggestions); list.appendChild(welcome);
       } else {
-        history.forEach(message => {
-          const bubble = document.createElement('div');
-          bubble.className = 'praxiom-message ' + message.role;
-          bubble.textContent = message.content;
-          bubble.setAttribute('role', 'listitem');
-          list.appendChild(bubble);
+        history.forEach((message, index) => {
+          const group = document.createElement('article'); group.className = 'praxiom-message-group ' + message.role;
+          const bubble = document.createElement('div'); bubble.className = 'praxiom-message ' + message.role;
+          bubble.textContent = message.content; bubble.setAttribute('role', 'listitem');
+          const footer = document.createElement('div'); footer.className = 'praxiom-message-footer';
+          const stamp = document.createElement('span'); stamp.className = 'praxiom-message-time';
+          stamp.textContent = niceDate(message.createdAt) || (message.role === 'assistant' ? 'Praxiom' : 'You');
+          footer.appendChild(stamp);
+          const actions = document.createElement('div'); actions.className = 'praxiom-message-actions';
+          const copy = document.createElement('button'); copy.type = 'button'; copy.textContent = 'Copy'; copy.title = 'Copy message';
+          copy.setAttribute('aria-label', 'Copy message'); copy.addEventListener('click', () => copyMessage(message.content)); actions.appendChild(copy);
+          if (message.role === 'assistant' && index === history.length - 1) {
+            const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = '↻ Retry'; retry.title = 'Regenerate this response';
+            retry.addEventListener('click', retryLastResponse); actions.appendChild(retry);
+          }
+          footer.appendChild(actions); group.append(bubble, footer); list.appendChild(group);
         });
       }
       list.scrollTop = list.scrollHeight;
@@ -198,7 +232,7 @@
         activeConversationId = conversation.id;
         history = (conversation.messages || []).filter(item =>
           (item.role === 'user' || item.role === 'assistant') && typeof item.content === 'string'
-        ).map(item => ({ role: item.role, content: item.content }));
+        ).map(item => ({ role: item.role, content: item.content, createdAt: item.createdAt }));
         updateConversationHeading(conversation);
         renderMessages();
         renderHistory();
@@ -279,7 +313,7 @@
       if (!activeConversationId) return;
 
       const previousHistory = history.slice();
-      history.push({ role: 'user', content });
+      history.push({ role: 'user', content, createdAt: new Date().toISOString() });
       renderMessages();
       input.value = '';
       setBusy(true);
@@ -300,7 +334,7 @@
         if (!payload || typeof payload.reply !== 'string' || !payload.reply.trim()) {
           throw new Error('Praxiom returned an empty response. Please try again.');
         }
-        history.push({ role: 'assistant', content: payload.reply.trim() });
+        history.push({ role: 'assistant', content: payload.reply.trim(), createdAt: new Date().toISOString() });
         await refreshConversations();
         const current = conversations.find(item => item.id === activeConversationId);
         updateConversationHeading(current || { title: payload.reply.trim().slice(0, 48) });
@@ -314,6 +348,28 @@
         pending.remove();
         setBusy(false);
       }
+    }
+
+    async function retryLastResponse() {
+      if (sending || !activeConversationId || history.length < 2) return;
+      const last = history[history.length - 1], previous = history[history.length - 2];
+      if (last.role !== 'assistant' || previous.role !== 'user') return;
+      const originalReply = last.content, retryHistory = history.slice(0, -1);
+      setBusy(true);
+      const pending = document.createElement('div'); pending.className = 'praxiom-message assistant pending';
+      pending.textContent = 'Praxiom is thinking through another response…'; list.appendChild(pending); list.scrollTop = list.scrollHeight;
+      try {
+        const payload = await request('/api/chat', { method: 'POST', body: JSON.stringify({
+          conversationId: activeConversationId, retryAssistant: true, messages: retryHistory.slice(-MAX_CONTEXT_MESSAGES)
+        }) });
+        if (!payload || typeof payload.reply !== 'string' || !payload.reply.trim()) throw new Error('Praxiom returned an empty response. Please try again.');
+        history[history.length - 1] = { role: 'assistant', content: payload.reply.trim(), createdAt: new Date().toISOString() };
+        await refreshConversations();
+        updateConversationHeading(conversations.find(item => item.id === activeConversationId) || { title: 'Conversation' });
+        renderMessages(); setStatus('A fresh response is ready.', 'online');
+      } catch (error) {
+        history[history.length - 1].content = originalReply; renderMessages(); setStatus(error.message, 'error');
+      } finally { pending.remove(); setBusy(false); }
     }
 
     function closeMobileHistory() {
