@@ -167,14 +167,23 @@
       }
     }
 
-    async function createConversation() {
+    async function createConversation(initialMessages) {
       if (sending) return;
       try {
         const payload = await request('/api/conversations', { method: 'POST', body: '{}' });
         const conversation = payload.conversation;
         if (!conversation || !conversation.id) throw new Error('Could not start a new conversation.');
+        let migrationFailed = false;
+        if (Array.isArray(initialMessages) && initialMessages.length) {
+          try {
+            await request('/api/conversations/' + encodeURIComponent(conversation.id) + '/import', {
+              method: 'POST', body: JSON.stringify({ messages: initialMessages })
+            });
+          } catch (_) { migrationFailed = true; }
+        }
         await refreshConversations();
         await loadConversation(conversation.id);
+        if (migrationFailed) setStatus('Your older on-device chat could not be imported yet. It remains saved on this device.', 'error');
         input.focus();
       } catch (error) {
         setStatus(error.message, 'error');
@@ -319,8 +328,24 @@
       try {
         setStatus('Loading your conversations…', 'offline');
         const items = await refreshConversations();
-        if (items.length) await loadConversation(items[0].id);
-        else await createConversation();
+        if (items.length) {
+          await loadConversation(items[0].id);
+        } else {
+          let legacy = [];
+          try {
+            const local = window.PraxiStore && window.PraxiStore.getPraxiomChatHistory
+              ? window.PraxiStore.getPraxiomChatHistory() : [];
+            let chars = 0;
+            for (let index = local.length - 1; index >= 0 && legacy.length < 60; index -= 1) {
+              const message = local[index];
+              if (!message || !['user', 'assistant'].includes(message.role) || typeof message.content !== 'string') continue;
+              if (chars + message.content.length > 12000) continue;
+              chars += message.content.length;
+              legacy.unshift({ role: message.role, content: message.content });
+            }
+          } catch (_) { legacy = []; }
+          await createConversation(legacy);
+        }
         setBusy(false);
       } catch (error) {
         loadedUid = null;
