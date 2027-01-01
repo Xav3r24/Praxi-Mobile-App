@@ -181,6 +181,27 @@ export function createPraxiServer({
         batch.update(ref, { title: title || "New chat", updatedAt: FieldValue.serverTimestamp(), messageCount: currentCount + 2 });
         await batch.commit();
         return true;
+      },
+      async import(uid, id, importedMessages) {
+        const ref = firestore.collection("users").doc(uid).collection("praxiomConversations").doc(id);
+        const doc = await ref.get();
+        if (!doc.exists || (Number(doc.data()?.messageCount) || 0) > 0) return false;
+        const batch = firestore.batch();
+        const messages = ref.collection("messages");
+        importedMessages.forEach((message, index) => {
+          batch.set(messages.doc(), {
+            role: message.role, content: message.content, messageIndex: index + 1,
+            createdAt: FieldValue.serverTimestamp()
+          });
+        });
+        const firstUser = importedMessages.find(message => message.role === "user");
+        const title = firstUser ? firstUser.content.trim().replace(/\s+/g, " ").slice(0, 48) : "Imported conversation";
+        batch.update(ref, {
+          title: title || "Imported conversation", updatedAt: FieldValue.serverTimestamp(),
+          messageCount: importedMessages.length
+        });
+        await batch.commit();
+        return true;
       }
     };
   }
@@ -237,7 +258,7 @@ export function createPraxiServer({
     }
 
     const isChatRoute = req.method === "POST" && url.pathname === "/api/chat";
-    const conversationMatch = url.pathname.match(/^\/api\/conversations(?:\/([^/]+))?$/);
+    const conversationMatch = url.pathname.match(/^\/api\/conversations(?:\/([^/]+)(?:\/(import))?)?$/);
     const isConversationRoute = Boolean(conversationMatch) && ["GET", "POST", "PATCH", "DELETE"].includes(req.method);
     if (!isChatRoute && !isConversationRoute) {
       json(res, 404, { error: { code: "NOT_FOUND", message: "Route not found." }, requestId });
@@ -264,6 +285,7 @@ export function createPraxiServer({
         return;
       }
       const conversationId = conversationMatch[1];
+      const conversationAction = conversationMatch[2];
       try {
         if (req.method === "GET" && !conversationId) {
           json(res, 200, { conversations: await store.list(userId) });
@@ -279,7 +301,31 @@ export function createPraxiServer({
           json(res, 200, { conversation });
           return;
         }
-        if (req.method === "PATCH" && conversationId) {
+        if (req.method === "POST" && conversationId && conversationAction === "import") {
+          const body = await readJsonBody(req);
+          const imported = Array.isArray(body?.messages) ? body.messages : [];
+          let totalChars = 0;
+          const safeMessages = [];
+          for (const message of imported) {
+            if (!message || !["user", "assistant"].includes(message.role) || typeof message.content !== "string" || !message.content.trim()) {
+              json(res, 400, { error: { code: "INVALID_IMPORT", message: "The saved conversation contains an unsupported message." }, requestId });
+              return;
+            }
+            totalChars += message.content.length;
+            safeMessages.push({ role: message.role, content: message.content.slice(0, 6000) });
+          }
+          if (!safeMessages.length || safeMessages.length > 60 || totalChars > MAX_TOTAL_MESSAGE_CHARS) {
+            json(res, 400, { error: { code: "INVALID_IMPORT", message: "Only up to 60 saved messages and 12,000 characters can be imported at once." }, requestId });
+            return;
+          }
+          if (typeof store.import !== "function" || !await store.import(userId, conversationId, safeMessages)) {
+            json(res, 409, { error: { code: "IMPORT_NOT_AVAILABLE", message: "This conversation could not accept the saved messages." }, requestId });
+            return;
+          }
+          json(res, 200, { ok: true, imported: safeMessages.length });
+          return;
+        }
+        if (req.method === "PATCH" && conversationId && !conversationAction) {
           const body = await readJsonBody(req);
           const title = typeof body?.title === "string" ? body.title.trim().replace(/\s+/g, " ").slice(0, 80) : "";
           if (!title) { json(res, 400, { error: { code: "INVALID_TITLE", message: "Enter a conversation title." }, requestId }); return; }
@@ -288,7 +334,7 @@ export function createPraxiServer({
           json(res, 200, { ok: true, title });
           return;
         }
-        if (req.method === "DELETE" && conversationId) {
+        if (req.method === "DELETE" && conversationId && !conversationAction) {
           const deleted = await store.delete(userId, conversationId);
           if (!deleted) { json(res, 404, { error: { code: "CONVERSATION_NOT_FOUND", message: "That conversation could not be found." }, requestId }); return; }
           json(res, 200, { ok: true });
