@@ -308,3 +308,102 @@
 #praxiom-chat-content[hidden] {
   display: none !important;
 }
+
+
+/* Simple in-page conversation controls */
+.praxiom-chat-current {
+  max-width: 42%;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.praxiom-conversation-toolbar {
+  display: flex;
+  gap: 9px;
+  padding: 14px 20px 0;
+}
+.praxiom-toolbar-button {
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.praxiom-toolbar-button.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+}
+.praxiom-toolbar-button:disabled { opacity: .5; cursor: wait; }
+.praxiom-history-panel {
+  margin: 12px 20px 0;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.praxiom-history-panel[hidden] { display: none !important; }
+.praxiom-history-heading {
+  margin-bottom: 9px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 750;
+}
+.praxiom-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 230px;
+  overflow-y: auto;
+}
+.praxiom-history-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.praxiom-history-item strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.praxiom-history-item span {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.praxiom-history-item.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.praxiom-history-empty {
+  margin: 4px 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .praxiom-chat-current { max-width: 38%; font-size: 11px; }
+  .praxiom-conversation-toolbar { padding: 12px 12px 0; }
+  .praxiom-toolbar-button { min-height: 38px; padding: 8px 12px; font-size: 12px; }
+  .praxiom-history-panel { margin: 10px 12px 0; padding: 10px; }
+}
