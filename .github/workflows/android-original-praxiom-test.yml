@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build-original-code:
-    name: Build original Praxiom integration with current signing key
+    name: Build original Praxiom experience with live secure connection
     runs-on: ubuntu-latest
     env:
       PRAXI_KEYSTORE_BASE64: ${{ secrets.PRAXI_KEYSTORE_BASE64 }}
@@ -24,6 +24,87 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: 946b6b27bbea6c5141effa3be58455f259ba8c86
+
+      - name: Check out current secure Praxiom connection layer
+        uses: actions/checkout@v4
+        with:
+          ref: feature/praxiom-ai-foundation
+          path: current
+
+      - name: Combine original Praxi app with current Praxiom connection
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import shutil
+
+          root = Path(".")
+          current = Path("current")
+          old_index_path = root / "www/index.html"
+          new_index_path = current / "www/index.html"
+          old_index = old_index_path.read_text()
+          new_index = new_index_path.read_text()
+
+          csp = re.search(r'<meta\s+http-equiv="Content-Security-Policy"[\s\S]*?>', new_index)
+          if not csp:
+              raise SystemExit("Current Praxiom Content Security Policy was not found.")
+          old_index, count = re.subn(
+              r'<meta\s+http-equiv="Content-Security-Policy"[\s\S]*?>',
+              lambda _: csp.group(0),
+              old_index,
+              count=1
+          )
+          if count != 1:
+              raise SystemExit("Could not safely update the original app Content Security Policy.")
+
+          old_start = old_index.find("  <!-- PRAXIOM CHAT -->")
+          old_end = old_index.find("  <!-- FOCUS EXPERIENCE -->", old_start)
+          new_start = new_index.find("  <!-- PRAXIOM WORKSPACE -->")
+          new_end = new_index.find("  <!-- FOCUS EXPERIENCE -->", new_start)
+          if min(old_start, old_end, new_start, new_end) < 0:
+              raise SystemExit("Praxiom workspace boundaries could not be identified.")
+          old_index = old_index[:old_start] + new_index[new_start:new_end] + old_index[old_end:]
+
+          chat_script = '<script src="js/praxiom-chat.js"></script>'
+          auth_script = '<script type="module" async src="js/praxiom-auth.js"></script>'
+          if auth_script not in old_index:
+              if chat_script not in old_index:
+                  raise SystemExit("Original Praxiom chat script tag was not found.")
+              old_index = old_index.replace(chat_script, chat_script + "\\n" + auth_script, 1)
+          old_index_path.write_text(old_index)
+
+          old_home_path = root / "www/home.js"
+          new_home = (current / "www/home.js").read_text()
+          old_home = old_home_path.read_text()
+          def extract_show_page(source):
+              start = source.find("function showPage(pageName) {")
+              end = source.find("function showRhapsodyCompletionPopup()", start)
+              if start < 0 or end < 0:
+                  raise SystemExit("Could not identify showPage() in a home.js source.")
+              return source[start:end]
+          old_show = extract_show_page(old_home)
+          new_show = extract_show_page(new_home)
+          old_home_path.write_text(old_home.replace(old_show, new_show, 1))
+
+          for relative in (
+              "www/js/praxiom-config.js",
+              "www/js/praxiom-auth.js",
+              "www/js/praxiom-chat.js",
+              "www/praxiom-chat.css",
+          ):
+              source = current / relative
+              destination = root / relative
+              if not source.is_file():
+                  raise SystemExit(f"Required current Praxiom file missing: {relative}")
+              shutil.copy2(source, destination)
+
+          config = (root / "www/js/praxiom-config.js").read_text()
+          if "https://praxiom-backend.onrender.com" not in config:
+              raise SystemExit("The live Praxiom backend URL is not present in the merged config.")
+          if "praxiom-auth.js" not in old_index or 'id="praxiom-auth-form"' not in old_index:
+              raise SystemExit("Firebase authentication markup or script is missing.")
+          print("Verified: original app shell + current Praxiom auth, backend config, chat and workspace.")
+          PY
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -71,15 +152,15 @@ jobs:
       - name: Build APK with an update-compatible version code
         working-directory: android
         env:
-          VERSION_CODE: '900'
+          VERSION_CODE: '901'
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug -PVERSION_CODE="$VERSION_CODE"
 
-      - name: Upload original-code phone-test APK
+      - name: Upload original-experience phone-test APK
         uses: actions/upload-artifact@v4
         with:
-          name: Praxi-Original-Praxiom-Code-Compatible-Test
+          name: Praxi-Original-Experience-Connected-Test
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
