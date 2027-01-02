@@ -44,7 +44,7 @@ test('Praxiom navigation drawer contains New Chat, searchable History and Settin
   assert.match(html, /id="praxiom-history-search"/);
   assert.match(html, /id="praxiom-settings-open"/);
   assert.match(html, /id="praxiom-settings-view"/);
-  assert.match(html, /id="praxiom-settings-signout"/);
+  assert.match(html, /id="praxiom-auth-signout"/);
   assert.doesNotMatch(html, /praxiom-history-toggle/);
 });
 
