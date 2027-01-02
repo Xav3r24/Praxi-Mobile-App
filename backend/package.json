@@ -9,7 +9,8 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "probe:tool-calling": "node scripts/probe-tool-calling.js"
   },
   "dependencies": {
     "firebase-admin": "^13.6.0"
