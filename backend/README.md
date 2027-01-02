@@ -58,3 +58,17 @@ The gateway uses the documented OpenAI-compatible endpoint:
 - Model: `praxiom`
 
 A successful live request uses Praxiom Cloud credit. Automated tests use a mocked provider and do not consume credit.
+
+## Praxiom function-calling compatibility probe
+
+The public Praxiom API pages confirm an OpenAI-compatible chat endpoint, but do not currently publish a clear tool/function-calling support matrix for the `praxiom` model. Do not assume compatibility from the request format alone.
+
+A live, low-impact diagnostic is available:
+
+```bash
+npm run probe:tool-calling
+```
+
+Run it only in a trusted environment where `PRAXIOM_API_KEY` is already configured as a private environment variable. The probe sends one forced call to a harmless diagnostic function, validates the returned structured `tool_calls`, then sends a synthetic tool result back to test the complete round trip. It does not access Praxi data, perform external actions, or print the API key.
+
+A successful result ends with `FULL_TOOL_CALL_ROUND_TRIP_CONFIRMED`. If the provider rejects the request, retain the HTTP status and safe error message for diagnosis. The request may consume a small amount of Praxiom Cloud credit. Automated tests do not run this live probe.
