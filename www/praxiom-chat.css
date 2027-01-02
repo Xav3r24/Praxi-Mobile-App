@@ -1179,7 +1179,7 @@
 #page-praxiom.praxiom-settings-open .praxiom-side-drawer { visibility: hidden; }
 @media (max-width: 760px) {
   #page-praxiom .praxiom-overlay-topbar { flex-basis: 58px; padding: 0 13px; gap: 10px; }
-  .praxiom-settings-view { inset-top: 58px; }
+  .praxiom-settings-view { top: 58px; }
   .praxiom-settings-content { margin-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
