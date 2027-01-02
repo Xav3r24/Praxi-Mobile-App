@@ -8,8 +8,9 @@ const chat = await readFile(new URL('../www/js/praxiom-chat.js', import.meta.url
 test('Praxiom conversation controls stay inside the existing page', () => {
   assert.match(html, /id="page-praxiom"/);
   assert.match(html, /id="praxiom-new-chat"/);
-  assert.match(html, /id="praxiom-history-toggle"/);
-  assert.match(html, /id="praxiom-history-panel"[^>]*hidden/);
+  assert.match(html, /id="praxiom-menu-toggle"/);
+  assert.match(html, /id="praxiom-side-drawer"/);
+  assert.match(html, /id="praxiom-history-panel"/);
   assert.match(html, /id="praxiom-history-list"/);
   assert.doesNotMatch(chat, /PraxiShowPage|PraxiomLastPraxiPage|history-open/);
 });
@@ -35,4 +36,22 @@ test('Praxiom chat provides subtle response and thinking feedback', async () => 
   assert.match(chat, /is-entering/);
   assert.match(chat, /praxiom-opened/);
   assert.match(chat, /praxiom-suggestion/);
+});
+
+
+test('Praxiom navigation drawer contains New Chat, searchable History and Settings', () => {
+  assert.match(html, /id="praxiom-new-chat"/);
+  assert.match(html, /id="praxiom-history-search"/);
+  assert.match(html, /id="praxiom-settings-open"/);
+  assert.match(html, /id="praxiom-settings-view"/);
+  assert.match(html, /id="praxiom-settings-signout"/);
+  assert.doesNotMatch(html, /praxiom-history-toggle/);
+});
+
+test('Praxiom account identity and greeting reuse the Praxi profile name', () => {
+  assert.match(chat, /PraxiStore/);
+  assert.match(chat, /getUserName/);
+  assert.match(chat, /greetingForUser/);
+  assert.match(chat, /praxiom-settings-email/);
+  assert.match(chat, /filterHistory/);
 });
