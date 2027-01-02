@@ -33,6 +33,7 @@
     let history = [];
     let sending = false;
     let loading = false;
+    let initializedUid = null;
 
     function setStatus(message, mode) {
       status.classList.toggle('is-online', mode === 'online');
@@ -240,11 +241,20 @@
         return;
       }
       if (!signedIn()) {
+        initializedUid = null;
+        conversations = [];
+        activeConversationId = null;
+        history = [];
+        updateTitle(null);
+        renderMessages();
+        renderHistory();
         setStatus('Sign in to your Praxi account to start chatting with Praxiom.', 'offline');
-        input.disabled = true;
-        send.disabled = true;
+        setBusy(false);
         return;
       }
+      const uid = window.PraxiomAuth.currentUser.uid;
+      if (initializedUid === uid) return;
+      initializedUid = uid;
       try {
         await importLegacyHistoryIfNeeded();
         await refreshConversations();
@@ -258,6 +268,7 @@
           setStatus('Securely signed in. Ready when you are.', 'online');
         }
       } catch (error) {
+        initializedUid = null;
         setStatus(error.message, 'error');
       } finally {
         loading = false;
