@@ -189,7 +189,7 @@ test('Imported badge artwork is connected to its matching achievements', () => {
 });
 
 test('The Badges heading has no redundant progress shield or pentagon fallback', () => {
-  assert.match(html, /<h2 id="achievement-tier-heading">Your Badges<\\/h2>/);
+  assert.match(html, /<h2 id="achievement-tier-heading">Your Badges<\/h2>/);
   assert.doesNotMatch(achievements, /achievement-progress-shield/);
   assert.doesNotMatch(achievements, /achievement-tier-shield-fallback|⬟/);
 });
