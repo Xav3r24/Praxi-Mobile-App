@@ -5,6 +5,7 @@ on:
   pull_request:
     branches:
       - recovery/praxiom-connected-dec29
+      - feature/praxiom-immersive-chat-ui
   push:
     branches:
       - feature/praxi-companion-foundation
