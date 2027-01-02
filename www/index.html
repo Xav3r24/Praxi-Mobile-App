@@ -623,13 +623,25 @@
     </section>
   </div>
 
-  <!-- PRAXIOM CHAT -->
-  <div id="page-praxiom" class="app-page">
-    <section class="praxiom-chat-shell" aria-label="Praxiom conversation">
+  <!-- PRAXIOM IMMERSIVE CHAT EXPERIENCE -->
+  <div id="page-praxiom" class="app-page praxiom-overlay" aria-hidden="true">
+    <div class="praxiom-overlay-backdrop" aria-hidden="true"></div>
+    <div class="praxiom-overlay-frame">
+      <header class="praxiom-overlay-topbar">
+        <button type="button" class="praxiom-back-button" id="praxiom-close" aria-label="Back to Praxi">
+          <span aria-hidden="true">‹</span><span>Praxi</span>
+        </button>
+        <div class="praxiom-topbar-brand">
+          <img src="assets/praxiom%20logo.png" alt="">
+          <span>Praxiom</span>
+        </div>
+        <span class="praxiom-topbar-spacer" aria-hidden="true"></span>
+      </header>
+      <section class="praxiom-chat-shell" aria-label="Praxiom conversation">
       <header class="praxiom-chat-header">
         <div class="praxiom-chat-brand">
           <div class="praxiom-chat-avatar">
-            <img src="assets/praxi-closeup.png" alt="">
+            <img src="assets/praxiom%20logo.png" alt="">
           </div>
           <div class="praxiom-chat-heading">
             <h1>Praxiom</h1>
@@ -684,9 +696,17 @@
           placeholder="Message Praxiom…" aria-label="Message Praxiom"></textarea>
         <button class="praxiom-send" id="praxiom-send" type="submit">Send</button>
       </form>
-      <p class="praxiom-chat-footnote">Your conversation is stored locally on this device.</p>
+      <p class="praxiom-chat-footnote">Your conversations are saved to your Praxi account.</p>
       </div>
-    </section>
+      <footer class="praxiom-brand-footer">Praxiom by Edenhub <span>·</span> inside Praxi</footer>
+      </section>
+    </div>
+    <div class="praxiom-loading-screen" id="praxiom-loading-screen" hidden aria-live="polite">
+      <img src="assets/praxiom%20logo.png" alt="" class="praxiom-loading-logo">
+      <div class="praxiom-loading-name">Praxiom</div>
+      <p>Your AI assistant in Praxi</p>
+      <span class="praxiom-loading-caption">Preparing your space</span>
+    </div>
   </div>
 
   <!-- FOCUS EXPERIENCE -->

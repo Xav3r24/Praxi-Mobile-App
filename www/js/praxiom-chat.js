@@ -25,6 +25,8 @@
     const historyToggle = byId('praxiom-history-toggle');
     const historyPanel = byId('praxiom-history-panel');
     const historyList = byId('praxiom-history-list');
+    const loadingScreen = byId('praxiom-loading-screen');
+    let loadingTimer = null;
     if (!page || !list || !form || !input || !send || !status ||
         !titleNode || !newChatButton || !historyToggle || !historyPanel || !historyList) return;
 
@@ -80,23 +82,59 @@
       return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
     }
 
-    function renderMessages() {
+    function renderMessages(animateLast) {
       list.textContent = '';
       if (!history.length) {
         const welcome = document.createElement('div');
         welcome.className = 'praxiom-empty';
+        const mark = document.createElement('img');
+        mark.className = 'praxiom-welcome-mark';
+        mark.src = 'assets/praxiom%20logo.png';
+        mark.alt = '';
+        const eyebrow = document.createElement('span');
+        eyebrow.className = 'praxiom-welcome-eyebrow';
+        eyebrow.textContent = 'YOUR THINKING PARTNER';
         const heading = document.createElement('strong');
-        heading.textContent = 'A space to think things through.';
+        heading.textContent = 'What would you like to explore?';
         const copy = document.createElement('span');
-        copy.textContent = 'Ask a question, explore an idea or talk through your next step with Praxiom.';
-        welcome.append(heading, copy);
+        copy.textContent = 'Ask naturally. Work through an idea, learn something new or plan your next step.';
+        const suggestions = document.createElement('div');
+        suggestions.className = 'praxiom-suggestions';
+        [
+          ['Learn something', 'Explain a topic clearly'],
+          ['Study scripture', 'Explore a passage'],
+          ['Plan my week', 'Turn priorities into steps'],
+          ['Think it through', 'Work through an idea']
+        ].forEach(function (suggestion) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'praxiom-suggestion';
+          const title = document.createElement('strong');
+          title.textContent = suggestion[0];
+          const detail = document.createElement('span');
+          detail.textContent = suggestion[1];
+          button.append(title, detail);
+          button.addEventListener('click', function () {
+            input.value = suggestion[1] === 'Explain a topic clearly' ? 'Help me understand a topic: ' :
+              suggestion[1] === 'Explore a passage' ? 'Help me study this scripture: ' :
+              suggestion[1] === 'Turn priorities into steps' ? 'Help me plan my week. My priorities are: ' :
+              'Help me think through this idea: ';
+            input.focus();
+          });
+          suggestions.appendChild(button);
+        });
+        welcome.append(mark, eyebrow, heading, copy, suggestions);
         list.appendChild(welcome);
       } else {
-        history.forEach(function (message) {
+        history.forEach(function (message, index) {
           const bubble = document.createElement('div');
           bubble.className = 'praxiom-message ' + message.role;
           bubble.textContent = message.content;
           bubble.setAttribute('role', 'listitem');
+          if (animateLast && index === history.length - 1) {
+            bubble.classList.add('is-entering');
+            requestAnimationFrame(function () { bubble.classList.remove('is-entering'); });
+          }
           list.appendChild(bubble);
         });
       }
@@ -287,12 +325,23 @@
 
       const previousHistory = history.slice();
       history.push({ role: 'user', content: content });
-      renderMessages();
+      renderMessages(true);
       input.value = '';
       setBusy(true);
       const pending = document.createElement('div');
-      pending.className = 'praxiom-message assistant pending';
-      pending.textContent = 'Praxiom is thinking…';
+      pending.className = 'praxiom-thinking';
+      pending.setAttribute('role', 'status');
+      pending.setAttribute('aria-label', 'Praxiom is thinking');
+      const thinkingLabel = document.createElement('span');
+      thinkingLabel.className = 'praxiom-thinking-label';
+      thinkingLabel.textContent = 'Praxiom is thinking';
+      const thinkingDots = document.createElement('span');
+      thinkingDots.className = 'praxiom-thinking-dots';
+      thinkingDots.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 3; i += 1) {
+        thinkingDots.appendChild(document.createElement('i'));
+      }
+      pending.append(thinkingLabel, thinkingDots);
       list.appendChild(pending);
       list.scrollTop = list.scrollHeight;
 
@@ -311,7 +360,7 @@
         await refreshConversations();
         const current = conversations.find(function (item) { return item.id === activeConversationId; });
         updateTitle(current || { title: 'New chat' });
-        renderMessages();
+        renderMessages(true);
         setStatus('Connected. Your conversation is saved.', 'online');
       } catch (error) {
         history = previousHistory;
@@ -348,7 +397,26 @@
     send.disabled = true;
     newChatButton.disabled = true;
     historyToggle.disabled = true;
-    window.addEventListener('praxiom-auth-state', initializeConversations);
+    function playLoadingSequence() {
+      if (!loadingScreen || !signedIn() || !page.classList.contains('is-open')) return;
+      loadingScreen.hidden = false;
+      if (loadingTimer) window.clearTimeout(loadingTimer);
+      loadingTimer = window.setTimeout(function () {
+        loadingScreen.hidden = true;
+        loadingTimer = null;
+      }, 1050);
+    }
+
+    window.addEventListener('praxiom-opened', function () {
+      playLoadingSequence();
+      initializeConversations();
+    });
+    window.addEventListener('praxiom-auth-state', function (event) {
+      initializeConversations();
+      if (event.detail && event.detail.signedIn && page.classList.contains('is-open')) {
+        playLoadingSequence();
+      }
+    });
     if (window.PraxiomAuthReady) {
       window.PraxiomAuthReady.then(initializeConversations).catch(function () {
         setStatus('Could not check your Praxi sign-in. Reopen Praxi and try again.', 'error');
