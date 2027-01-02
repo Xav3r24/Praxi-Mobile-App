@@ -1251,6 +1251,8 @@ if (rhapsodyReaderBack) {
         '.nav-item'
       );
 
+    let praxiomReturnPage = 'home';
+
 
     /*
      * Change the active sidebar item.
@@ -1290,6 +1292,30 @@ if (rhapsodyReaderBack) {
  function showPage(pageName) {
   console.log('Praxi page:', pageName);
 
+  if (pageName === 'praxiom') {
+    const currentPage = document.querySelector('.app-page.active:not(#page-praxiom)');
+    if (currentPage && currentPage.id) {
+      praxiomReturnPage = currentPage.id.replace(/^page-/, '') || 'home';
+    }
+    const overlay = document.getElementById('page-praxiom');
+    if (overlay) {
+      overlay.classList.add('active', 'is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('praxiom-open');
+      window.dispatchEvent(new Event('praxiom-opened'));
+    }
+    return;
+  }
+
+  const praxiomOverlay = document.getElementById('page-praxiom');
+  if (praxiomOverlay && praxiomOverlay.classList.contains('is-open')) {
+    praxiomOverlay.classList.remove('is-open');
+    praxiomOverlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('praxiom-open');
+    const loadingScreen = document.getElementById('praxiom-loading-screen');
+    if (loadingScreen) loadingScreen.hidden = true;
+  }
+
   if (pageName !== 'rhapsody') {
     window.praxiAPI.closeRhapsodyReader();
   }
@@ -1327,6 +1353,19 @@ if (rhapsodyReaderBack) {
     window.PraxiAchievements.render();
   }
 
+}
+
+const praxiomCloseButton = document.getElementById('praxiom-close');
+if (praxiomCloseButton) {
+  praxiomCloseButton.addEventListener('click', () => {
+    const returnPage = praxiomReturnPage || 'home';
+    const returnNav = Array.from(navItems).find((item) =>
+      item.querySelector('span:last-child')?.textContent?.trim().toLowerCase() ===
+      (returnPage === 'daily-goals' ? 'daily goals' : returnPage.replace(/-/g, ' '))
+    );
+    if (returnNav) setActiveNavigation(returnNav);
+    showPage(returnPage);
+  });
 }
 
 function showRhapsodyCompletionPopup() {
