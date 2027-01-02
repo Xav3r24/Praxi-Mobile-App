@@ -509,7 +509,16 @@
       if(window.confirm('Would you like to save your current Memory Match game before leaving?')){
         if(!saveCurrentMemoryMatchGame())window.alert('Praxi could not save this game on this device.');
       }else{clearSavedMemoryMatchGame();stopTimer();}
-      stopMusic();showScreen('memory-match-menu');startMusic();return;
+      stopMusic();
+      showScreen('memory-match-setup');
+      difficulty=memorySettings.difficulty||difficulty||'easy';
+      document.querySelectorAll('[data-memory-difficulty]').forEach(function(button){
+        var selected=button.dataset.memoryDifficulty===difficulty;
+        button.classList.toggle('is-selected',selected);
+        button.setAttribute('aria-pressed',String(selected));
+      });
+      updateRewardPreview();
+      return;
     }
     if(setup&&!setup.hidden){
       stopMusic();showScreen('memory-match-menu');startMusic();return;
@@ -532,7 +541,16 @@
     document.addEventListener('visibilitychange',function(){if(document.hidden)stopMusic();else if(document.body.classList.contains('memory-match-immersive'))startMusic();});
     $('memory-match-back').addEventListener('click', exitGame);
     $('memory-match-exit').addEventListener('click',function(){showScreen('memory-match-menu');startMusic();});
-    $('memory-match-begin').addEventListener('click', startRound);
+    $('memory-match-begin').addEventListener('click',function(){
+      var saved=readSavedMemoryMatchGame();
+      if(saved){
+        if(window.confirm('A saved Memory Match game was found. Would you like to continue where you left off?')){
+          if(restoreMemoryMatchGame(saved))return;
+        }
+        clearSavedMemoryMatchGame();
+      }
+      startRound();
+    });
     $('memory-match-play-open').addEventListener('click',function(){var saved=readSavedMemoryMatchGame();if(saved){if(window.confirm('A saved Memory Match game was found. Would you like to continue where you left off?')){if(restoreMemoryMatchGame(saved))return;}clearSavedMemoryMatchGame();}showScreen('memory-match-setup');difficulty=memorySettings.difficulty||'easy';document.querySelectorAll('[data-memory-difficulty]').forEach(function(b){var yes=b.dataset.memoryDifficulty===difficulty;b.classList.toggle('is-selected',yes);b.setAttribute('aria-pressed',String(yes));});updateRewardPreview();});
     $('memory-match-settings-open').addEventListener('click',function(){showScreen('memory-match-settings');updateSettingsUI();});
     $('memory-match-achievements-open').addEventListener('click',function(){showScreen('memory-match-achievements');renderAchievements();});$('memory-match-achievement-list').addEventListener('click',function(event){var button=event.target.closest('[data-claim-memory]');if(button)claimMemoryAchievement(button.dataset.claimMemory);});

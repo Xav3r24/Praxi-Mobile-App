@@ -139,9 +139,11 @@ test('Memory Match includes long-term challenges and claim-only achievement rewa
   assert.match(game, /bestTime: bestTime/);
 });
 
-test('Memory Match back navigation offers a save before returning to the menu, then Arcade', () => {
+test('Memory Match back navigation returns to difficulty selection and offers a save prompt', () => {
   assert.match(game, /if\(play&&!play\.hidden\)\{\s*if\(window\.confirm\('Would you like to save your current Memory Match game before leaving\?'/);
-  assert.match(game, /showScreen\('memory-match-menu'\);startMusic\(\);return;/);
+  assert.match(game, /showScreen\('memory-match-setup'\)/);
+  assert.match(game, /data-memory-difficulty/);
+  assert.match(game, /if\(setup&&!setup\.hidden\)\{\s*stopMusic\(\);showScreen\('memory-match-menu'\);startMusic\(\);return;/);
   assert.match(game, /if\(menu&&!menu\.hidden\)\{\s*stopTimer\(\);stopMusic\(\);document\.body\.classList\.remove\('memory-match-immersive'\)/);
 });
 
