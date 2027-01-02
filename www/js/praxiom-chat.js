@@ -245,8 +245,6 @@
         send.disabled = true;
         return;
       }
-      loading = true;
-      setBusy(false);
       try {
         await importLegacyHistoryIfNeeded();
         await refreshConversations();
