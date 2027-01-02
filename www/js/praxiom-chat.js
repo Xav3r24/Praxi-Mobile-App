@@ -1,15 +1,15 @@
 /* =========================================================
-   PRAXIOM CHAT EXPERIENCE
-   The mobile app talks only to the Praxi backend. Provider
-   credentials remain server-side and never enter this client.
+   PRAXIOM CHAT + CONVERSATION HISTORY
+   Keeps the existing Praxi page model. Conversation records
+   are stored by the authenticated backend, not in app state.
    ========================================================= */
 (function () {
   'use strict';
 
   const MAX_CONTEXT_MESSAGES = 12;
-  const MAX_LOCAL_MESSAGES = 60;
+  const LEGACY_IMPORT_FLAG = 'praxi.praxiomLegacyImported';
   const config = window.PraxiomConfig || {};
-  const apiBase = String(config.apiBaseUrl || '').trim().replace(/\/+$/, '');
+  const apiBase = String(config.apiBaseUrl || '').trim().replace(/\\/+$/, '');
 
   function byId(id) { return document.getElementById(id); }
 
@@ -20,42 +20,66 @@
     const input = byId('praxiom-input');
     const send = byId('praxiom-send');
     const status = byId('praxiom-connection');
-    const clear = byId('praxiom-clear');
-    if (!page || !list || !form || !input || !send || !status || !clear) return;
+    const titleNode = byId('praxiom-current-title');
+    const newChatButton = byId('praxiom-new-chat');
+    const historyToggle = byId('praxiom-history-toggle');
+    const historyPanel = byId('praxiom-history-panel');
+    const historyList = byId('praxiom-history-list');
+    if (!page || !list || !form || !input || !send || !status ||
+        !titleNode || !newChatButton || !historyToggle || !historyPanel || !historyList) return;
 
+    let conversations = [];
+    let activeConversationId = null;
     let history = [];
     let sending = false;
-    let pendingNode = null;
-
-    const store = window.PraxiStore;
-    try {
-      history = store && typeof store.getPraxiomChatHistory === 'function'
-        ? store.getPraxiomChatHistory() : [];
-    } catch (error) { history = []; }
-
-    function persist() {
-      if (store && typeof store.savePraxiomChatHistory === 'function') {
-        store.savePraxiomChatHistory(history.slice(-MAX_LOCAL_MESSAGES));
-      }
-    }
+    let loading = false;
 
     function setStatus(message, mode) {
       status.classList.toggle('is-online', mode === 'online');
       status.classList.toggle('is-error', mode === 'error');
-      status.querySelector('span:last-child').textContent = message;
+      const label = status.querySelector('span:last-child');
+      if (label) label.textContent = message;
     }
 
-    function addBubble(message, shouldScroll) {
-      const bubble = document.createElement('div');
-      bubble.className = 'praxiom-message ' + message.role;
-      bubble.textContent = message.content;
-      bubble.setAttribute('role', 'listitem');
-      list.appendChild(bubble);
-      if (shouldScroll !== false) list.scrollTop = list.scrollHeight;
-      return bubble;
+    function signedIn() {
+      return Boolean(window.PraxiomAuth && window.PraxiomAuth.ready && window.PraxiomAuth.currentUser);
     }
 
-    function render() {
+    async function request(path, options) {
+      if (!signedIn()) throw new Error('Sign in to your Praxi account to continue.');
+      const token = await window.PraxiomAuth.getIdToken();
+      const response = await fetch(apiBase + path, Object.assign({
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        cache: 'no-store'
+      }, options || {}));
+      let payload = {};
+      try { payload = await response.json(); } catch (_) {}
+      if (!response.ok) {
+        throw new Error(payload && payload.error && payload.error.message || 'Praxiom could not complete that action.');
+      }
+      return payload;
+    }
+
+    function dateValue(value) {
+      if (!value) return null;
+      if (typeof value.toDate === 'function') return value.toDate();
+      if (typeof value === 'object' && Number.isFinite(value._seconds)) return new Date(value._seconds * 1000);
+      if (typeof value === 'object' && Number.isFinite(value.seconds)) return new Date(value.seconds * 1000);
+      const date = new Date(value);
+      return Number.isFinite(date.getTime()) ? date : null;
+    }
+
+    function displayDate(value) {
+      const date = dateValue(value);
+      if (!date) return 'New conversation';
+      const today = new Date();
+      if (date.toDateString() === today.toDateString()) {
+        return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      }
+      return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
+
+    function renderMessages() {
       list.textContent = '';
       if (!history.length) {
         const welcome = document.createElement('div');
@@ -67,111 +91,224 @@
         welcome.append(heading, copy);
         list.appendChild(welcome);
       } else {
-        history.forEach(function (message) { addBubble(message, false); });
+        history.forEach(function (message) {
+          const bubble = document.createElement('div');
+          bubble.className = 'praxiom-message ' + message.role;
+          bubble.textContent = message.content;
+          bubble.setAttribute('role', 'listitem');
+          list.appendChild(bubble);
+        });
       }
       list.scrollTop = list.scrollHeight;
     }
 
-    function isSignedIn() {
-      return Boolean(window.PraxiomAuth && window.PraxiomAuth.ready && window.PraxiomAuth.currentUser);
+    function renderHistory() {
+      historyList.textContent = '';
+      if (!conversations.length) {
+        const empty = document.createElement('p');
+        empty.className = 'praxiom-history-empty';
+        empty.textContent = 'No saved conversations yet. Start a New Chat to begin.';
+        historyList.appendChild(empty);
+        return;
+      }
+      conversations.forEach(function (conversation) {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'praxiom-history-item' +
+          (conversation.id === activeConversationId ? ' is-active' : '');
+        item.setAttribute('role', 'listitem');
+        const name = document.createElement('strong');
+        name.textContent = conversation.title || 'New chat';
+        const meta = document.createElement('span');
+        meta.textContent = displayDate(conversation.updatedAt);
+        item.append(name, meta);
+        item.addEventListener('click', function () { loadConversation(conversation.id); });
+        historyList.appendChild(item);
+      });
+    }
+
+    function updateTitle(conversation) {
+      titleNode.textContent = conversation && conversation.title || 'New chat';
     }
 
     function setBusy(value) {
       sending = value;
-      send.disabled = value || !apiBase || !isSignedIn();
-      input.disabled = value || !apiBase || !isSignedIn();
+      send.disabled = value || loading || !apiBase || !signedIn();
+      input.disabled = value || loading || !apiBase || !signedIn();
+      newChatButton.disabled = value || loading || !signedIn();
+      historyToggle.disabled = value || loading || !signedIn();
       send.textContent = value ? 'Sending…' : 'Send';
-      if (!value && isSignedIn()) input.focus();
     }
 
-    function connectionReady() {
+    async function refreshConversations() {
+      const payload = await request('/api/conversations');
+      conversations = Array.isArray(payload.conversations) ? payload.conversations : [];
+      renderHistory();
+      return conversations;
+    }
+
+    async function loadConversation(id) {
+      if (sending || loading || !id) return;
+      loading = true;
+      setBusy(false);
+      input.disabled = true;
+      send.disabled = true;
+      try {
+        const payload = await request('/api/conversations/' + encodeURIComponent(id));
+        const conversation = payload.conversation;
+        if (!conversation) throw new Error('That conversation could not be opened.');
+        activeConversationId = conversation.id;
+        history = (conversation.messages || []).filter(function (message) {
+          return (message.role === 'user' || message.role === 'assistant') &&
+            typeof message.content === 'string';
+        }).map(function (message) {
+          return { role: message.role, content: message.content };
+        });
+        updateTitle(conversation);
+        renderMessages();
+        historyPanel.hidden = true;
+        historyToggle.setAttribute('aria-expanded', 'false');
+        renderHistory();
+        setStatus('Conversation loaded.', 'online');
+      } catch (error) {
+        setStatus(error.message, 'error');
+      } finally {
+        loading = false;
+        setBusy(false);
+      }
+    }
+
+    async function createConversation() {
+      if (sending || loading || !signedIn()) return;
+      loading = true;
+      setBusy(false);
+      try {
+        const payload = await request('/api/conversations', {
+          method: 'POST',
+          body: '{}'
+        });
+        const conversation = payload.conversation;
+        if (!conversation || !conversation.id) throw new Error('Could not start a new conversation.');
+        activeConversationId = conversation.id;
+        history = [];
+        updateTitle(conversation);
+        renderMessages();
+        await refreshConversations();
+        historyPanel.hidden = true;
+        historyToggle.setAttribute('aria-expanded', 'false');
+        setStatus('A new conversation is ready.', 'online');
+        input.focus();
+      } catch (error) {
+        setStatus(error.message, 'error');
+      } finally {
+        loading = false;
+        setBusy(false);
+      }
+    }
+
+    async function importLegacyHistoryIfNeeded() {
+      try {
+        if (localStorage.getItem(LEGACY_IMPORT_FLAG) === '1') return;
+        const store = window.PraxiStore;
+        const legacy = store && typeof store.getPraxiomChatHistory === 'function'
+          ? store.getPraxiomChatHistory() : [];
+        if (!Array.isArray(legacy) || !legacy.length) {
+          localStorage.setItem(LEGACY_IMPORT_FLAG, '1');
+          return;
+        }
+        const created = await request('/api/conversations', { method: 'POST', body: '{}' });
+        const conversation = created.conversation;
+        if (!conversation || !conversation.id) return;
+        await request('/api/conversations/' + encodeURIComponent(conversation.id) + '/import', {
+          method: 'POST',
+          body: JSON.stringify({ messages: legacy })
+        });
+        localStorage.setItem(LEGACY_IMPORT_FLAG, '1');
+        await refreshConversations();
+      } catch (error) {
+        setStatus('Your earlier on-device chat is still saved. It could not be added to History yet.', 'error');
+      }
+    }
+
+    async function initializeConversations() {
       if (!apiBase) {
         setStatus('Praxiom is not connected yet. Secure backend hosting must be configured before messages can be sent.', 'offline');
-        input.disabled = true;
-        send.disabled = true;
-        return false;
+        return;
       }
       if (!window.PraxiomAuth || !window.PraxiomAuth.ready) {
         setStatus('Checking your Praxi sign-in…', 'offline');
-        input.disabled = true;
-        send.disabled = true;
-        return false;
+        return;
       }
-      if (!isSignedIn()) {
+      if (!signedIn()) {
         setStatus('Sign in to your Praxi account to start chatting with Praxiom.', 'offline');
         input.disabled = true;
         send.disabled = true;
-        return false;
+        return;
       }
-      if (!/^https:\/\//i.test(apiBase)) {
-        setStatus('The Praxiom server address must use HTTPS before the app can connect.', 'error');
-        input.disabled = true;
-        send.disabled = true;
-        return false;
+      loading = true;
+      setBusy(false);
+      try {
+        await importLegacyHistoryIfNeeded();
+        await refreshConversations();
+        if (conversations.length) {
+          await loadConversation(conversations[0].id);
+        } else {
+          activeConversationId = null;
+          history = [];
+          updateTitle(null);
+          renderMessages();
+          setStatus('Securely signed in. Ready when you are.', 'online');
+        }
+      } catch (error) {
+        setStatus(error.message, 'error');
+      } finally {
+        loading = false;
+        setBusy(false);
       }
-      setStatus('Securely signed in. Ready when you are.', 'online');
-      input.disabled = false;
-      send.disabled = false;
-      return true;
     }
 
     async function sendMessage(text) {
       const content = String(text || '').trim();
-      if (!content || sending || !connectionReady()) return;
+      if (!content || sending || loading || !signedIn() || !apiBase) return;
+      if (!activeConversationId) {
+        await createConversation();
+        if (!activeConversationId) return;
+      }
 
+      const previousHistory = history.slice();
       history.push({ role: 'user', content: content });
-      history = history.slice(-MAX_LOCAL_MESSAGES);
-      persist();
-      render();
+      renderMessages();
       input.value = '';
       setBusy(true);
+      const pending = document.createElement('div');
+      pending.className = 'praxiom-message assistant pending';
+      pending.textContent = 'Praxiom is thinking…';
+      list.appendChild(pending);
+      list.scrollTop = list.scrollHeight;
 
-      pendingNode = addBubble({ role: 'assistant pending', content: 'Praxiom is thinking…' });
       try {
-        const controller = new AbortController();
-        const timeout = setTimeout(function () { controller.abort(); }, 45000);
-        let response;
-        try {
-          const idToken = await window.PraxiomAuth.getIdToken();
-          response = await fetch(apiBase + '/api/chat', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + idToken
-            },
-            body: JSON.stringify({ messages: history.slice(-MAX_CONTEXT_MESSAGES) }),
-            signal: controller.signal
-          });
-        } finally {
-          clearTimeout(timeout);
-        }
-
-        let payload = {};
-        try { payload = await response.json(); } catch (error) { /* handled below */ }
-        if (!response.ok) {
-          const detail = payload && payload.error && payload.error.message;
-          throw new Error(detail || 'Praxiom could not complete that request. Please try again.');
-        }
+        const payload = await request('/api/chat', {
+          method: 'POST',
+          body: JSON.stringify({
+            conversationId: activeConversationId,
+            messages: history.slice(-MAX_CONTEXT_MESSAGES)
+          })
+        });
         if (!payload || typeof payload.reply !== 'string' || !payload.reply.trim()) {
           throw new Error('Praxiom returned an empty response. Please try again.');
         }
-
-        if (pendingNode) pendingNode.remove();
-        pendingNode = null;
         history.push({ role: 'assistant', content: payload.reply.trim() });
-        history = history.slice(-MAX_LOCAL_MESSAGES);
-        persist();
-        render();
-        setStatus('Connected to Praxiom.', 'online');
+        await refreshConversations();
+        const current = conversations.find(function (item) { return item.id === activeConversationId; });
+        updateTitle(current || { title: 'New chat' });
+        renderMessages();
+        setStatus('Connected. Your conversation is saved.', 'online');
       } catch (error) {
-        if (pendingNode) pendingNode.remove();
-        pendingNode = null;
-        const message = error && error.name === 'AbortError'
-          ? 'The request took too long. Check your connection and try again.'
-          : (error && error.message ? error.message : 'Could not reach Praxiom. Please try again.');
-        addBubble({ role: 'assistant', content: message });
-        setStatus(message, 'error');
+        history = previousHistory;
+        renderMessages();
+        setStatus(error.message, 'error');
       } finally {
+        pending.remove();
         setBusy(false);
       }
     }
@@ -188,19 +325,24 @@
       }
     });
 
-    clear.addEventListener('click', function () {
-      if (sending) return;
-      history = [];
-      persist();
-      render();
-      setStatus(apiBase ? 'Conversation cleared. Ready when you are.' : 'Praxiom is awaiting secure backend hosting.', apiBase ? 'online' : 'offline');
+    newChatButton.addEventListener('click', createConversation);
+    historyToggle.addEventListener('click', function () {
+      const opening = historyPanel.hidden;
+      historyPanel.hidden = !opening;
+      historyToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (opening) refreshConversations().catch(function (error) { setStatus(error.message, 'error'); });
     });
 
-    render();
-    connectionReady();
-    window.addEventListener('praxiom-auth-state', connectionReady);
+    renderMessages();
+    input.disabled = true;
+    send.disabled = true;
+    newChatButton.disabled = true;
+    historyToggle.disabled = true;
+    window.addEventListener('praxiom-auth-state', initializeConversations);
     if (window.PraxiomAuthReady) {
-      window.PraxiomAuthReady.then(connectionReady).catch(connectionReady);
+      window.PraxiomAuthReady.then(initializeConversations).catch(function () {
+        setStatus('Could not check your Praxi sign-in. Reopen Praxi and try again.', 'error');
+      });
     }
   }
 
