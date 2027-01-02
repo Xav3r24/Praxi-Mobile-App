@@ -11,6 +11,7 @@ on:
       - feature/praxi-notification-intelligence
       - feature/praxiom-ai-foundation
       - recovery/praxiom-connected-dec29
+      - feature/praxiom-conversations-step1
   workflow_dispatch:
 
 permissions:

@@ -636,8 +636,19 @@
             <p>Your thinking partner inside Praxi</p>
           </div>
         </div>
-        <button type="button" class="praxiom-chat-clear" id="praxiom-clear">Clear chat</button>
+        <div class="praxiom-chat-current" id="praxiom-current-title">New chat</div>
       </header>
+
+      <div class="praxiom-conversation-toolbar" id="praxiom-conversation-toolbar">
+        <button type="button" class="praxiom-toolbar-button primary" id="praxiom-new-chat">＋ New Chat</button>
+        <button type="button" class="praxiom-toolbar-button" id="praxiom-history-toggle" aria-expanded="false" aria-controls="praxiom-history-panel">☷ History</button>
+      </div>
+      <section class="praxiom-history-panel" id="praxiom-history-panel" hidden aria-label="Chat history">
+        <div class="praxiom-history-heading">Your conversations</div>
+        <div class="praxiom-history-list" id="praxiom-history-list" role="list">
+          <p class="praxiom-history-empty">Your conversations will appear here.</p>
+        </div>
+      </section>
 
       <section class="praxiom-auth" id="praxiom-auth" aria-label="Praxi account sign-in">
         <div class="praxiom-auth-intro">
