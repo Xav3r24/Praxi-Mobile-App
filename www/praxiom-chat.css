@@ -769,3 +769,70 @@
   .praxiom-thinking-dots i { animation: none !important; }
   #page-praxiom .praxiom-message { transition: none !important; }
 }
+
+.praxiom-welcome-mark {
+  display: block;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 17px;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 18px rgba(45, 92, 205, .18));
+}
+.praxiom-welcome-eyebrow {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+#page-praxiom .praxiom-empty {
+  width: min(100%, 680px);
+  max-width: 680px;
+  margin: auto;
+  padding: 30px 8px;
+}
+#page-praxiom .praxiom-empty > strong {
+  margin-bottom: 9px;
+  font-size: clamp(21px, 4vw, 29px);
+  letter-spacing: -.035em;
+}
+#page-praxiom .praxiom-empty > span:not(.praxiom-welcome-eyebrow) {
+  display: block;
+  max-width: 490px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+.praxiom-suggestions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 560px);
+  margin: 27px auto 0;
+}
+.praxiom-suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.praxiom-suggestion:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: var(--accent-soft);
+}
+.praxiom-suggestion:active { transform: scale(.98); }
+.praxiom-suggestion strong { font-size: 12px; font-weight: 700; }
+.praxiom-suggestion span { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+@media (max-width: 420px) {
+  .praxiom-suggestions { gap: 8px; margin-top: 22px; }
+  .praxiom-suggestion { padding: 11px 12px; }
+}
