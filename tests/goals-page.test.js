@@ -38,7 +38,7 @@ test('Seasonal goals persist separately from daily rollover goals', () => {
   };
   vm.runInNewContext(storeSource, sandbox, { filename: 'store.js' });
   const store = sandbox.window.PraxiStore;
-  assert.deepEqual(store.getSeasonalGoals(), []);
+  assert.equal(store.getSeasonalGoals().length, 0);
   store.saveSeasonalGoals([{ id: 'seasonal-test', title: 'Finish a project' }]);
   assert.equal(store.getSeasonalGoals()[0].id, 'seasonal-test');
   assert.equal(values.has('praxi.seasonalGoals'), true);
