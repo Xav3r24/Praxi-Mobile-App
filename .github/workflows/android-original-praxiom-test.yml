@@ -70,7 +70,7 @@ jobs:
           if auth_script not in old_index:
               if chat_script not in old_index:
                   raise SystemExit("Original Praxiom chat script tag was not found.")
-              old_index = old_index.replace(chat_script, chat_script + "\\n" + auth_script, 1)
+              old_index = old_index.replace(chat_script, chat_script + "\n" + auth_script, 1)
           old_index_path.write_text(old_index)
 
           old_home_path = root / "www/home.js"
