@@ -178,7 +178,14 @@ test('Imported badge artwork is connected to its matching achievements', () => {
     'devoted soul diamond.png', 'InShot_20261223_140529579.png'
   ];
   for (const filename of expected) {
-    assert.ok(fs.existsSync(path.join(root, 'www', 'assets', 'achievements', 'badges', filename)), 'missing imported badge artwork: ' + filename);
+    const png = path.join(root, 'www', 'assets', 'achievements', 'badges', filename);
+    const webp = png.replace(/\\.png$/i, '.webp');
+    assert.ok(fs.existsSync(png) || fs.existsSync(webp), 'missing imported badge artwork: ' + filename);
+  }
+  for (const tier of ['bronze', 'gold']) {
+    const png = path.join(root, 'www', 'assets', 'achievements', 'badges', tier, 'rooted-in-the-word.png');
+    const webp = png.replace(/\\.png$/i, '.webp');
+    assert.ok(fs.existsSync(png) || fs.existsSync(webp), 'missing Rooted in the Word ' + tier + ' artwork');
   }
   assert.match(achievements, /SPECIAL_BADGE_ART/);
   assert.match(achievements, /'First Encounter'/);
