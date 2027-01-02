@@ -1361,7 +1361,7 @@ if (praxiomCloseButton) {
     const returnPage = praxiomReturnPage || 'home';
     const returnNav = Array.from(navItems).find((item) =>
       item.querySelector('span:last-child')?.textContent?.trim().toLowerCase() ===
-      (returnPage === 'daily-goals' ? 'daily goals' : returnPage.replace(/-/g, ' '))
+      (returnPage === 'daily-goals' ? 'goals' : returnPage.replace(/-/g, ' '))
     );
     if (returnNav) setActiveNavigation(returnNav);
     showPage(returnPage);
@@ -2471,7 +2471,7 @@ if (confessionCategoryBackButton) {
                 break;
 
 
-              case 'Daily Goals':
+              case 'Goals':
 
                 showPage(
                   'daily-goals'
@@ -3802,7 +3802,7 @@ if (openDailyGoalsDashboard) {
               'span:last-child'
             )?.textContent
               ?.trim() ===
-            'Daily Goals'
+            'Goals'
         );
 
 

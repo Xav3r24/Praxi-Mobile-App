@@ -166,3 +166,30 @@ test('Dormant Eye reveals an explicit disable control on long press', () => {
   assert.match(floatingService, /if \(!longPressTriggered\)\s*\{\s*showManualCompanion\(\)/);
   assert.match(floatingService, /return START_NOT_STICKY/);
 });
+
+
+test('Imported badge artwork is connected to its matching achievements', () => {
+  const expected = [
+    'First Encounter bronze.png', 'First Encounter silver.png', 'First encounter gold.png',
+    'first encounter diamond.png', 'first encounter legendary.png',
+    'word driven bronze.png', 'word driven silver.png', 'word driven gold.png',
+    'word driven diamond.png', 'word driven Legendary .png',
+    'devoted soul bronze.png', 'devoted soul silver.png', 'devoted soul gold.png',
+    'devoted soul diamond.png', 'InShot_20261223_140529579.png'
+  ];
+  for (const filename of expected) {
+    assert.ok(fs.existsSync(path.join(root, 'www', 'assets', 'achievements', 'badges', filename)), 'missing imported badge artwork: ' + filename);
+  }
+  assert.match(achievements, /SPECIAL_BADGE_ART/);
+  assert.match(achievements, /'First Encounter'/);
+  assert.match(achievements, /'Word Driven'/);
+  assert.match(achievements, /'Devoted Soul'/);
+  assert.match(achievements, /'Time Keeper'/);
+  assert.match(achievements, /deep-thinker/);
+});
+
+test('The Badges heading has no redundant progress shield or pentagon fallback', () => {
+  assert.match(html, /<h2 id="achievement-tier-heading">Your Badges<\\/h2>/);
+  assert.doesNotMatch(achievements, /achievement-progress-shield/);
+  assert.doesNotMatch(achievements, /achievement-tier-shield-fallback|⬟/);
+});

@@ -81,7 +81,7 @@ jobs:
       - name: Build debug APK
         working-directory: android
         env:
-          VERSION_CODE: '905'
+          VERSION_CODE: '906'
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug -PVERSION_CODE="$VERSION_CODE"

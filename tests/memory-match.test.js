@@ -23,7 +23,7 @@ function seededRandom() {
 
 test('Memory Match creates the requested number of unique picture pairs', () => {
   const images = Array.from({ length: 17 }, (_, i) => ({ id: 'image-' + i, src: 'assets/' + i + '.jpg' }));
-  for (const pairs of [4, 6, 8]) {
+  for (const pairs of [4, 6, 8, 10, 12]) {
     const result = Core.createDeck(images, pairs, seededRandom());
     assert.equal(result.cards.length, pairs * 2);
     assert.equal(result.selectedImageIds.length, pairs);
@@ -48,6 +48,8 @@ test('Memory Match difficulty rewards and timer formatting are stable', () => {
   assert.equal(Core.rewardForDifficulty('easy'), 10);
   assert.equal(Core.rewardForDifficulty('medium'), 20);
   assert.equal(Core.rewardForDifficulty('hard'), 35);
+  assert.equal(Core.rewardForDifficulty('expert'), 50);
+  assert.equal(Core.rewardForDifficulty('master'), 75);
   assert.equal(Core.formatTime(0), '00:00');
   assert.equal(Core.formatTime(65), '01:05');
   assert.equal(Core.formatTime(600), '10:00');
@@ -93,8 +95,9 @@ test('Memory Match progress is persisted without replacing the shared coin walle
   store.saveMemoryMatchProgress({
     boardsCompleted: 1,
     totalMoves: 8,
-    levelsCompleted: { easy: 0, medium: 1, hard: 0 },
-    bestMoves: { easy: 0, medium: 8, hard: 0 },
+    levelsCompleted: { easy: 0, medium: 1, hard: 0, expert: 1, master: 1 },
+    bestMoves: { easy: 0, medium: 8, hard: 0, expert: 18, master: 22 },
+    bestTime: { easy: 0, medium: 0, hard: 0, expert: 140, master: 260 },
     lastPlayedAt: 123
   });
   const stats = store.getArcadeStats();
@@ -104,6 +107,9 @@ test('Memory Match progress is persisted without replacing the shared coin walle
   assert.equal(stats.memoryMatch.boardsCompleted, 1);
   assert.equal(stats.memoryMatch.bestMoves.medium, 8);
   assert.equal(stats.memoryMatch.levelsCompleted.medium, 1);
+  assert.equal(stats.memoryMatch.levelsCompleted.expert, 1);
+  assert.equal(stats.memoryMatch.levelsCompleted.master, 1);
+  assert.equal(stats.memoryMatch.bestMoves.master, 22);
 });
 
 test('Memory Match sound and music switches control separate audio channels and persist', () => {
@@ -121,6 +127,11 @@ test('Memory Match includes long-term challenges and claim-only achievement rewa
   assert.match(game, /id: 'memory-marathon'/);
   assert.match(game, /id: 'memory-legend'/);
   assert.match(game, /id: 'grand-master'/);
+  assert.match(game, /id: 'expert-recall'/);
+  assert.match(game, /id: 'master-memory'/);
+  assert.match(game, /id: 'flawless-expert'/);
+  assert.match(game, /id: 'flawless-master'/);
+  assert.match(game, /id: 'master-streak'/);
   assert.match(game, /function claimMemoryAchievement\(id\)/);
   assert.match(game, /claimedAchievements/);
   assert.match(game, /awardArcadeCoins\(item\.reward,'Memory Match achievement:/);
@@ -132,4 +143,18 @@ test('Memory Match back navigation returns from play to difficulty selection, th
   assert.match(game, /if\(play&&!play\.hidden\)\{\s*stopTimer\(\);stopMusic\(\);showScreen\('memory-match-setup'\)/);
   assert.match(game, /if\(setup&&!setup\.hidden\)\{\s*stopMusic\(\);showScreen\('memory-match-menu'\);startMusic\(\);return;/);
   assert.match(game, /if\(menu&&!menu\.hidden\)\{\s*stopTimer\(\);stopMusic\(\);document\.body\.classList\.remove\('memory-match-immersive'\)/);
+});
+
+
+test('Memory Match exposes Expert and Master boards and supports saved-game recovery', () => {
+  assert.match(html, /data-memory-difficulty="expert"/);
+  assert.match(html, /data-memory-difficulty="master"/);
+  assert.match(html, /option value="expert"/);
+  assert.match(html, /option value="master"/);
+  assert.match(game, /expert: \\{ pairs: 10, label: 'Expert' \\}/);
+  assert.match(game, /master: \\{ pairs: 12, label: 'Master' \\}/);
+  assert.match(game, /function saveCurrentMemoryMatchGame\\(\\)/);
+  assert.match(game, /function restoreMemoryMatchGame\\(saved\\)/);
+  assert.match(game, /A saved Memory Match game was found/);
+  assert.match(styles, /memory-match-difficulty-grid\\{[^}]*auto-fit/);
 });

@@ -38,6 +38,7 @@
     rel="stylesheet"
     href="achievements.css"
   >
+  <link rel="stylesheet" href="goals.css">
   <link rel="stylesheet" href="praxiom-chat.css">
 </head>
 
@@ -113,7 +114,7 @@
 
         <button class="nav-item" type="button">
           <img class="nav-icon" src="assets/Target.gif" alt="">
-          <span>Daily Goals</span>
+          <span>Goals</span>
         </button>
 
         <button class="nav-item" type="button">
@@ -346,7 +347,7 @@
               <div>
 
                 <h3>
-                  Daily Goals
+                  Goals
                 </h3>
 
                 <p>
@@ -390,7 +391,7 @@
   class="panel-action"
   type="button"
 >
-  Open Daily Goals →
+  Open Goals →
 </button>
 
           </article>
@@ -764,190 +765,185 @@
   </div>
 
  <!-- =====================================================
-       DAILY GOALS PAGE
+       UNIFIED GOALS PAGE
        ===================================================== -->
 
-  <div
-    id="page-daily-goals"
-    class="app-page"
-  >
-
-
+  <div id="page-daily-goals" class="app-page">
     <div class="daily-goals-page">
-
       <header class="daily-goals-header">
-
         <div>
-          <h1>🎯 Daily Goals</h1>
-
-          <p>
-            Your focus for today.
-          </p>
+          <h1>🎯 Goals</h1>
+          <p>Make room for what matters, one step at a time.</p>
         </div>
-
       </header>
 
+      <section class="goals-overview" aria-label="Goals overview">
+        <div class="goals-overview-intro">
+          <span class="goals-overview-kicker">YOUR JOURNEY, IN VIEW</span>
+          <h2>Small steps. Meaningful progress.</h2>
+          <p>Make progress today while keeping sight of the bigger things you want to accomplish.</p>
+        </div>
+        <div class="goals-overview-stats">
+          <div class="goals-overview-stat">
+            <span class="goals-overview-stat-label">TODAY</span>
+            <strong id="goals-overview-daily">No goals yet</strong>
+            <div class="goals-overview-mini-track"><div class="goals-overview-mini-fill" id="goals-overview-daily-bar" style="width:0%"></div></div>
+          </div>
+          <div class="goals-overview-stat">
+            <span class="goals-overview-stat-label">SEASONAL</span>
+            <strong id="goals-overview-seasonal">No active goals</strong>
+            <div class="goals-overview-mini-track"><div class="goals-overview-mini-fill" id="goals-overview-seasonal-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </section>
 
-      <nav class="daily-goals-tabs">
-
-        <button
-          type="button"
-          class="daily-goals-tab active"
-          data-tab="today"
-        >
-          Today
-        </button>
-
-        <button
-          type="button"
-          class="daily-goals-tab"
-          data-tab="history"
-        >
-          History
-        </button>
-
+      <nav class="goals-mode-switch" role="tablist" aria-label="Goal type">
+        <button type="button" class="goals-mode-tab active" data-goals-view="daily" role="tab" aria-selected="true">Daily</button>
+        <button type="button" class="goals-mode-tab" data-goals-view="seasonal" role="tab" aria-selected="false">Seasonal</button>
       </nav>
 
+      <div id="goals-daily-view" class="goals-daily-view">
+        <nav class="daily-goals-tabs" aria-label="Daily goals views">
+          <button type="button" class="daily-goals-tab active" data-tab="today">Today</button>
+          <button type="button" class="daily-goals-tab" data-tab="history">History</button>
+        </nav>
 
-      <section
-        id="todaySection"
-        class="daily-goals-section"
-      >
-
-        <div class="section-heading">
-
-          <div>
-            <h2>Today's Goals</h2>
-
-            <p>
-              What would you like to accomplish today?
-            </p>
+        <section id="todaySection" class="daily-goals-section">
+          <div class="section-heading">
+            <div>
+              <h2>Today's Goals</h2>
+              <p>What would you like to accomplish today?</p>
+            </div>
           </div>
-
-        </div>
-
-
-        <div
-          id="todayGoals"
-          class="goals-list"
-        >
-          <!-- Goals will appear here -->
-        </div>
-
-
-        <button
-          type="button"
-          id="addGoalButton"
-          class="add-goal-button"
-        >
-          + Add Daily Goal
-        </button>
-
-
-        <div
-          id="todayProgress"
-          class="progress-card"
-        >
-
-          <div class="progress-text">
-            <strong>0 / 0 completed</strong>
+          <div id="todayGoals" class="goals-list"><!-- Daily goals render here --></div>
+          <button type="button" id="addGoalButton" class="add-goal-button">+ Add Goal</button>
+          <div id="todayProgress" class="progress-card">
+            <div class="progress-text"><strong>0 / 0 completed</strong></div>
+            <div class="progress-track"><div id="progressBar" class="progress-bar" style="width:0%"></div></div>
           </div>
+        </section>
 
-          <div class="progress-track">
-
-            <div
-              id="progressBar"
-              class="progress-bar"
-              style="width: 0%;"
-            ></div>
-
+        <section id="historySection" class="daily-goals-section hidden">
+          <div class="section-heading">
+            <div>
+              <h2>Goal History</h2>
+              <p>A look back at your previous days.</p>
+            </div>
           </div>
-
-        </div>
-
-      </section>
-
-
-      <section
-        id="historySection"
-        class="daily-goals-section hidden"
-      >
-
-        <div class="section-heading">
-
-          <div>
-            <h2>Goal History</h2>
-
-            <p>
-              A look back at your previous days.
-            </p>
-          </div>
-
-        </div>
-
-
-        <div
-          id="goalHistory"
-          class="history-list"
-        >
-          <!-- Previous days will appear here -->
-        </div>
-
-      </section>
-
-    </div>
-
-
-    <!-- ===================================================
-         ADD / EDIT GOAL DIALOG
-         =================================================== -->
-
-    <div
-  id="addGoalDialog"
-  class="goal-dialog-overlay hidden"
->
-
-      <div class="goal-dialog">
-
-        <h2>
-          Add Daily Goal
-        </h2>
-
-        <p>
-          What would you like to accomplish today?
-        </p>
-
-        <input
-          type="text"
-          id="goalInput"
-          placeholder="Enter your goal..."
-          maxlength="120"
-        >
-
-        <div class="goal-dialog-actions">
-
-          <button
-            type="button"
-            id="cancelGoalButton"
-            class="goal-dialog-cancel"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="button"
-            id="confirmGoalButton"
-            class="goal-dialog-confirm"
-          >
-            Add Goal
-          </button>
-
-        </div>
-
+          <div id="goalHistory" class="history-list"><!-- Daily history renders here --></div>
+        </section>
       </div>
 
-     </div>
+      <section id="goals-seasonal-view" class="goals-seasonal-view" hidden>
+        <div class="seasonal-view-heading">
+          <div>
+            <span class="seasonal-eyebrow">THINK BEYOND TODAY</span>
+            <h2>Seasonal Goals</h2>
+            <p>Give your bigger ambitions time, structure and room to grow.</p>
+          </div>
+          <button type="button" id="create-seasonal-goal" class="seasonal-create-button">＋ Create a goal</button>
+        </div>
+        <div class="seasonal-toolbar">
+          <span class="seasonal-toolbar-label">Your goals</span>
+          <select id="seasonal-goal-filter" class="seasonal-filter" aria-label="Filter seasonal goals">
+            <option value="active">Current goals</option>
+            <option value="all">All goals</option>
+            <option value="completed">Completed</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+        <div id="seasonal-goals-list" class="seasonal-goals-list" aria-live="polite">
+          <div class="seasonal-empty-state"><strong>Loading your goals</strong><p>Your longer-term plans will appear here.</p></div>
+        </div>
+      </section>
+    </div>
 
+    <!-- Existing daily-goal dialog retained for compatibility with the current Goals engine. -->
+    <div id="addGoalDialog" class="goal-dialog-overlay hidden">
+      <div class="goal-dialog">
+        <h2>Add Goal</h2>
+        <p>What would you like to accomplish today?</p>
+        <input type="text" id="goalInput" placeholder="Enter your goal..." maxlength="120">
+        <div class="goal-dialog-actions">
+          <button type="button" id="cancelGoalButton" class="goal-dialog-cancel">Cancel</button>
+          <button type="button" id="confirmGoalButton" class="goal-dialog-confirm">Add Goal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seasonal goal creation -->
+    <div id="seasonal-goal-dialog" class="seasonal-goal-dialog" hidden>
+      <div class="seasonal-goal-dialog-card" role="dialog" aria-modal="true" aria-labelledby="seasonal-goal-dialog-title">
+        <div class="seasonal-dialog-header">
+          <div>
+            <span class="seasonal-eyebrow">A GOAL WITH A LONGER HORIZON</span>
+            <h2 id="seasonal-goal-dialog-title">Create a seasonal goal</h2>
+            <p>Choose what matters, set your timeframe and add the steps that will move you forward.</p>
+          </div>
+          <button type="button" id="seasonal-goal-close" class="seasonal-dialog-close" aria-label="Close">×</button>
+        </div>
+        <form id="seasonal-goal-form">
+          <div class="seasonal-form-grid">
+            <div class="seasonal-form-field full">
+              <label for="seasonal-goal-title">Goal title</label>
+              <input id="seasonal-goal-title" type="text" maxlength="100" placeholder="What would you like to accomplish?" required>
+            </div>
+            <div class="seasonal-form-field full">
+              <label for="seasonal-goal-description">Description <span class="seasonal-form-hint">(optional)</span></label>
+              <textarea id="seasonal-goal-description" maxlength="300" placeholder="Add a little context or describe why this matters to you."></textarea>
+            </div>
+            <div class="seasonal-form-field">
+              <label for="seasonal-goal-category">Area of growth</label>
+              <select id="seasonal-goal-category">
+                <option value="spiritual">Spiritual</option>
+                <option value="personal" selected>Personal</option>
+                <option value="academic">Academic</option>
+                <option value="health">Health & wellbeing</option>
+                <option value="productivity">Productivity</option>
+                <option value="financial">Financial</option>
+                <option value="creative">Creative</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="seasonal-form-field">
+              <label for="seasonal-goal-priority">Priority</label>
+              <select id="seasonal-goal-priority">
+                <option value="normal" selected>Normal</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="seasonal-form-field">
+              <label for="seasonal-goal-duration">Timeframe</label>
+              <select id="seasonal-goal-duration">
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="half-yearly">Half-yearly</option>
+                <option value="yearly">Yearly</option>
+                <option value="custom">Custom dates</option>
+              </select>
+            </div>
+            <div class="seasonal-form-field">
+              <label for="seasonal-goal-start">Start date</label>
+              <input id="seasonal-goal-start" type="date" required>
+            </div>
+            <div class="seasonal-form-field">
+              <label for="seasonal-goal-end">Target date</label>
+              <input id="seasonal-goal-end" type="date" required>
+            </div>
+            <div class="seasonal-form-field full">
+              <label for="seasonal-goal-milestones">Milestones <span class="seasonal-form-hint">(one milestone per line, optional)</span></label>
+              <textarea id="seasonal-goal-milestones" maxlength="1200" placeholder="Learn the fundamentals&#10;Complete a practical project&#10;Review what I've learned"></textarea>
+            </div>
+          </div>
+          <p id="seasonal-goal-form-status" class="seasonal-form-status" role="status" aria-live="polite"></p>
+          <div class="seasonal-dialog-actions">
+            <button type="button" id="seasonal-goal-cancel" class="seasonal-dialog-cancel">Cancel</button>
+            <button type="submit" class="seasonal-dialog-submit">Create goal</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
 <!-- =====================================================
@@ -3550,7 +3546,7 @@
       <div class="memory-match-subpage-heading"><span>PERSONALISE YOUR GAME</span><h2>Settings</h2></div>
       <div class="memory-match-setting-row"><div><strong>Sound effects</strong><small>Card flips, dealing and matches</small></div><button id="memory-match-sound-toggle" class="memory-match-toggle" type="button" role="switch" aria-checked="true"><span></span></button></div>
       <div class="memory-match-setting-row"><div><strong>Background music</strong><small>Soft puzzle music while you play</small></div><button id="memory-match-music-toggle" class="memory-match-toggle" type="button" role="switch" aria-checked="true"><span></span></button></div>
-      <div class="memory-match-setting-row memory-match-setting-difficulty"><div><strong>Default difficulty</strong><small>Choose the level used when you press Play</small></div><select id="memory-match-default-difficulty"><option value="easy">Easy · 4 pairs</option><option value="medium">Medium · 6 pairs</option><option value="hard">Hard · 8 pairs</option></select></div>
+      <div class="memory-match-setting-row memory-match-setting-difficulty"><div><strong>Default difficulty</strong><small>Choose the level used when you press Play</small></div><select id="memory-match-default-difficulty"><option value="easy">Easy · 4 pairs</option><option value="medium">Medium · 6 pairs</option><option value="hard">Hard · 8 pairs</option><option value="expert">Expert · 10 pairs</option><option value="master">Master · 12 pairs</option></select></div>
       <button class="memory-match-secondary-button" type="button" data-memory-back-menu>Back to menu</button>
     </section>
     <section id="memory-match-achievements" class="memory-match-screen memory-match-subpage" hidden>
@@ -3564,6 +3560,8 @@
         <button class="memory-match-difficulty-option is-selected" type="button" data-memory-difficulty="easy" aria-pressed="true"><strong>Easy</strong><span>4 pairs</span><small>8 cards</small></button>
         <button class="memory-match-difficulty-option" type="button" data-memory-difficulty="medium" aria-pressed="false"><strong>Medium</strong><span>6 pairs</span><small>12 cards</small></button>
         <button class="memory-match-difficulty-option" type="button" data-memory-difficulty="hard" aria-pressed="false"><strong>Hard</strong><span>8 pairs</span><small>16 cards</small></button>
+        <button class="memory-match-difficulty-option" type="button" data-memory-difficulty="expert" aria-pressed="false"><strong>Expert</strong><span>10 pairs</span><small>20 cards</small></button>
+        <button class="memory-match-difficulty-option" type="button" data-memory-difficulty="master" aria-pressed="false"><strong>Master</strong><span>12 pairs</span><small>24 cards</small></button>
       </div>
       <p class="memory-match-reward-preview" id="memory-match-reward-preview">Complete an Easy board to earn 10 coins.</p>
       <button id="memory-match-begin" class="memory-match-play-button" type="button">Start matching</button>
@@ -3638,6 +3636,7 @@
 <script src="js/name-personalization.js"></script>
 <script src="achievements.js"></script>
 <script src="daily-goals.js"></script>
+<script src="goals.js"></script>
 <script src="home.js"></script>
 <script src="js/word-bank.js"></script>
 <script src="js/scramble-core.js"></script>

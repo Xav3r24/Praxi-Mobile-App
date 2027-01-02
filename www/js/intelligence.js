@@ -43,7 +43,7 @@
       text: message,
       image: image,
       action: route ? {
-        label: route === 'rhapsody' ? 'Read Rhapsody' : route === 'focus' ? 'Return to Focus' : 'Open Daily Goals',
+        label: route === 'rhapsody' ? 'Read Rhapsody' : route === 'focus' ? 'Return to Focus' : 'Open Goals',
         page: route
       } : null,
       period: period
@@ -138,7 +138,7 @@
     }
 
     if (total > 0 && remaining > 0) {
-      return makeCard('goals.reminder', 'DAILY GOALS', '🎯',
+      return makeCard('goals.reminder', 'GOALS', '🎯',
         choose(goalMessages.firstReminder, 'Your goals are ready when you are. Which one matters most right now? 🎯'),
         'daily-goals', period, today.date);
     }

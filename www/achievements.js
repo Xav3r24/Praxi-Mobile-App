@@ -121,7 +121,39 @@
     return entry.collectionId + ':' + entry.name;
   }
 
+  const SPECIAL_BADGE_ART = {
+    'First Encounter': {
+      bronze: 'assets/achievements/badges/First Encounter bronze.png',
+      silver: 'assets/achievements/badges/First Encounter silver.png',
+      gold: 'assets/achievements/badges/First encounter gold.png',
+      diamond: 'assets/achievements/badges/first encounter diamond.png',
+      legendary: 'assets/achievements/badges/first encounter legendary.png'
+    },
+    'Word Driven': {
+      bronze: 'assets/achievements/badges/word driven bronze.png',
+      silver: 'assets/achievements/badges/word driven silver.png',
+      gold: 'assets/achievements/badges/word driven gold.png',
+      diamond: 'assets/achievements/badges/word driven diamond.png',
+      legendary: 'assets/achievements/badges/word driven Legendary .png'
+    },
+    'Devoted Soul': {
+      bronze: 'assets/achievements/badges/devoted soul bronze.png',
+      silver: 'assets/achievements/badges/devoted soul silver.png',
+      gold: 'assets/achievements/badges/devoted soul gold.png',
+      diamond: 'assets/achievements/badges/devoted soul diamond.png'
+    },
+    'Time Keeper': {
+      bronze: 'assets/achievements/badges/InShot_20261223_140529579.png',
+      silver: 'assets/achievements/badges/InShot_20261223_140529579.png',
+      gold: 'assets/achievements/badges/InShot_20261223_140529579.png',
+      diamond: 'assets/achievements/badges/InShot_20261223_140529579.png',
+      legendary: 'assets/achievements/badges/InShot_20261223_140529579.png'
+    }
+  };
+
   function badgeArtPath(tierId, entry) {
+    const special = entry && SPECIAL_BADGE_ART[entry.name];
+    if (special && special[tierId]) return special[tierId];
     const artKey = entry && entry.artKey;
     return artKey
       ? 'assets/achievements/badges/' + tierId + '/' + artKey + '.png'
@@ -229,7 +261,6 @@
         type="button" data-tier-id="${tier.id}" aria-pressed="${selectedTierId === tier.id ? 'true' : 'false'}">
         <span class="achievement-tier-shield">
           <img src="${tierShieldPath(tier.id)}" alt="" loading="lazy" data-png-webp-fallback>
-          <span class="achievement-tier-shield-fallback" hidden aria-hidden="true" data-image-fallback>⬟</span>
         </span>
         <span class="achievement-tier-option-label">${tier.label}</span>
       </button>`).join('');
@@ -259,10 +290,6 @@
     const percentage = total ? Math.round((earned / total) * 100) : 0;
 
     panel.innerHTML = `
-      <div class="achievement-progress-shield">
-        <img src="${tierShieldPath(tier.id)}" alt="${tier.label} shield" loading="lazy" data-png-webp-fallback>
-        <span class="achievement-progress-shield-fallback" hidden data-image-fallback aria-hidden="true">⬟</span>
-      </div>
       <div class="achievement-progress-copy">
         <div class="achievement-progress-topline">
           <div><span class="achievement-progress-kicker">CURRENT TIER</span><h2>${tier.label}</h2></div>
