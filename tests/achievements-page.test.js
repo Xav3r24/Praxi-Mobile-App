@@ -179,12 +179,12 @@ test('Imported badge artwork is connected to its matching achievements', () => {
   ];
   for (const filename of expected) {
     const png = path.join(root, 'www', 'assets', 'achievements', 'badges', filename);
-    const webp = png.replace(/\\.png$/i, '.webp');
+    const webp = png.replace(/\.png$/i, '.webp');
     assert.ok(fs.existsSync(png) || fs.existsSync(webp), 'missing imported badge artwork: ' + filename);
   }
   for (const tier of ['bronze', 'gold']) {
     const png = path.join(root, 'www', 'assets', 'achievements', 'badges', tier, 'rooted-in-the-word.png');
-    const webp = png.replace(/\\.png$/i, '.webp');
+    const webp = png.replace(/\.png$/i, '.webp');
     assert.ok(fs.existsSync(png) || fs.existsSync(webp), 'missing Rooted in the Word ' + tier + ' artwork');
   }
   assert.match(achievements, /SPECIAL_BADGE_ART/);
