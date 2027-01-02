@@ -1,6 +1,5 @@
 name: Praxi Android test build
-# Single consolidated phone-test build for the current companion feature branch.
-# Signing-password whitespace normalization is included in the current build configuration.
+# Isolated recovery build from the verified connected December 29 Praxiom baseline.
 
 on:
   push:
@@ -8,6 +7,7 @@ on:
       - feature/praxi-companion-foundation
       - feature/praxi-notification-intelligence
       - feature/praxiom-ai-foundation
+      - recovery/praxiom-connected-dec29
   workflow_dispatch:
 
 permissions:
@@ -74,7 +74,7 @@ jobs:
       - name: Build debug APK
         working-directory: android
         env:
-          VERSION_CODE: ${{ github.run_number }}
+          VERSION_CODE: '902'
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug -PVERSION_CODE="$VERSION_CODE"
@@ -82,7 +82,7 @@ jobs:
       - name: Upload phone-test APK
         uses: actions/upload-artifact@v4
         with:
-          name: Praxi-Android-phone-test
+          name: Praxi-Connected-Praxiom-December29-Recovery
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
