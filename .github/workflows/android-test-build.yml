@@ -2,6 +2,9 @@ name: Praxi Android test build
 # Isolated recovery build from the verified connected December 29 Praxiom baseline.
 
 on:
+  pull_request:
+    branches:
+      - recovery/praxiom-connected-dec29
   push:
     branches:
       - feature/praxi-companion-foundation
