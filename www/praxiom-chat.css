@@ -836,3 +836,353 @@
   .praxiom-suggestions { gap: 8px; margin-top: 22px; }
   .praxiom-suggestion { padding: 11px 12px; }
 }
+
+
+/* =========================================================
+   PRAXIOM NAVIGATION DRAWER + ACCOUNT SETTINGS
+   ========================================================= */
+#page-praxiom .praxiom-overlay-topbar {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  justify-content: start;
+  gap: 13px;
+}
+#page-praxiom .praxiom-back-button {
+  width: 39px;
+  min-width: 39px;
+  height: 39px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 0;
+}
+#page-praxiom .praxiom-back-button > span:first-child { font-size: 27px; }
+.praxiom-menu-trigger {
+  display: flex;
+  width: 39px;
+  height: 39px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+.praxiom-menu-trigger:active { transform: scale(.95); }
+.praxiom-menu-trigger span {
+  width: 17px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text-primary);
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+.praxiom-menu-trigger[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
+.praxiom-menu-trigger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.praxiom-menu-trigger[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
+.praxiom-topbar-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.praxiom-topbar-mark {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  opacity: .94;
+}
+.praxiom-drawer-scrim {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  background: rgba(4, 7, 15, .48);
+  backdrop-filter: blur(2px);
+  animation: praxiomOverlayIn 160ms ease both;
+}
+.praxiom-drawer-scrim[hidden] { display: none !important; }
+.praxiom-side-drawer {
+  position: absolute;
+  z-index: 21;
+  top: env(safe-area-inset-top);
+  bottom: env(safe-area-inset-bottom);
+  left: 0;
+  display: flex;
+  width: min( min(86vw, 340px), calc(100% - 46px));
+  flex-direction: column;
+  padding: 20px 15px 13px;
+  border-right: 1px solid var(--border);
+  border-radius: 0 21px 21px 0;
+  background: var(--surface);
+  box-shadow: 20px 0 55px rgba(0, 0, 0, .20);
+  transform: translateX(-104%);
+  transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+  visibility: hidden;
+}
+.praxiom-side-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+.praxiom-drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 5px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.praxiom-drawer-brand img { width: 37px; height: 37px; object-fit: contain; }
+.praxiom-drawer-brand div,
+.praxiom-settings-profile div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.praxiom-drawer-brand strong { color: var(--text-primary); font-size: 15px; }
+.praxiom-drawer-brand span { color: var(--text-muted); font-size: 11px; }
+.praxiom-drawer-new {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 46px;
+  margin: 17px 0 20px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 680;
+  text-align: left;
+  cursor: pointer;
+}
+.praxiom-drawer-new:first-letter { color: var(--accent); }
+.praxiom-drawer-section-title {
+  padding: 0 7px 9px;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+.praxiom-history-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 39px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+}
+.praxiom-history-search-wrap > span { font-size: 20px; line-height: 1; }
+.praxiom-history-search-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 11px;
+}
+.praxiom-history-search-wrap input:focus { box-shadow: none; }
+#page-praxiom .praxiom-history-panel {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  margin: 10px 0 12px;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#page-praxiom .praxiom-history-heading { display: none; }
+#page-praxiom .praxiom-history-list { display: flex; flex-direction: column; gap: 4px; }
+#page-praxiom .praxiom-history-item {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+#page-praxiom .praxiom-history-item:hover,
+#page-praxiom .praxiom-history-item.is-active {
+  border-color: var(--border);
+  background: var(--surface-soft);
+}
+#page-praxiom .praxiom-history-item strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#page-praxiom .praxiom-history-item span { color: var(--text-muted); font-size: 9px; }
+#page-praxiom .praxiom-history-empty {
+  padding: 12px 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.praxiom-drawer-bottom {
+  flex: 0 0 auto;
+  padding-top: 11px;
+  border-top: 1px solid var(--border);
+}
+.praxiom-settings-open {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.praxiom-settings-open:hover { background: var(--surface-soft); }
+.praxiom-settings-open > span { color: var(--text-secondary); font-size: 17px; }
+.praxiom-drawer-account {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 8px 2px;
+}
+.praxiom-account-avatar,
+.praxiom-settings-avatar {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 750;
+}
+.praxiom-account-name {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.praxiom-settings-view {
+  position: absolute;
+  z-index: 12;
+  inset: 58px 0 0;
+  overflow-y: auto;
+  background: var(--surface);
+  animation: praxiomOverlayIn 180ms ease both;
+}
+.praxiom-settings-view[hidden] { display: none !important; }
+.praxiom-settings-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px clamp(17px, 5vw, 38px);
+  border-bottom: 1px solid var(--border);
+}
+.praxiom-settings-header > button {
+  width: 37px;
+  height: 37px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  font-size: 25px;
+  cursor: pointer;
+}
+.praxiom-settings-header div { display: flex; flex-direction: column; gap: 3px; }
+.praxiom-settings-header strong { color: var(--text-primary); font-size: 15px; }
+.praxiom-settings-header span { color: var(--text-muted); font-size: 11px; }
+.praxiom-settings-content {
+  width: min(calc(100% - 32px), 620px);
+  margin: 28px auto;
+}
+.praxiom-settings-card {
+  padding: 19px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: var(--surface-soft);
+}
+.praxiom-settings-kicker {
+  margin-bottom: 17px;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+.praxiom-settings-profile { display: flex; align-items: center; gap: 12px; }
+.praxiom-settings-avatar { width: 42px; height: 42px; flex-basis: 42px; font-size: 15px; }
+.praxiom-settings-profile strong { color: var(--text-primary); font-size: 14px; }
+.praxiom-settings-profile span:not(.praxiom-settings-avatar) {
+  color: var(--text-secondary);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.praxiom-settings-signout {
+  min-height: 39px;
+  margin-top: 20px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--danger);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.praxiom-settings-signout:hover { background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.praxiom-settings-note {
+  margin: 15px 3px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.praxiom-settings-attribution {
+  margin-top: 38px;
+  color: var(--text-muted);
+  font-size: 10px;
+  text-align: center;
+}
+.praxiom-settings-attribution span { color: var(--accent); padding: 0 4px; }
+#page-praxiom.praxiom-settings-open .praxiom-chat-shell,
+#page-praxiom.praxiom-settings-open .praxiom-brand-footer { visibility: hidden; }
+#page-praxiom.praxiom-settings-open .praxiom-side-drawer { visibility: hidden; }
+@media (max-width: 760px) {
+  #page-praxiom .praxiom-overlay-topbar { flex-basis: 58px; padding: 0 13px; gap: 10px; }
+  .praxiom-settings-view { top: 58px; }
+  .praxiom-settings-content { margin-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .praxiom-side-drawer,
+  .praxiom-settings-view { transition: none !important; animation: none !important; }
+}

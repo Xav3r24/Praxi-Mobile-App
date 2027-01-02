@@ -37,7 +37,7 @@
   }
 
   function rewardForDifficulty(difficulty) {
-    return ({ easy: 10, medium: 20, hard: 35 })[difficulty] || 0;
+    return ({ easy: 10, medium: 20, hard: 35, expert: 50, master: 75 })[difficulty] || 0;
   }
 
   function formatTime(seconds) {

@@ -17,7 +17,8 @@
     customConfessions: 'praxi.customConfessions',
     arcade: 'praxi.arcade',
     quickNotes: 'praxiQuickNotes',
-    praxiomChat: 'praxi.praxiomChat'
+    praxiomChat: 'praxi.praxiomChat',
+    seasonalGoals: 'praxi.seasonalGoals'
   };
 
   // Fallback defaults (mirror of desktop config/settings.json).
@@ -193,6 +194,19 @@
   function saveGoals(goals) {
     writeJSON(KEYS.goals, goals || getGoals());
     return getGoals();
+  }
+
+  // Long-running goals are stored separately from the daily rollover
+  // structure so they are never archived or reset when a new day begins.
+  function getSeasonalGoals() {
+    const saved = readJSON(KEYS.seasonalGoals, []);
+    return Array.isArray(saved) ? saved.filter((goal) => goal && typeof goal === 'object') : [];
+  }
+
+  function saveSeasonalGoals(goals) {
+    const safeGoals = Array.isArray(goals) ? goals.filter((goal) => goal && typeof goal === 'object') : [];
+    writeJSON(KEYS.seasonalGoals, safeGoals);
+    return getSeasonalGoals();
   }
 
   function getMoments() { return readJSON(KEYS.moments, []); }
@@ -394,9 +408,9 @@
     memoryMatch: {
       boardsCompleted: 0,
       totalMoves: 0,
-      levelsCompleted: { easy: 0, medium: 0, hard: 0 },
-      bestMoves: { easy: 0, medium: 0, hard: 0 },
-      bestTime: { easy: 0, medium: 0, hard: 0 },
+      levelsCompleted: { easy: 0, medium: 0, hard: 0, expert: 0, master: 0 },
+      bestMoves: { easy: 0, medium: 0, hard: 0, expert: 0, master: 0 },
+      bestTime: { easy: 0, medium: 0, hard: 0, expert: 0, master: 0 },
       lastPlayedAt: 0
     }
   };
@@ -435,9 +449,9 @@
     const bestTime = source.bestTime && typeof source.bestTime === 'object' ? source.bestTime : {};
     return {
       boardsCompleted: num(source.boardsCompleted, 0), totalMoves: num(source.totalMoves, 0),
-      levelsCompleted: { easy: num(levels.easy, 0), medium: num(levels.medium, 0), hard: num(levels.hard, 0) },
-      bestMoves: { easy: num(bestMoves.easy, 0), medium: num(bestMoves.medium, 0), hard: num(bestMoves.hard, 0) },
-      bestTime: { easy: num(bestTime.easy, 0), medium: num(bestTime.medium, 0), hard: num(bestTime.hard, 0) },
+      levelsCompleted: { easy: num(levels.easy, 0), medium: num(levels.medium, 0), hard: num(levels.hard, 0), expert: num(levels.expert, 0), master: num(levels.master, 0) },
+      bestMoves: { easy: num(bestMoves.easy, 0), medium: num(bestMoves.medium, 0), hard: num(bestMoves.hard, 0), expert: num(bestMoves.expert, 0), master: num(bestMoves.master, 0) },
+      bestTime: { easy: num(bestTime.easy, 0), medium: num(bestTime.medium, 0), hard: num(bestTime.hard, 0), expert: num(bestTime.expert, 0), master: num(bestTime.master, 0) },
       achievements: source.achievements && typeof source.achievements === 'object' ? Object.assign({}, source.achievements) : {},
       claimedAchievements: source.claimedAchievements && typeof source.claimedAchievements === 'object' ? Object.assign({}, source.claimedAchievements) : {},
       lastPlayedAt: num(source.lastPlayedAt, 0)
@@ -534,6 +548,8 @@
     getMessages: getMessages,
     getGoals: getGoals,
     saveGoals: saveGoals,
+    getSeasonalGoals: getSeasonalGoals,
+    saveSeasonalGoals: saveSeasonalGoals,
     ensureCurrentDay: ensureCurrentDay,
     todayStr: todayStr,
     getMoments: getMoments,

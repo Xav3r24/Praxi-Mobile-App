@@ -22,13 +22,20 @@
     const status = byId('praxiom-connection');
     const titleNode = byId('praxiom-current-title');
     const newChatButton = byId('praxiom-new-chat');
-    const historyToggle = byId('praxiom-history-toggle');
     const historyPanel = byId('praxiom-history-panel');
     const historyList = byId('praxiom-history-list');
     const loadingScreen = byId('praxiom-loading-screen');
+    const menuToggle = byId('praxiom-menu-toggle');
+    const drawer = byId('praxiom-side-drawer');
+    const drawerScrim = byId('praxiom-drawer-scrim');
+    const historySearch = byId('praxiom-history-search');
+    const settingsView = byId('praxiom-settings-view');
+    const settingsOpen = byId('praxiom-settings-open');
+    const settingsBack = byId('praxiom-settings-back');
     let loadingTimer = null;
     if (!page || !list || !form || !input || !send || !status ||
-        !titleNode || !newChatButton || !historyToggle || !historyPanel || !historyList) return;
+        !titleNode || !newChatButton || !historyPanel || !historyList ||
+        !menuToggle || !drawer || !drawerScrim || !settingsView) return;
 
     let conversations = [];
     let activeConversationId = null;
@@ -95,7 +102,7 @@
         eyebrow.className = 'praxiom-welcome-eyebrow';
         eyebrow.textContent = 'YOUR THINKING PARTNER';
         const heading = document.createElement('strong');
-        heading.textContent = 'What would you like to explore?';
+        heading.textContent = greetingForUser();
         const copy = document.createElement('span');
         copy.textContent = 'Ask naturally. Work through an idea, learn something new or plan your next step.';
         const suggestions = document.createElement('div');
@@ -164,10 +171,71 @@
         item.addEventListener('click', function () { loadConversation(conversation.id); });
         historyList.appendChild(item);
       });
+      filterHistory();
     }
 
     function updateTitle(conversation) {
       titleNode.textContent = conversation && conversation.title || 'New chat';
+    }
+
+    function getPraxiName() {
+      try {
+        const store = window.PraxiStore;
+        const value = store && typeof store.getUserName === 'function' ? store.getUserName() : '';
+        return typeof value === 'string' ? value.trim() : '';
+      } catch (_) { return ''; }
+    }
+
+    function greetingForUser() {
+      const name = getPraxiName();
+      const hour = new Date().getHours();
+      const time = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
+      const options = {
+        morning: ['Good morning', 'A fresh morning,', 'Morning'],
+        afternoon: ['Good afternoon', 'Hope your day is going well,', 'Hey'],
+        evening: ['Good evening', 'Winding down or still building,', 'Hey'],
+        night: ['Still up,', 'Good evening', 'Hey']
+      };
+      const greeting = options[time][Math.floor(Math.random() * options[time].length)];
+      return name ? greeting + ' ' + name + '. What are we working on today?' :
+        greeting + '. What are we working on today?';
+    }
+
+    function updateAccountIdentity(email) {
+      const name = getPraxiName() || 'Praxi account';
+      const initial = name.charAt(0).toUpperCase() || 'P';
+      ['praxiom-account-name', 'praxiom-settings-name'].forEach(function (id) {
+        const node = byId(id); if (node) node.textContent = name;
+      });
+      ['praxiom-account-avatar', 'praxiom-settings-avatar'].forEach(function (id) {
+        const node = byId(id); if (node) node.textContent = initial;
+      });
+      const emailNode = byId('praxiom-settings-email');
+      if (emailNode) emailNode.textContent = email || 'Not signed in';
+    }
+
+    function setDrawerOpen(open) {
+      drawer.classList.toggle('is-open', open);
+      drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+      drawerScrim.hidden = !open;
+      menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('praxiom-drawer-open', open);
+    }
+
+    function closeDrawer() { setDrawerOpen(false); }
+
+    function showSettings(open) {
+      settingsView.hidden = !open;
+      settingsView.setAttribute('aria-hidden', open ? 'false' : 'true');
+      page.classList.toggle('praxiom-settings-open', open);
+      if (open) closeDrawer();
+    }
+
+    function filterHistory() {
+      const query = String(historySearch && historySearch.value || '').trim().toLowerCase();
+      historyList.querySelectorAll('.praxiom-history-item').forEach(function (item) {
+        item.hidden = query && !item.textContent.toLowerCase().includes(query);
+      });
     }
 
     function setBusy(value) {
@@ -175,7 +243,7 @@
       send.disabled = value || loading || !apiBase || !signedIn();
       input.disabled = value || loading || !apiBase || !signedIn();
       newChatButton.disabled = value || loading || !signedIn();
-      historyToggle.disabled = value || loading || !signedIn();
+      menuToggle.disabled = value || loading || !signedIn();
       send.textContent = value ? 'Sending…' : 'Send';
     }
 
@@ -205,8 +273,7 @@
         });
         updateTitle(conversation);
         renderMessages();
-        historyPanel.hidden = true;
-        historyToggle.setAttribute('aria-expanded', 'false');
+        closeDrawer();
         renderHistory();
         setStatus('Conversation loaded.', 'online');
       } catch (error) {
@@ -233,8 +300,7 @@
         updateTitle(conversation);
         renderMessages();
         await refreshConversations();
-        historyPanel.hidden = true;
-        historyToggle.setAttribute('aria-expanded', 'false');
+        closeDrawer();
         setStatus('A new conversation is ready.', 'online');
         input.focus();
       } catch (error) {
@@ -280,6 +346,7 @@
         return;
       }
       if (!signedIn()) {
+        updateAccountIdentity('');
         initializedUid = null;
         conversations = [];
         activeConversationId = null;
@@ -292,6 +359,7 @@
         return;
       }
       const uid = window.PraxiomAuth.currentUser.uid;
+      updateAccountIdentity(window.PraxiomAuth.currentUser.email || '');
       if (initializedUid === uid) return;
       initializedUid = uid;
       try {
@@ -385,18 +453,27 @@
     });
 
     newChatButton.addEventListener('click', createConversation);
-    historyToggle.addEventListener('click', function () {
-      const opening = historyPanel.hidden;
-      historyPanel.hidden = !opening;
-      historyToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    menuToggle.addEventListener('click', function () {
+      const opening = !drawer.classList.contains('is-open');
+      setDrawerOpen(opening);
       if (opening) refreshConversations().catch(function (error) { setStatus(error.message, 'error'); });
+    });
+    drawerScrim.addEventListener('click', closeDrawer);
+    if (historySearch) historySearch.addEventListener('input', filterHistory);
+    if (settingsOpen) settingsOpen.addEventListener('click', function () { showSettings(true); });
+    if (settingsBack) settingsBack.addEventListener('click', function () { showSettings(false); });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closeDrawer();
+        if (!settingsView.hidden) showSettings(false);
+      }
     });
 
     renderMessages();
     input.disabled = true;
     send.disabled = true;
     newChatButton.disabled = true;
-    historyToggle.disabled = true;
+    menuToggle.disabled = true;
     function playLoadingSequence() {
       if (!loadingScreen || !signedIn() || !page.classList.contains('is-open')) return;
       loadingScreen.hidden = false;
@@ -412,6 +489,7 @@
       initializeConversations();
     });
     window.addEventListener('praxiom-auth-state', function (event) {
+      updateAccountIdentity(event.detail && event.detail.email || '');
       initializeConversations();
       if (event.detail && event.detail.signedIn && page.classList.contains('is-open')) {
         playLoadingSequence();
