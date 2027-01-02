@@ -3,7 +3,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
-sharp.concurrency(2);
 
 // Only rewrite known text-based source/config files; binary artwork remains untouched.
 const root = process.cwd();
@@ -75,18 +74,15 @@ function rewriteReferences(dir) {
     console.log('No eligible Praxi artwork found; nothing to optimize.');
     return;
   }
-  const results = new Array(targets.length);
-  let nextIndex = 0;
-  const workerCount = Math.min(2, targets.length);
-  await Promise.all(Array.from({ length: workerCount }, async () => {
-    while (true) {
-      const index = nextIndex++;
-      if (index >= targets.length) return;
-      results[index] = await optimize(targets[index]);
-    }
-  }));
-  const originalBytes = results.reduce((sum, result) => sum + result.before, 0);
-  const optimizedBytes = results.reduce((sum, result) => sum + result.after, 0);
+  let originalBytes = 0;
+  let optimizedBytes = 0;
+  const results = [];
+  for (const file of targets) {
+    const result = await optimize(file);
+    originalBytes += result.before;
+    optimizedBytes += result.after;
+    results.push(result);
+  }
   rewriteReferences(root);
   console.log(JSON.stringify({
     optimizedFiles: results.length,
