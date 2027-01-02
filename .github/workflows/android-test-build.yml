@@ -6,6 +6,7 @@ on:
     branches:
       - recovery/praxiom-connected-dec29
       - feature/praxiom-immersive-chat-ui
+      - feature/praxiom-capability-foundation
   push:
     branches:
       - feature/praxi-companion-foundation
@@ -15,6 +16,7 @@ on:
       - feature/praxiom-conversations-step1
       - feature/praxiom-immersive-chat-ui
       - feature/praxiom-navigation-personalization
+      - feature/praxiom-capability-foundation
   workflow_dispatch:
 
 permissions:
