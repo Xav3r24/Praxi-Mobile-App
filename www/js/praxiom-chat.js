@@ -87,11 +87,43 @@
       if (!history.length) {
         const welcome = document.createElement('div');
         welcome.className = 'praxiom-empty';
+        const mark = document.createElement('img');
+        mark.className = 'praxiom-welcome-mark';
+        mark.src = 'assets/praxiom%20logo.png';
+        mark.alt = '';
+        const eyebrow = document.createElement('span');
+        eyebrow.className = 'praxiom-welcome-eyebrow';
+        eyebrow.textContent = 'YOUR THINKING PARTNER';
         const heading = document.createElement('strong');
-        heading.textContent = 'A space to think things through.';
+        heading.textContent = 'What would you like to explore?';
         const copy = document.createElement('span');
-        copy.textContent = 'Ask a question, explore an idea or talk through your next step with Praxiom.';
-        welcome.append(heading, copy);
+        copy.textContent = 'Ask naturally. Work through an idea, learn something new or plan your next step.';
+        const suggestions = document.createElement('div');
+        suggestions.className = 'praxiom-suggestions';
+        [
+          ['Learn something', 'Explain a topic clearly'],
+          ['Study scripture', 'Explore a passage'],
+          ['Plan my week', 'Turn priorities into steps'],
+          ['Think it through', 'Work through an idea']
+        ].forEach(function (suggestion) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'praxiom-suggestion';
+          const title = document.createElement('strong');
+          title.textContent = suggestion[0];
+          const detail = document.createElement('span');
+          detail.textContent = suggestion[1];
+          button.append(title, detail);
+          button.addEventListener('click', function () {
+            input.value = suggestion[1] === 'Explain a topic clearly' ? 'Help me understand a topic: ' :
+              suggestion[1] === 'Explore a passage' ? 'Help me study this scripture: ' :
+              suggestion[1] === 'Turn priorities into steps' ? 'Help me plan my week. My priorities are: ' :
+              'Help me think through this idea: ';
+            input.focus();
+          });
+          suggestions.appendChild(button);
+        });
+        welcome.append(mark, eyebrow, heading, copy, suggestions);
         list.appendChild(welcome);
       } else {
         history.forEach(function (message, index) {
