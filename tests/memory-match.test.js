@@ -140,9 +140,9 @@ test('Memory Match includes long-term challenges and claim-only achievement rewa
 });
 
 test('Memory Match back navigation offers a save before returning to the menu, then Arcade', () => {
-  assert.match(game, /if\\(play&&!play\\.hidden\\)\\{\\s*if\\(window\\.confirm\\('Would you like to save your current Memory Match game before leaving\\?'/);
-  assert.match(game, /showScreen\\('memory-match-menu'\\);startMusic\\(\\);return;/);
-  assert.match(game, /if\\(menu&&!menu\\.hidden\\)\\{\\s*stopTimer\\(\\);stopMusic\\(\\);document\\.body\\.classList\\.remove\\('memory-match-immersive'\\)/);
+  assert.match(game, /if\(play&&!play\.hidden\)\{\s*if\(window\.confirm\('Would you like to save your current Memory Match game before leaving\?'/);
+  assert.match(game, /showScreen\('memory-match-menu'\);startMusic\(\);return;/);
+  assert.match(game, /if\(menu&&!menu\.hidden\)\{\s*stopTimer\(\);stopMusic\(\);document\.body\.classList\.remove\('memory-match-immersive'\)/);
 });
 
 
@@ -151,10 +151,10 @@ test('Memory Match exposes Expert and Master boards and supports saved-game reco
   assert.match(html, /data-memory-difficulty="master"/);
   assert.match(html, /option value="expert"/);
   assert.match(html, /option value="master"/);
-  assert.match(game, /expert: \\{ pairs: 10, label: 'Expert' \\}/);
-  assert.match(game, /master: \\{ pairs: 12, label: 'Master' \\}/);
-  assert.match(game, /function saveCurrentMemoryMatchGame\\(\\)/);
-  assert.match(game, /function restoreMemoryMatchGame\\(saved\\)/);
+  assert.match(game, /expert: \{ pairs: 10, label: 'Expert' \}/);
+  assert.match(game, /master: \{ pairs: 12, label: 'Master' \}/);
+  assert.match(game, /function saveCurrentMemoryMatchGame\(\)/);
+  assert.match(game, /function restoreMemoryMatchGame\(saved\)/);
   assert.match(game, /A saved Memory Match game was found/);
-  assert.match(styles, /memory-match-difficulty-grid\\{[^}]*auto-fit/);
+  assert.match(styles, /memory-match-difficulty-grid\{[^}]*auto-fit/);
 });

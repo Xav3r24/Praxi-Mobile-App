@@ -260,6 +260,6 @@ test('Word Scramble shuffle rearranges letters without focusing the answer input
   const end = gameUi.indexOf('function skip(', start);
   assert.ok(start >= 0 && end > start, 'shuffle handler should exist');
   const shuffleHandler = gameUi.slice(start, end);
-  assert.doesNotMatch(shuffleHandler, /scramble-input'\\)\\.focus\\(\\)/);
-  assert.match(shuffleHandler, /scramble-input'\\)\\.value=''/);
+  assert.doesNotMatch(shuffleHandler, /scramble-input'\)\.focus\(\)/);
+  assert.match(shuffleHandler, /scramble-input'\)\.value=''/);
 });
