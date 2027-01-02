@@ -209,12 +209,13 @@
 
     async function importLegacyHistoryIfNeeded() {
       try {
-        if (localStorage.getItem(LEGACY_IMPORT_FLAG) === '1') return;
+        const importFlag = LEGACY_IMPORT_FLAG + ':' + window.PraxiomAuth.currentUser.uid;
+        if (localStorage.getItem(importFlag) === '1') return;
         const store = window.PraxiStore;
         const legacy = store && typeof store.getPraxiomChatHistory === 'function'
           ? store.getPraxiomChatHistory() : [];
         if (!Array.isArray(legacy) || !legacy.length) {
-          localStorage.setItem(LEGACY_IMPORT_FLAG, '1');
+          localStorage.setItem(importFlag, '1');
           return;
         }
         const created = await request('/api/conversations', { method: 'POST', body: '{}' });
@@ -224,7 +225,7 @@
           method: 'POST',
           body: JSON.stringify({ messages: legacy })
         });
-        localStorage.setItem(LEGACY_IMPORT_FLAG, '1');
+        localStorage.setItem(importFlag, '1');
         await refreshConversations();
       } catch (error) {
         setStatus('Your earlier on-device chat is still saved. It could not be added to History yet.', 'error');
