@@ -8,6 +8,7 @@ on:
       - feature/praxi-notification-intelligence
       - feature/praxiom-ai-foundation
       - recovery/praxiom-connected-dec29
+      - feature/praxiom-conversations-step1
   workflow_dispatch:
 
 permissions:
@@ -74,7 +75,7 @@ jobs:
       - name: Build debug APK
         working-directory: android
         env:
-          VERSION_CODE: '902'
+          VERSION_CODE: '903'
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug -PVERSION_CODE="$VERSION_CODE"
