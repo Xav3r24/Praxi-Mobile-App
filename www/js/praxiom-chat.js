@@ -9,7 +9,7 @@
   const MAX_CONTEXT_MESSAGES = 12;
   const LEGACY_IMPORT_FLAG = 'praxi.praxiomLegacyImported';
   const config = window.PraxiomConfig || {};
-  const apiBase = String(config.apiBaseUrl || '').trim().replace(/\\/+$/, '');
+  const apiBase = String(config.apiBaseUrl || '').trim().replace(/\/+$/, '');
 
   function byId(id) { return document.getElementById(id); }
 
