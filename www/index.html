@@ -629,38 +629,55 @@
     <div class="praxiom-overlay-frame">
       <header class="praxiom-overlay-topbar">
         <button type="button" class="praxiom-back-button" id="praxiom-close" aria-label="Back to Praxi">
-          <span aria-hidden="true">‹</span><span>Praxi</span>
+          <span aria-hidden="true">‹</span>
         </button>
-        <div class="praxiom-topbar-brand">
+        <button type="button" class="praxiom-menu-trigger" id="praxiom-menu-toggle" aria-label="Open Praxiom navigation" aria-expanded="false" aria-controls="praxiom-side-drawer">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="praxiom-topbar-title" id="praxiom-current-title">New chat</div>
+        <img class="praxiom-topbar-mark" src="assets/praxiom%20logo.png" alt="Praxiom">
+      </header>
+      <div class="praxiom-drawer-scrim" id="praxiom-drawer-scrim" hidden></div>
+      <aside class="praxiom-side-drawer" id="praxiom-side-drawer" aria-label="Praxiom navigation" aria-hidden="true">
+        <div class="praxiom-drawer-brand">
           <img src="assets/praxiom%20logo.png" alt="">
-          <span>Praxiom</span>
+          <div><strong>Praxiom</strong><span>Your thinking partner</span></div>
         </div>
-        <span class="praxiom-topbar-spacer" aria-hidden="true"></span>
-      </header>
-      <section class="praxiom-chat-shell" aria-label="Praxiom conversation">
-      <header class="praxiom-chat-header">
-        <div class="praxiom-chat-brand">
-          <div class="praxiom-chat-avatar">
-            <img src="assets/praxiom%20logo.png" alt="">
+        <button type="button" class="praxiom-drawer-new" id="praxiom-new-chat">＋ <span>New chat</span></button>
+        <div class="praxiom-drawer-section-title">YOUR CHATS</div>
+        <label class="praxiom-history-search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input id="praxiom-history-search" type="search" placeholder="Search conversations" aria-label="Search conversations">
+        </label>
+        <section class="praxiom-history-panel" id="praxiom-history-panel" aria-label="Chat history">
+          <div class="praxiom-history-list" id="praxiom-history-list" role="list">
+            <p class="praxiom-history-empty">Your conversations will appear here.</p>
           </div>
-          <div class="praxiom-chat-heading">
-            <h1>Praxiom</h1>
-            <p>Your thinking partner inside Praxi</p>
-          </div>
+        </section>
+        <div class="praxiom-drawer-bottom">
+          <button type="button" class="praxiom-settings-open" id="praxiom-settings-open"><span>⚙</span> Settings</button>
+          <div class="praxiom-drawer-account"><span class="praxiom-account-avatar" id="praxiom-account-avatar">P</span><span class="praxiom-account-name" id="praxiom-account-name">Praxi account</span></div>
         </div>
-        <div class="praxiom-chat-current" id="praxiom-current-title">New chat</div>
-      </header>
-
-      <div class="praxiom-conversation-toolbar" id="praxiom-conversation-toolbar">
-        <button type="button" class="praxiom-toolbar-button primary" id="praxiom-new-chat">＋ New Chat</button>
-        <button type="button" class="praxiom-toolbar-button" id="praxiom-history-toggle" aria-expanded="false" aria-controls="praxiom-history-panel">☷ History</button>
-      </div>
-      <section class="praxiom-history-panel" id="praxiom-history-panel" hidden aria-label="Chat history">
-        <div class="praxiom-history-heading">Your conversations</div>
-        <div class="praxiom-history-list" id="praxiom-history-list" role="list">
-          <p class="praxiom-history-empty">Your conversations will appear here.</p>
+      </aside>
+      <section class="praxiom-settings-view" id="praxiom-settings-view" aria-hidden="true" hidden>
+        <header class="praxiom-settings-header">
+          <button type="button" id="praxiom-settings-back" aria-label="Back to chat">‹</button>
+          <div><strong>Praxiom Settings</strong><span>Your account and preferences</span></div>
+        </header>
+        <div class="praxiom-settings-content">
+          <div class="praxiom-settings-card">
+            <div class="praxiom-settings-kicker">PRAXI ACCOUNT</div>
+            <div class="praxiom-settings-profile">
+              <span class="praxiom-settings-avatar" id="praxiom-settings-avatar">P</span>
+              <div><strong id="praxiom-settings-name">Praxi account</strong><span id="praxiom-settings-email">Not signed in</span></div>
+            </div>
+            <button type="button" id="praxiom-auth-signout" class="praxiom-settings-signout">Sign out</button>
+          </div>
+          <p class="praxiom-settings-note">Your conversations are securely associated with your signed-in Praxi account.</p>
+          <div class="praxiom-settings-attribution">Praxiom by Edenhub <span>·</span> inside Praxi</div>
         </div>
       </section>
+      <section class="praxiom-chat-shell" aria-label="Praxiom conversation">
 
       <section class="praxiom-auth" id="praxiom-auth" aria-label="Praxi account sign-in">
         <div class="praxiom-auth-intro">
@@ -679,8 +696,7 @@
       </section>
 
       <div id="praxiom-auth-session" class="praxiom-auth-session" hidden>
-        <span>Signed in as <strong id="praxiom-auth-email"></strong></span>
-        <button id="praxiom-auth-signout" type="button">Sign out</button>
+        <span id="praxiom-auth-email"></span>
       </div>
 
       <div id="praxiom-chat-content" hidden>
