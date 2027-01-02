@@ -13,6 +13,7 @@ on:
       - recovery/praxiom-connected-dec29
       - feature/praxiom-conversations-step1
       - feature/praxiom-immersive-chat-ui
+      - feature/praxiom-navigation-personalization
   workflow_dispatch:
 
 permissions:
@@ -79,7 +80,7 @@ jobs:
       - name: Build debug APK
         working-directory: android
         env:
-          VERSION_CODE: '904'
+          VERSION_CODE: '905'
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug -PVERSION_CODE="$VERSION_CODE"
