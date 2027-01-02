@@ -21,3 +21,18 @@ test('Praxiom chat uses authenticated backend conversation endpoints', () => {
   assert.match(chat, /conversationId/);
   assert.match(chat, /\/import/);
 });
+
+
+test('Praxiom opens as an isolated overlay with a return control and branded loader', () => {
+  assert.match(html, /id="page-praxiom"[^>]*praxiom-overlay/);
+  assert.match(html, /id="praxiom-close"/);
+  assert.match(html, /id="praxiom-loading-screen"/);
+  assert.match(html, /assets\/praxiom%20logo\.png/);
+});
+
+test('Praxiom chat provides subtle response and thinking feedback', async () => {
+  assert.match(chat, /praxiom-thinking-dots/);
+  assert.match(chat, /is-entering/);
+  assert.match(chat, /praxiom-opened/);
+  assert.match(chat, /praxiom-suggestion/);
+});
