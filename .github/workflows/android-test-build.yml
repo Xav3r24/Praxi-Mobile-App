@@ -2,6 +2,9 @@ name: Praxi Android test build
 # Isolated recovery build from the verified connected December 29 Praxiom baseline.
 
 on:
+  pull_request:
+    branches:
+      - recovery/praxiom-connected-dec29
   push:
     branches:
       - feature/praxi-companion-foundation
@@ -74,7 +77,7 @@ jobs:
       - name: Build debug APK
         working-directory: android
         env:
-          VERSION_CODE: '902'
+          VERSION_CODE: '903'
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug -PVERSION_CODE="$VERSION_CODE"
